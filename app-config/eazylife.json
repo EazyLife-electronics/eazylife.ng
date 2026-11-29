@@ -1,0 +1,11 @@
+{
+  "appName": "EazyLife",
+  "applicationId": "ng.eazylife.app",
+  "websiteUrl": "https://eazylife.ng",
+  "shopUrl": "https://eazylife.ng/shop.html",
+  "stemLabUrl": "https://eazylife.ng/stem-lab.html",
+  "projectsUrl": "https://eazylife.ng/projects.html",
+  "supportWhatsApp": "https://wa.me/2347051548082",
+  "firebaseProjectId": "eazylife-ng",
+  "environment": "pilot"
+}
