@@ -171,7 +171,7 @@ private fun HomeScreen(padding: PaddingValues, selectTab: (Int) -> Unit) {
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text("BUILD • LEARN • INNOVATE", color = Color.White.copy(alpha = .85f), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
-                        Text("Ideas become\\nworking solutions.", color = Color.White, fontSize = 29.sp, lineHeight = 35.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("Ideas become\nworking solutions.", color = Color.White, fontSize = 29.sp, lineHeight = 35.sp, fontWeight = FontWeight.ExtraBold)
                         Text("Your gateway to electronics, robotics and practical STEM.", color = Color.White.copy(alpha = .92f), fontSize = 14.sp)
                         Button(
                             onClick = { selectTab(1) },
