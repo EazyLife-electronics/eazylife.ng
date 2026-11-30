@@ -44,6 +44,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import android.content.Context
+import org.json.JSONArray
+import org.json.JSONObject
 import coil.compose.AsyncImage
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
@@ -87,7 +90,88 @@ private data class ShopCartLine(
 
 // Shared across tab changes: ShopScreen is removed from composition when another tab opens.
 private object ShopCartStore {
+    private const val PREFS = "eazylife_guest_shop"
+    private const val CART_KEY = "cart_v1"
+    private var restored = false
     val lines = mutableStateListOf<ShopCartLine>()
+
+    @Synchronized
+    fun restore(context: Context) {
+        if (restored) return
+        restored = true
+        try {
+            val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(CART_KEY, null)
+                ?: return
+            val saved = JSONArray(raw)
+            for (i in 0 until saved.length()) {
+                val row = saved.optJSONObject(i) ?: continue
+                val productJson = row.optJSONObject("product") ?: continue
+                val variantJson = row.optJSONObject("variant") ?: continue
+                val product = ShopProduct(
+                    id = productJson.optString("id"),
+                    name = productJson.optString("name"),
+                    category = productJson.optString("category"),
+                    brand = productJson.optString("brand"),
+                    description = productJson.optString("description"),
+                    image = productJson.optString("image"),
+                    variants = emptyList()
+                )
+                val fee = if (variantJson.isNull("deliveryFee")) null else variantJson.optDouble("deliveryFee")
+                val variant = ShopVariant(
+                    id = variantJson.optString("id"),
+                    price = variantJson.optDouble("price"),
+                    promoPrice = variantJson.optDouble("promoPrice"),
+                    label = variantJson.optString("label"),
+                    image = variantJson.optString("image"),
+                    deliveryFee = fee,
+                    deliveryRoute = variantJson.optString("deliveryRoute", "general")
+                )
+                val quantity = row.optInt("quantity", 1).coerceAtLeast(1)
+                if (product.id.isNotBlank() && variant.id.isNotBlank()) {
+                    lines.add(ShopCartLine(product, variant, quantity))
+                }
+            }
+        } catch (_: Exception) {
+            // Ignore an unreadable old cart rather than preventing the shop from opening.
+            lines.clear()
+        }
+    }
+
+    fun save(context: Context) {
+        val saved = JSONArray()
+        lines.forEach { line ->
+            val product = JSONObject().apply {
+                put("id", line.product.id)
+                put("name", line.product.name)
+                put("category", line.product.category)
+                put("brand", line.product.brand)
+                put("description", line.product.description)
+                put("image", line.product.image)
+            }
+            val variant = JSONObject().apply {
+                put("id", line.variant.id)
+                put("price", line.variant.price)
+                put("promoPrice", line.variant.promoPrice)
+                put("label", line.variant.label)
+                put("image", line.variant.image)
+                put("deliveryFee", line.variant.deliveryFee ?: JSONObject.NULL)
+                put("deliveryRoute", line.variant.deliveryRoute)
+            }
+            saved.put(JSONObject().apply {
+                put("product", product)
+                put("variant", variant)
+                put("quantity", line.quantity)
+            })
+        }
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit().putString(CART_KEY, saved.toString()).apply()
+    }
+
+    fun clear(context: Context) {
+        lines.clear()
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit().remove(CART_KEY).apply()
+    }
 }
 
 private fun DocumentSnapshot.toShopProduct(): ShopProduct {
@@ -156,6 +240,10 @@ fun ShopScreen(padding: PaddingValues) {
     var deliveryDiscountRate by remember { mutableStateOf(0.10) }
     val cart = ShopCartStore.lines
     val context = androidx.compose.ui.platform.LocalContext.current
+
+    LaunchedEffect(Unit) {
+        ShopCartStore.restore(context.applicationContext)
+    }
 
     LaunchedEffect(reload) {
         FirebaseClient.initialize(context.applicationContext)
@@ -298,6 +386,7 @@ fun ShopScreen(padding: PaddingValues) {
                                     cart[index] = existing.copy(quantity = existing.quantity + 1)
                                 }
                                 else cart.add(ShopCartLine(product, variant, 1))
+                                ShopCartStore.save(context.applicationContext)
                                 selectedProduct = null
                             }) { Text("Add") }
                         }
@@ -330,11 +419,13 @@ fun ShopScreen(padding: PaddingValues) {
                                             val index = cart.indexOf(line)
                                             cart[index] = line.copy(quantity = line.quantity - 1)
                                         } else cart.remove(line)
+                                        ShopCartStore.save(context.applicationContext)
                                     }) { Text("−") }
                                     Text(line.quantity.toString(), fontWeight = FontWeight.Bold)
                                     TextButton(onClick = {
                                         val index = cart.indexOf(line)
                                         cart[index] = line.copy(quantity = line.quantity + 1)
+                                        ShopCartStore.save(context.applicationContext)
                                     }) { Text("+") }
                                 }
                             }
@@ -400,7 +491,7 @@ fun ShopScreen(padding: PaddingValues) {
                     "createdAt" to FieldValue.serverTimestamp()
                 )
             ).await()
-            cart.clear()
+            ShopCartStore.clear(context.applicationContext)
             showCart = false
             orderMessage = "Your request has been sent. Tracking code: $trackingCode"
         } catch (e: Exception) {
