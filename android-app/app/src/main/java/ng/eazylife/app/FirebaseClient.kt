@@ -12,10 +12,7 @@ object FirebaseClient {
     fun initialize(context: Context) {
         if (initialized) return
         FirebaseApp.initializeApp(context)
-        val appCheck = FirebaseAppCheck.getInstance()
-        AppCheckInstaller.install(appCheck) else {
-            appCheck.installAppCheckProviderFactory(PlayIntegrityAppCheckProviderFactory.getInstance())
-        }
+        FirebaseAppCheck.getInstance().also { AppCheckInstaller.install(it) }
         initialized = true
     }
 
