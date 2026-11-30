@@ -120,9 +120,10 @@ fun ShopScreen(padding: PaddingValues) {
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     var reload by remember { mutableStateOf(0) }
+    val context = androidx.compose.ui.platform.LocalContext.current
 
     LaunchedEffect(Unit) {
-        FirebaseClient.initialize(androidx.compose.ui.platform.LocalContext.current.applicationContext)
+        FirebaseClient.initialize(context.applicationContext)
     }
     LaunchedEffect(reload) {
         loading = true
