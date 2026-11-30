@@ -16,10 +16,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -33,6 +33,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -45,7 +46,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.google.firebase.firestore.DocumentSnapshot
+import com.google.firebase.firestore.FieldValue
 import kotlinx.coroutines.tasks.await
+import java.security.SecureRandom
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -53,12 +56,12 @@ private data class ShopVariant(
     val id: String,
     val price: Double,
     val promoPrice: Double,
-    val stockQty: Int,
-    val inStock: Boolean,
     val label: String,
-    val image: String
+    val image: String,
+    val deliveryFee: Double?,
+    val deliveryRoute: String
 ) {
-    val sellingPrice: Double get() = if (promoPrice > 0 && promoPrice < price) promoPrice else price
+    val sellingPrice: Double get() = if (promoPrice > 0) promoPrice else price
 }
 
 private data class ShopProduct(
@@ -68,11 +71,18 @@ private data class ShopProduct(
     val brand: String,
     val description: String,
     val image: String,
-    val inStock: Boolean,
     val variants: List<ShopVariant>
 ) {
-    val available: Boolean get() = inStock && variants.any { it.inStock && it.stockQty > 0 }
-    val startingPrice: Double get() = variants.filter { it.sellingPrice > 0 }.minOfOrNull { it.sellingPrice } ?: 0.0
+    val startingPrice: Double get() = variants.map { it.sellingPrice }.filter { it > 0 }.minOrNull() ?: 0.0
+}
+
+private data class ShopCartLine(
+    val product: ShopProduct,
+    val variant: ShopVariant,
+    var quantity: Int
+) {
+    val key: String get() = "${product.id}::${variant.id}"
+    val lineTotal: Double get() = variant.sellingPrice * quantity
 }
 
 private fun DocumentSnapshot.toShopProduct(): ShopProduct {
@@ -89,21 +99,19 @@ private fun DocumentSnapshot.toShopProduct(): ShopProduct {
             id = map["id"]?.toString().orEmpty(),
             price = (map["price"] as? Number)?.toDouble() ?: 0.0,
             promoPrice = (map["promoPrice"] as? Number)?.toDouble() ?: 0.0,
-            stockQty = (map["stockQty"] as? Number)?.toInt() ?: 0,
-            inStock = map["inStock"] as? Boolean ?: true,
             label = label,
-            image = map["image"]?.toString().orEmpty()
+            image = map["image"]?.toString().orEmpty(),
+            deliveryFee = (map["deliveryFee"] as? Number)?.toDouble(),
+            deliveryRoute = map["deliveryRoute"]?.toString()?.takeIf { it == "separate" } ?: "general"
         )
     }
-    val name = getString("name").orEmpty()
     return ShopProduct(
         id = id,
-        name = name,
+        name = getString("name").orEmpty(),
         category = getString("category").orEmpty(),
         brand = getString("brand").orEmpty(),
         description = getString("description").orEmpty(),
         image = variants.firstOrNull { it.image.isNotBlank() }?.image.orEmpty(),
-        inStock = getBoolean("inStock") ?: variants.any { it.inStock && it.stockQty > 0 },
         variants = variants
     )
 }
@@ -111,15 +119,37 @@ private fun DocumentSnapshot.toShopProduct(): ShopProduct {
 private fun naira(value: Double): String =
     "₦" + NumberFormat.getNumberInstance(Locale("en", "NG")).format(value)
 
+private fun makeTrackingCode(): String {
+    val alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+    val random = SecureRandom()
+    return "EZ-" + (1..10).map { alphabet[random.nextInt(alphabet.length)] }.joinToString("")
+}
+
+private fun cascadingDeliveryFee(fees: List<Double>, rate: Double): Double {
+    if (fees.isEmpty()) return 0.0
+    var total = fees.first()
+    fees.drop(1).forEach { fee -> total = (total + fee) * (1.0 - rate) }
+    return kotlin.math.round(total)
+}
+
 @Composable
 fun ShopScreen(padding: PaddingValues) {
     var products by remember { mutableStateOf<List<ShopProduct>>(emptyList()) }
     var search by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf("All") }
     var selectedProduct by remember { mutableStateOf<ShopProduct?>(null) }
+    var showCart by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(true) }
+    var placingOrder by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    var orderMessage by remember { mutableStateOf<String?>(null) }
     var reload by remember { mutableStateOf(0) }
+    var customerName by remember { mutableStateOf("") }
+    var customerPhone by remember { mutableStateOf("") }
+    var customerAddress by remember { mutableStateOf("") }
+    var deliveryFeePerItem by remember { mutableStateOf(750.0) }
+    var deliveryDiscountRate by remember { mutableStateOf(0.10) }
+    val cart = remember { mutableStateListOf<ShopCartLine>() }
     val context = androidx.compose.ui.platform.LocalContext.current
 
     LaunchedEffect(reload) {
@@ -127,10 +157,12 @@ fun ShopScreen(padding: PaddingValues) {
         loading = true
         error = null
         try {
-            val snapshot = FirebaseClient.firestore().collection("products").get().await()
-            products = snapshot.documents.map { it.toShopProduct() }
-                .filterNot { (it.category + " " + it.name).contains(Regex("phone|mobile", RegexOption.IGNORE_CASE)) }
-                .sortedBy { it.name.lowercase() }
+            val db = FirebaseClient.firestore()
+            val snapshot = db.collection("products").get().await()
+            products = snapshot.documents.map { it.toShopProduct() }.sortedBy { it.name.lowercase() }
+            val settings = db.collection("settings").document("site").get().await()
+            deliveryFeePerItem = (settings.get("deliveryFeePerItem") as? Number)?.toDouble() ?: 750.0
+            deliveryDiscountRate = ((settings.get("deliveryDiscountPercent") as? Number)?.toDouble() ?: 10.0) / 100.0
         } catch (e: Exception) {
             error = e.localizedMessage ?: "Unable to load the catalogue."
         } finally {
@@ -145,14 +177,40 @@ fun ShopScreen(padding: PaddingValues) {
             (term.isBlank() || product.name.lowercase().contains(term) ||
                 product.brand.lowercase().contains(term) || product.category.lowercase().contains(term))
     }
+    val subtotal = cart.sumOf { it.lineTotal }
+    val generalFees = mutableListOf<Double>()
+    val separateFees = mutableMapOf<String, MutableList<Double>>()
+    cart.forEach { line ->
+        repeat(line.quantity) {
+            val fee = line.variant.deliveryFee ?: deliveryFeePerItem
+            if (line.variant.deliveryFee == null || line.variant.deliveryRoute != "separate") {
+                generalFees.add(fee)
+            } else {
+                separateFees.getOrPut(line.key) { mutableListOf() }.add(fee)
+            }
+        }
+    }
+    val deliveryFee = cascadingDeliveryFee(generalFees, deliveryDiscountRate) +
+        separateFees.values.sumOf { cascadingDeliveryFee(it, deliveryDiscountRate) }
+    val total = subtotal + deliveryFee
 
     Column(
         modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(top = 12.dp)) {
-            Text("EazyLife Shop", fontSize = 25.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF19332F))
-            Text("Browse components, tools and electronics. No account required.", color = Color(0xFF647873), fontSize = 13.sp)
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
+                Text("EazyLife Shop", fontSize = 25.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF19332F))
+                Text("Browse components, tools and electronics. No account required.", color = Color(0xFF647873), fontSize = 13.sp)
+            }
+            Button(onClick = { showCart = true }) {
+                Icon(Icons.Default.ShoppingCart, contentDescription = null)
+                Text(" ${cart.sumOf { it.quantity }}")
+            }
         }
         OutlinedTextField(
             value = search,
@@ -162,15 +220,13 @@ fun ShopScreen(padding: PaddingValues) {
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
             placeholder = { Text("Search products, brands or categories") }
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(categories) { category ->
-                    FilterChip(
-                        selected = selectedCategory == category,
-                        onClick = { selectedCategory = category },
-                        label = { Text(category) }
-                    )
-                }
+        androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(categories) { category ->
+                FilterChip(
+                    selected = selectedCategory == category,
+                    onClick = { selectedCategory = category },
+                    label = { Text(category) }
+                )
             }
         }
         when {
@@ -197,7 +253,11 @@ fun ShopScreen(padding: PaddingValues) {
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(filtered, key = { it.id }) { product ->
-                    ShopProductCard(product = product, onClick = { selectedProduct = product })
+                    ShopProductCard(
+                        product = product,
+                        quantityInCart = cart.filter { it.product.id == product.id }.sumOf { it.quantity },
+                        onClick = { selectedProduct = product }
+                    )
                 }
             }
         }
@@ -209,27 +269,145 @@ fun ShopScreen(padding: PaddingValues) {
             title = { Text(product.name, fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (product.image.isNotBlank()) {
-                        AsyncImage(model = product.image, contentDescription = product.name, modifier = Modifier.fillMaxWidth().height(150.dp))
+                    val image = product.image
+                    if (image.isNotBlank()) {
+                        AsyncImage(model = image, contentDescription = product.name, modifier = Modifier.fillMaxWidth().height(140.dp))
                     }
                     Text(listOf(product.brand, product.category).filter { it.isNotBlank() }.joinToString(" • "), color = Color(0xFF087F72), fontSize = 12.sp)
                     if (product.description.isNotBlank()) Text(product.description, fontSize = 13.sp)
-                    Text("Available options", fontWeight = FontWeight.Bold)
+                    Text("Choose an option to add to your request", fontWeight = FontWeight.Bold)
                     product.variants.forEach { variant ->
-                        Text(
-                            "${variant.label}: ${naira(variant.sellingPrice)} • ${if (variant.inStock && variant.stockQty > 0) "In stock (${variant.stockQty})" else "Out of stock"}",
-                            fontSize = 12.sp
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(variant.label, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                                Text(naira(variant.sellingPrice), color = Color(0xFF087F72), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            }
+                            TextButton(onClick = {
+                                val existing = cart.firstOrNull { it.product.id == product.id && it.variant.id == variant.id }
+                                if (existing != null) existing.quantity += 1
+                                else cart.add(ShopCartLine(product, variant, 1))
+                                selectedProduct = null
+                            }) { Text("Add") }
+                        }
                     }
                 }
             },
             confirmButton = { TextButton(onClick = { selectedProduct = null }) { Text("Close") } }
         )
     }
+
+    if (showCart) {
+        AlertDialog(
+            onDismissRequest = { if (!placingOrder) showCart = false },
+            title = { Text("Your order request", fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    if (cart.isEmpty()) {
+                        Text("Your request list is empty. Choose products from the shop to add them.")
+                    } else {
+                        LazyColumn(modifier = Modifier.height(190.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            items(cart, key = { it.key }) { line ->
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text(line.product.name, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                        Text("${line.variant.label} · ${naira(line.variant.sellingPrice)}", fontSize = 11.sp)
+                                        Text("Line total: ${naira(line.lineTotal)}", color = Color(0xFF087F72), fontSize = 11.sp)
+                                    }
+                                    TextButton(onClick = {
+                                        if (line.quantity > 1) line.quantity-- else cart.remove(line)
+                                    }) { Text("−") }
+                                    Text(line.quantity.toString(), fontWeight = FontWeight.Bold)
+                                    TextButton(onClick = { line.quantity++ }) { Text("+") }
+                                }
+                            }
+                        }
+                        Text("Subtotal: ${naira(subtotal)}", fontSize = 12.sp)
+                        Text("Estimated delivery: ${naira(deliveryFee)}", fontSize = 12.sp)
+                        Text("Estimated total: ${naira(total)}", fontWeight = FontWeight.ExtraBold)
+                        OutlinedTextField(customerName, { customerName = it }, label = { Text("Full name") }, singleLine = true)
+                        OutlinedTextField(customerPhone, { customerPhone = it }, label = { Text("Phone number") }, singleLine = true)
+                        OutlinedTextField(customerAddress, { customerAddress = it }, label = { Text("Delivery address") }, minLines = 2)
+                        Text("Submitting sends a request to EazyLife for admin review. It does not reserve stock or confirm fulfilment.", fontSize = 11.sp, color = Color(0xFF647873))
+                        if (error != null) Text(error.orEmpty(), color = MaterialTheme.colorScheme.error, fontSize = 11.sp)
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = cart.isNotEmpty() && !placingOrder,
+                    onClick = {
+                        if (customerName.isBlank() || customerPhone.length < 6 || customerAddress.isBlank()) {
+                            error = "Please enter your name, phone number and delivery address."
+                        } else {
+                            placingOrder = true
+                            error = null
+                        }
+                    }
+                ) { Text(if (placingOrder) "Submitting…" else "Submit request") }
+            },
+            dismissButton = {
+                TextButton(enabled = !placingOrder, onClick = { showCart = false }) { Text("Continue shopping") }
+            }
+        )
+    }
+
+    LaunchedEffect(placingOrder) {
+        if (!placingOrder) return@LaunchedEffect
+        try {
+            val trackingCode = makeTrackingCode()
+            val items = cart.map { line ->
+                mapOf(
+                    "productId" to line.product.id,
+                    "variantId" to line.variant.id,
+                    "name" to line.product.name,
+                    "variant" to line.variant.label,
+                    "upgrades" to emptyList<String>(),
+                    "price" to line.variant.sellingPrice,
+                    "quantity" to line.quantity
+                )
+            }
+            FirebaseClient.firestore().collection("orders").document(trackingCode).set(
+                mapOf(
+                    "items" to items,
+                    "customerName" to customerName.trim(),
+                    "phone" to customerPhone.trim(),
+                    "address" to customerAddress.trim(),
+                    "subtotal" to subtotal,
+                    "deliveryFee" to deliveryFee,
+                    "total" to total,
+                    "trackingCode" to trackingCode,
+                    "status" to "new",
+                    "inventoryApplied" to false,
+                    "inventoryReturned" to false,
+                    "createdAt" to FieldValue.serverTimestamp()
+                )
+            ).await()
+            cart.clear()
+            showCart = false
+            orderMessage = "Your request has been sent. Tracking code: $trackingCode"
+        } catch (e: Exception) {
+            error = e.localizedMessage ?: "We couldn't submit your request. Please try again."
+        } finally {
+            placingOrder = false
+        }
+    }
+
+    orderMessage?.let { message ->
+        AlertDialog(
+            onDismissRequest = { orderMessage = null },
+            title = { Text("Request submitted") },
+            text = { Text(message) },
+            confirmButton = { TextButton(onClick = { orderMessage = null }) { Text("Done") } }
+        )
+    }
 }
 
 @Composable
-private fun ShopProductCard(product: ShopProduct, onClick: () -> Unit) {
+private fun ShopProductCard(product: ShopProduct, quantityInCart: Int, onClick: () -> Unit) {
     Surface(
         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).clickable(onClick = onClick),
         color = Color.White,
@@ -248,7 +426,7 @@ private fun ShopProductCard(product: ShopProduct, onClick: () -> Unit) {
                 Text(listOf(product.brand, product.category).filter { it.isNotBlank() }.joinToString(" • "), color = Color(0xFF087F72), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 Text(product.name, color = Color(0xFF19332F), fontWeight = FontWeight.Bold, fontSize = 14.sp)
                 Text(if (product.startingPrice > 0) "From ${naira(product.startingPrice)}" else "Contact for price", color = Color(0xFF19332F), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
-                Text(if (product.available) "Tap to view options" else "Currently unavailable", color = Color(0xFF647873), fontSize = 11.sp)
+                Text(if (quantityInCart > 0) "In your request: $quantityInCart" else "Tap to view options and request", color = Color(0xFF647873), fontSize = 11.sp)
             }
         }
     }
