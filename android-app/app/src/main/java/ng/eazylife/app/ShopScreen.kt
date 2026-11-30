@@ -85,6 +85,11 @@ private data class ShopCartLine(
     val lineTotal: Double get() = variant.sellingPrice * quantity
 }
 
+// Shared across tab changes: ShopScreen is removed from composition when another tab opens.
+private object ShopCartStore {
+    val lines = mutableStateListOf<ShopCartLine>()
+}
+
 private fun DocumentSnapshot.toShopProduct(): ShopProduct {
     val rawVariants = get("variants") as? List<*> ?: emptyList<Any>()
     val variants = rawVariants.mapIndexedNotNull { index, raw ->
@@ -149,7 +154,7 @@ fun ShopScreen(padding: PaddingValues) {
     var customerAddress by remember { mutableStateOf("") }
     var deliveryFeePerItem by remember { mutableStateOf(750.0) }
     var deliveryDiscountRate by remember { mutableStateOf(0.10) }
-    val cart = remember { mutableStateListOf<ShopCartLine>() }
+    val cart = ShopCartStore.lines
     val context = androidx.compose.ui.platform.LocalContext.current
 
     LaunchedEffect(reload) {
