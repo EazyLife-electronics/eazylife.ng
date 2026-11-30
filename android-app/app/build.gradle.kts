@@ -9,7 +9,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "ng.eazylife.app"
+        applicationId = "com.eazylifeng.eazylife"
         minSdk = 24
         targetSdk = 35
         versionCode = 1
