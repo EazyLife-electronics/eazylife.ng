@@ -79,7 +79,7 @@ private data class ShopProduct(
 private data class ShopCartLine(
     val product: ShopProduct,
     val variant: ShopVariant,
-    var quantity: Int
+    val quantity: Int
 ) {
     val key: String get() = "${product.id}::${variant.id}"
     val lineTotal: Double get() = variant.sellingPrice * quantity
@@ -288,7 +288,10 @@ fun ShopScreen(padding: PaddingValues) {
                             }
                             TextButton(onClick = {
                                 val existing = cart.firstOrNull { it.product.id == product.id && it.variant.id == variant.id }
-                                if (existing != null) existing.quantity += 1
+                                if (existing != null) {
+                                    val index = cart.indexOf(existing)
+                                    cart[index] = existing.copy(quantity = existing.quantity + 1)
+                                }
                                 else cart.add(ShopCartLine(product, variant, 1))
                                 selectedProduct = null
                             }) { Text("Add") }
@@ -318,10 +321,16 @@ fun ShopScreen(padding: PaddingValues) {
                                         Text("Line total: ${naira(line.lineTotal)}", color = Color(0xFF087F72), fontSize = 11.sp)
                                     }
                                     TextButton(onClick = {
-                                        if (line.quantity > 1) line.quantity-- else cart.remove(line)
+                                        if (line.quantity > 1) {
+                                            val index = cart.indexOf(line)
+                                            cart[index] = line.copy(quantity = line.quantity - 1)
+                                        } else cart.remove(line)
                                     }) { Text("−") }
                                     Text(line.quantity.toString(), fontWeight = FontWeight.Bold)
-                                    TextButton(onClick = { line.quantity++ }) { Text("+") }
+                                    TextButton(onClick = {
+                                        val index = cart.indexOf(line)
+                                        cart[index] = line.copy(quantity = line.quantity + 1)
+                                    }) { Text("+") }
                                 }
                             }
                         }
