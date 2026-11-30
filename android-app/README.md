@@ -1,13 +1,19 @@
 # EazyLife Android App
 
-A native Android application foundation for EazyLife Robotics & Electronics Solutions.
+Native Android application for EazyLife Robotics & Electronics Solutions.
 
-## Current pilot scope
+## Guest-first product principle
+
+The app is browse-first. Customers do not need to sign in to explore the public catalogue, view projects, use public STEM resources, build a cart, place a guest order or track an order by its tracking code. Customer sign-in is optional and will only be introduced for features that genuinely need a persistent customer identity. Admin access remains separate and protected.
+
+## Current native functionality
 
 - Native Jetpack Compose interface and bottom navigation.
-- EazyLife-branded home screen.
-- Shop, STEM Lab and Projects entry points.
-- External hand-off to existing EazyLife web services while native service integrations are developed.
+- Native Shop catalogue reads public product documents from the existing `eazylife-ng` Firestore project.
+- Product search, category filters, product details and variant/stock display.
+- Existing website remains the source of truth for products, pricing, orders and inventory.
+- Debug builds use the Firebase App Check debug provider.
+- Release builds use Firebase App Check Play Integrity.
 - GitHub Actions debug APK build and artifact publishing.
 
 ## Build locally
@@ -21,8 +27,22 @@ gradle assembleDebug
 
 APK output: `app/build/outputs/apk/debug/app-debug.apk`.
 
-## Important integration status
+## Firebase and App Check
 
-This first foundation does not yet implement Firebase Authentication, Firestore access, Firebase App Check, cart/order submission, push notifications or offline product caching. Those integrations must be implemented and tested before replacing the website workflows. Do not add Firebase service-account credentials or signing keys to the repository.
+- Firebase project: `eazylife-ng`
+- Android application ID: `com.eazylifeng.eazylife`
+- `google-services.json` belongs in `app/`.
+- Register the debug App Check token emitted by the debug build in Firebase Console > App Check > Apps > this Android app.
+- Configure Play Integrity for the Android app and register the SHA-256 signing certificate fingerprints before production distribution.
+- Do not weaken existing Firestore rules or disable App Check enforcement.
 
-The current EazyLife website remains the source of truth for products, orders, projects and STEM content.
+Never commit service-account credentials or signing keys.
+
+## Integration roadmap
+
+1. Native guest shop, cart, checkout and tracking.
+2. Optional customer account and sign-in.
+3. Native project gallery, reviews and public STEM pages/tools.
+4. Production Play Integrity validation and signed release.
+
+The existing website and its Firestore schema remain the source of truth. Inventory is not deducted by the public app at checkout; the existing admin order-confirmation workflow controls inventory changes.
