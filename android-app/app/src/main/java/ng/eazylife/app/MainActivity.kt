@@ -141,7 +141,7 @@ private fun EazyLifeApp() {
         ) { padding ->
             when (selectedTab) {
                 0 -> HomeScreen(padding) { selectedTab = it }
-                1 -> DestinationScreen(padding, "Shop", "Find electronics components, tools and developer-ready workstations.", "Browse the EazyLife catalogue", "https://eazylife.ng/shop.html", Icons.Default.ShoppingBag)
+                1 -> ShopScreen(padding)
                 2 -> DestinationScreen(padding, "STEM Lab", "Learn by building. Explore practical electronics, embedded systems and robotics.", "Explore the STEM Lab", "https://eazylife.ng/stem-lab.html", Icons.Default.Memory)
                 3 -> DestinationScreen(padding, "Projects", "See what we build, from embedded systems to robotics and custom prototypes.", "Explore projects", "https://eazylife.ng/projects.html", Icons.Default.Terminal)
                 else -> AccountScreen(padding)
