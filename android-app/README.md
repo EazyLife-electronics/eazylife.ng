@@ -10,7 +10,8 @@ The app is browse-first. Customers do not need to sign in to explore the public 
 
 - Native Jetpack Compose interface and bottom navigation.
 - Native Shop catalogue reads public product documents from the existing `eazylife-ng` Firestore project.
-- Product search, category filters, product details and variant/stock display.
+- Product search, category filters, product details and variant display.
+- Guest cart persists locally across tab changes and app restarts; it clears after successful order submission.
 - Existing website remains the source of truth for products, pricing, orders and inventory.
 - Debug builds use the Firebase App Check debug provider.
 - Release builds use Firebase App Check Play Integrity.
