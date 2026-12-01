@@ -251,8 +251,11 @@ private fun StemEntryCard(title: String, description: String, icon: androidx.com
 
 @Composable
 private fun StemLessonDetailScreen(padding: PaddingValues, lesson: StemLesson, onBack: () -> Unit) {
-    when (lesson.slug) {
-        "stem-potentiometer-led.html" -> PotentiometerLedLessonScreen(padding, onBack)
+    // Module 01 is a fully native Compose lesson; do not send it through the website WebView.
+    when {
+        lesson.number == 1 || lesson.slug.equals("stem-potentiometer-led.html", ignoreCase = true) ->
+            PotentiometerLedLessonScreen(padding, onBack)
+
         else -> StemWebPageScreen(
             padding = padding,
             title = "Module ${lesson.number.toString().padStart(2, '0')} • ${lesson.title}",
