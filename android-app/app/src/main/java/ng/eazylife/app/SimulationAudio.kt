@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.delay
 
 internal enum class SimulationSoundPattern {
@@ -27,8 +28,9 @@ internal fun SimulationSoundController(
     pattern: SimulationSoundPattern,
     eventKey: String? = null
 ) {
+    val context = LocalContext.current
+    val audioManager = remember(context) { context.getSystemService(android.content.Context.AUDIO_SERVICE) as AudioManager }
     val generator = remember { ToneGenerator(AudioManager.STREAM_MUSIC, 72) }
-    val audioManager = remember { android.content.ContextWrapper(null) }
     DisposableEffect(generator) {
         onDispose {
             generator.stopTone()
@@ -39,11 +41,9 @@ internal fun SimulationSoundController(
     LaunchedEffect(active, enabled, pattern) {
         generator.stopTone()
         if (active && enabled) {
-            val manager = androidx.compose.ui.platform.LocalContext.current
-            val audio = manager.getSystemService(android.content.Context.AUDIO_SERVICE) as AudioManager
             // Respect Android's explicit silent ringer mode. Media volume still
             // controls loudness because tones use STREAM_MUSIC.
-            if (audio.ringerMode != AudioManager.RINGER_MODE_SILENT) {
+            if (audioManager.ringerMode != AudioManager.RINGER_MODE_SILENT) {
                 val (tone, duration, pause) = when (pattern) {
                     SimulationSoundPattern.ALARM -> Triple(ToneGenerator.TONE_PROP_BEEP2, 240, 260L)
                     SimulationSoundPattern.PARKING_SLOW -> Triple(ToneGenerator.TONE_PROP_BEEP, 110, 650L)
@@ -63,9 +63,7 @@ internal fun SimulationSoundController(
 
     LaunchedEffect(eventKey, enabled, active) {
         if (!eventKey.isNullOrBlank() && enabled && !active) {
-            val manager = androidx.compose.ui.platform.LocalContext.current
-            val audio = manager.getSystemService(android.content.Context.AUDIO_SERVICE) as AudioManager
-            if (audio.ringerMode != AudioManager.RINGER_MODE_SILENT) {
+            if (audioManager.ringerMode != AudioManager.RINGER_MODE_SILENT) {
                 generator.startTone(ToneGenerator.TONE_PROP_CLICK, 75)
                 delay(85)
                 generator.stopTone()
