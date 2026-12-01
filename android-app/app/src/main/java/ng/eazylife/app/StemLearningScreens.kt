@@ -128,6 +128,10 @@ fun StemHomeScreen(padding: PaddingValues, onShop: () -> Unit) {
     when (section) {
         "lab" -> StemWebPageScreen(padding, "STEM Lab", "https://eazylife.ng/stem-lab.html", onBack = { section = "home" })
         "playground" -> StemWebPageScreen(padding, "Interactive Projects", "https://eazylife.ng/stem-projects.html", onBack = { section = "home" })
+        "circuit-studio" -> StemWebPageScreen(padding, "Circuit Studio", "https://eazylife.ng/circuit-studio.html", onBack = { section = "home" })
+        "tools" -> EngineeringToolsScreen(padding, onBack = { section = "home" }, onOpenTool = { section = it })
+        "tool:resistor-colour" -> StemWebPageScreen(padding, "Resistor Colour Code", "https://eazylife.ng/stem-resistor-colour-code.html", onBack = { section = "tools" })
+        "tool:resistor-practical" -> StemWebPageScreen(padding, "Practical Resistor Tools", "https://eazylife.ng/stem-resistors-practical-circuits.html", onBack = { section = "tools" })
         "lessons" -> {
             Column(Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -174,6 +178,12 @@ fun StemHomeScreen(padding: PaddingValues, onShop: () -> Unit) {
                     StemEntryCard("Interactive Project Playground", "Explore all 20 interactive Arduino project simulations, with visual controls and live feedback.", Icons.Default.Memory) { section = "playground" }
                 }
                 item {
+                    StemEntryCard("Engineering Tools", "Use electronics calculators and practical resistor tools for component selection and circuit calculations.", Icons.Default.Lightbulb) { section = "tools" }
+                }
+                item {
+                    StemEntryCard("Circuit Studio", "Draw circuit diagrams, place components, connect wires and export your designs.", Icons.Default.Memory) { section = "circuit-studio" }
+                }
+                item {
                     StemEntryCard("Lesson library", "Browse 29 independent learning modules, with full lesson content inside the app.", Icons.Default.Book) { section = "lessons" }
                 }
                 item {
@@ -189,6 +199,34 @@ fun StemHomeScreen(padding: PaddingValues, onShop: () -> Unit) {
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun EngineeringToolsScreen(
+    padding: PaddingValues,
+    onBack: () -> Unit,
+    onOpenTool: (String) -> Unit
+) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().padding(padding),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item {
+            TextButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, null); Text(" STEM learning") }
+            Text("Engineering Tools", color = StemInk, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
+            Text("Practical electronics references and interactive calculators.", color = StemMuted, fontSize = 13.sp)
+        }
+        item {
+            StemEntryCard("Resistor Colour Code Calculator", "Decode 4-band and 5-band resistors, calculate tolerance ranges and find bands from a target resistance.", Icons.Default.Lightbulb) { onOpenTool("tool:resistor-colour") }
+        }
+        item {
+            StemEntryCard("Resistors in Practical Circuits", "Calculate LED series resistors, resistor power, voltage dividers and practical biasing examples.", Icons.Default.Science) { onOpenTool("tool:resistor-practical") }
+        }
+        item {
+            Text("More engineering calculators can be added here as they become available on the website.", color = StemMuted, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
         }
     }
 }
