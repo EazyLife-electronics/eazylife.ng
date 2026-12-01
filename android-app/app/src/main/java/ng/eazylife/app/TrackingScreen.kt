@@ -97,9 +97,8 @@ fun TrackingScreen(padding: androidx.compose.foundation.layout.PaddingValues) {
                 if (enteredDigits.length != 6 || storedDigits.length != 6 || enteredDigits != storedDigits) {
                     error = "We couldn't verify this tracking request. Check the code and phone digits, then try again."
                 } else {
+                    // Manual tracking must not add someone else's order to this device's saved list.
                     order = snapshot.toTrackedOrder()
-                    GuestOrderStore.add(context.applicationContext, normalized)
-                    savedOrders = listOfNotNull(order) + savedOrders.filterNot { it.code == normalized }
                     val deliveryId = snapshot.getString("deliveryId")
                     if (!deliveryId.isNullOrBlank() && snapshot.getString("status") != "cancelled") {
                         val deliverySnapshot = db.collection("deliveries").document(deliveryId).get().await()
