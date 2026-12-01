@@ -126,7 +126,11 @@ fun StemHomeScreen(padding: PaddingValues, onShop: () -> Unit) {
     }
 
     when (section) {
-        "lab" -> StemWebPageScreen(padding, "STEM Lab", "https://eazylife.ng/stem-lab.html", onBack = { section = "home" })
+        "lab" -> StemLabScreen(
+            padding = padding,
+            onBack = { section = "home" },
+            onOpenPlayground = { section = "playground" }
+        )
         "playground" -> StemWebPageScreen(padding, "Interactive Projects", "https://eazylife.ng/stem-projects.html", onBack = { section = "home" })
         "circuit-studio" -> StemWebPageScreen(padding, "Circuit Studio", "https://eazylife.ng/circuit-studio.html", onBack = { section = "home" })
         "tools" -> EngineeringToolsScreen(padding, onBack = { section = "home" }, onOpenTool = { section = it })
