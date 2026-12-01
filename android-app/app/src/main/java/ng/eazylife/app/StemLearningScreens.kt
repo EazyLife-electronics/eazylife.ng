@@ -256,6 +256,9 @@ private fun StemLessonDetailScreen(padding: PaddingValues, lesson: StemLesson, o
         lesson.number == 1 || lesson.slug.equals("stem-potentiometer-led.html", ignoreCase = true) ->
             PotentiometerLedLessonScreen(padding, onBack)
 
+        lesson.number in 2..5 ->
+            NativeFoundationLessonScreen(padding, lesson.number, onBack)
+
         else -> StemWebPageScreen(
             padding = padding,
             title = "Module ${lesson.number.toString().padStart(2, '0')} • ${lesson.title}",
