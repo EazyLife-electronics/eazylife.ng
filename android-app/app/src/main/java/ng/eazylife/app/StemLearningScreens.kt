@@ -126,7 +126,8 @@ fun StemHomeScreen(padding: PaddingValues, onShop: () -> Unit) {
     }
 
     when (section) {
-        "lab" -> StemExperimentScreen(padding, onBack = { section = "home" }, onShop = onShop)
+        "lab" -> StemWebPageScreen(padding, "STEM Lab", "https://eazylife.ng/stem-lab.html", onBack = { section = "home" })
+        "playground" -> StemWebPageScreen(padding, "Interactive Projects", "https://eazylife.ng/stem-projects.html", onBack = { section = "home" })
         "lessons" -> {
             Column(Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -170,7 +171,10 @@ fun StemHomeScreen(padding: PaddingValues, onShop: () -> Unit) {
                     StemEntryCard("Interactive STEM Lab", "Run three quick experiments and change values to see what happens.", Icons.Default.Science) { section = "lab" }
                 }
                 item {
-                    StemEntryCard("Lesson library", "Browse 29 independent learning modules, from circuit basics to robotics.", Icons.Default.Book) { section = "lessons" }
+                    StemEntryCard("Interactive Project Playground", "Explore all 20 interactive Arduino project simulations, with visual controls and live feedback.", Icons.Default.Memory) { section = "playground" }
+                }
+                item {
+                    StemEntryCard("Lesson library", "Browse 29 independent learning modules, with full lesson content inside the app.", Icons.Default.Book) { section = "lessons" }
                 }
                 item {
                     StemEntryCard("Practical guides", "Explore workshop practice, measurement, component handling and project learning.", Icons.Default.Memory) { section = "lessons"; category = "Power and workshop" }
@@ -205,34 +209,12 @@ private fun StemEntryCard(title: String, description: String, icon: androidx.com
 
 @Composable
 private fun StemLessonDetailScreen(padding: PaddingValues, lesson: StemLesson, onBack: () -> Unit) {
-    val context = LocalContext.current
-    val concepts = lesson.description.split(Regex(", | and ")).map { it.trim().trimEnd('.') }.filter { it.length > 2 }.take(6)
-    LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
-        item { TextButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, null); Text(" Lesson library") } }
-        item {
-            Text("MODULE ${lesson.number.toString().padStart(2, '0')}  •  ${lesson.category.uppercase()}", color = StemTeal, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-            Text(lesson.title, color = StemInk, fontSize = 26.sp, lineHeight = 31.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(top = 7.dp))
-            Text(lesson.description, color = StemMuted, fontSize = 14.sp, lineHeight = 21.sp, modifier = Modifier.padding(top = 8.dp))
-        }
-        item {
-            Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    Text("What you'll explore", color = StemInk, fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                    concepts.forEach { concept -> Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) { Icon(Icons.Default.CheckCircle, null, tint = StemTeal, modifier = Modifier.size(17.dp)); Text(concept.replaceFirstChar { it.uppercase() }, color = StemMuted, fontSize = 13.sp) } }
-                }
-            }
-        }
-        item {
-            Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = StemPale)) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Learn through practice", color = StemTeal, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                    Text("Work through the explanations, diagrams, worked examples and practical activities in the complete lesson. Follow the safety guidance and use suitable low-voltage learning equipment where applicable.", color = StemInk, fontSize = 13.sp, lineHeight = 19.sp)
-                    Button(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(lesson.url))) }, modifier = Modifier.fillMaxWidth()) { Text("Open complete lesson"); Spacer(Modifier.size(6.dp)); Icon(Icons.Default.ArrowOutward, null) }
-                }
-            }
-        }
-        item { Text("This module is part of EazyLife's free, open learning library. No learner account is required.", color = StemMuted, fontSize = 11.sp, lineHeight = 16.sp, modifier = Modifier.padding(bottom = 18.dp)) }
-    }
+    StemWebPageScreen(
+        padding = padding,
+        title = "Module ${lesson.number.toString().padStart(2, '0')} • ${lesson.title}",
+        url = lesson.url,
+        onBack = onBack
+    )
 }
 
 @Composable
