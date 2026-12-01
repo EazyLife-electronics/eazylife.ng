@@ -59,11 +59,11 @@ private val arduinoProjects = listOf(
     ArduinoProject(13, "Ultrasonic servo radar", "Robotics", "radar-project", true),
     ArduinoProject(14, "Ultrasonic parking assistant", "Robotics", "parking-project", true),
     ArduinoProject(15, "Temperature-controlled fan", "Control systems", "fan-project", true),
-    ArduinoProject(16, "Two-sensor line follower", "Robotics", "line-project", false),
-    ArduinoProject(17, "Stepper motor positioning", "Robotics", "stepper-project", false),
-    ArduinoProject(18, "Infrared remote control", "Arduino basics", "ir-project", false),
-    ArduinoProject(19, "Battery voltage monitor", "Sensors & alarms", "battery-project", false),
-    ArduinoProject(20, "Wheel encoder speed counter", "Robotics", "encoder-project", false)
+    ArduinoProject(16, "Two-sensor line follower", "Robotics", "line-project", true),
+    ArduinoProject(17, "Stepper motor positioning", "Robotics", "stepper-project", true),
+    ArduinoProject(18, "Infrared remote control", "Arduino basics", "ir-project", true),
+    ArduinoProject(19, "Battery voltage monitor", "Sensors & alarms", "battery-project", true),
+    ArduinoProject(20, "Wheel encoder speed counter", "Robotics", "encoder-project", true)
 )
 
 @Composable
@@ -73,7 +73,7 @@ internal fun StemProjectPlaygroundScreen(
     onOpenLegacy: (String) -> Unit
 ) {
     var selected by remember { mutableIntStateOf(0) }
-    if (selected in 1..15) {
+    if (selected in 1..20) {
         when (selected) {
             1 -> PirMotionSimulation(padding, { selected = 0 })
             2 -> DigitalIoSimulation(padding, { selected = 0 })
@@ -90,6 +90,11 @@ internal fun StemProjectPlaygroundScreen(
             13 -> UltrasonicRadarSimulation(padding, { selected = 0 })
             14 -> ParkingAssistantSimulation(padding, { selected = 0 })
             15 -> TemperatureFanSimulation(padding, { selected = 0 })
+            16 -> LineFollowerSimulation(padding, { selected = 0 })
+            17 -> StepperPositionSimulation(padding, { selected = 0 })
+            18 -> InfraredRemoteSimulation(padding, { selected = 0 })
+            19 -> BatteryMonitorSimulation(padding, { selected = 0 })
+            20 -> EncoderSpeedSimulation(padding, { selected = 0 })
         }
         return
     }
@@ -101,7 +106,7 @@ internal fun StemProjectPlaygroundScreen(
         backLabel = "STEM learning",
         onBack = onBack
     ) {
-        ToolCard("Your virtual workbench", "The first fifteen projects now run as native Android simulations. The remaining projects open their existing interactive model while they are converted.") {
+        ToolCard("Your virtual workbench", "All 20 Arduino projects now have native Android simulation screens. Each is a simplified teaching model, not an exact hardware emulator.") {
             Text("CHOOSE A PROJECT", color = ToolTeal, fontSize = 10.sp, fontWeight = FontWeight.Bold)
             arduinoProjects.forEach { project ->
                 Card(
@@ -678,6 +683,185 @@ private fun TemperatureFanSimulation(padding: androidx.compose.foundation.layout
             StateLine("Cooling demand", cooling)
             TextButton(onClick = { temperature = 28; setpoint = 27 }) { Text("Reset simulation") }
             HintText("This is an illustrative proportional model: PWM = clamp((temperature − setpoint) × 18, 0, 100). Real fan drivers require a suitable transistor or MOSFET and appropriate motor protection.")
+        }
+    }
+}
+
+
+@Composable
+private fun LineFollowerSimulation(padding: androidx.compose.foundation.layout.PaddingValues, onBack: () -> Unit) {
+    var left by remember { mutableStateOf(false) }
+    var right by remember { mutableStateOf(false) }
+    val leftMotor: Int
+    val rightMotor: Int
+    val action: String
+    val explanation: String
+    when {
+        left && right -> { leftMotor = 65; rightMotor = 65; action = "FORWARD"; explanation = "Both sensors detect the black line. The robot drives forward with matching motor speeds." }
+        left -> { leftMotor = 28; rightMotor = 72; action = "TURN LEFT"; explanation = "Only the left sensor sees the line. The controller slows the left wheel and speeds up the right wheel to steer left." }
+        right -> { leftMotor = 72; rightMotor = 28; action = "TURN RIGHT"; explanation = "Only the right sensor sees the line. The controller slows the right wheel and speeds up the left wheel to steer right." }
+        else -> { leftMotor = 0; rightMotor = 0; action = "STOP"; explanation = "Both sensors see the white floor. The basic controller stops because it cannot locate the line." }
+    }
+    SimulationScaffold(padding, "16 · Two-sensor line follower", "Change what the left and right infrared sensors see. Observe how the controller steers the robot.", onBack) {
+        ScenePanel("ROBOT TRACK · TOP VIEW", action) {
+            Column(Modifier.fillMaxWidth().background(Color(0xFFE9EEE9), RoundedCornerShape(14.dp)).padding(14.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box(Modifier.fillMaxWidth(.28f).height(88.dp).background(Color(0xFF252B2A), RoundedCornerShape(10.dp)))
+                Text("🤖", fontSize = 42.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(35.dp)) {
+                    SceneNode("LEFT IR", if (left) "⚫" else "⚪", left)
+                    SceneNode("RIGHT IR", if (right) "⚫" else "⚪", right)
+                }
+            }
+            Text("ROBOT ACTION · $action", color = ToolInk, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+        }
+        ToolCard("Set sensor states") {
+            StateLine("Left sensor", if (left) "BLACK LINE" else "WHITE FLOOR")
+            Button(onClick = { left = !left }, modifier = Modifier.fillMaxWidth()) { Text("Toggle left sensor") }
+            StateLine("Right sensor", if (right) "BLACK LINE" else "WHITE FLOOR")
+            Button(onClick = { right = !right }, modifier = Modifier.fillMaxWidth()) { Text("Toggle right sensor") }
+            StateLine("Left motor", "$leftMotor%")
+            StateLine("Controller action", action)
+            StateLine("Right motor", "$rightMotor%")
+            Text(explanation, color = ToolMuted, fontSize = 12.sp, lineHeight = 18.sp)
+            TextButton(onClick = { left = false; right = false }) { Text("Reset sensors") }
+            HintText("This is a basic two-sensor truth-table model. A real robot may need calibrated thresholds and more sensors for smoother curves. Some modules have inverted logic.")
+        }
+    }
+}
+
+@Composable
+private fun StepperPositionSimulation(padding: androidx.compose.foundation.layout.PaddingValues, onBack: () -> Unit) {
+    var target by remember { mutableIntStateOf(90) }
+    var mode by remember { mutableIntStateOf(1) }
+    var position by remember { mutableIntStateOf(0) }
+    val pulses = (kotlin.math.abs(target - position) / 360f * 200f * mode).roundToInt()
+    SimulationScaffold(padding, "17 · Stepper motor positioning", "Set a target angle and explore how step resolution changes the number of pulses required.", onBack) {
+        ScenePanel("STEPPER MOTOR", if (target == position) "POSITION REACHED" else "TARGET READY · $pulses PULSES") {
+            Box(Modifier.size(150.dp).background(Color(0xFFE6F2EE), CircleShape), contentAlignment = Alignment.Center) {
+                Text("⚙️", fontSize = 64.sp, modifier = Modifier.offset(rotationZ = position.toFloat()))
+            }
+            Text("SHAFT POSITION · $position°", color = ToolInk, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+            Text("TARGET · $target°", color = ToolTeal, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+        }
+        ToolCard("Set the movement") {
+            Text("Target angle · $target°", color = ToolInk, fontSize = 12.sp)
+            Slider(target.toFloat(), { target = it.roundToInt() }, valueRange = -180f..180f)
+            Text("Step resolution", color = ToolInk, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            listOf(1, 2, 4, 8).forEach { m ->
+                Button(onClick = { mode = m }, modifier = Modifier.fillMaxWidth(), enabled = mode != m) {
+                    Text(when (m) { 1 -> "Full step · 200/rev"; 2 -> "Half step · 400/rev"; 4 -> "Quarter step · 800/rev"; else -> "Eighth step · 1600/rev" })
+                }
+            }
+            StateLine("Step angle", "${(1.8 / mode).toFloat()}°")
+            StateLine("Required pulses", "$pulses")
+            StateLine("Current position", "$position°")
+            Button(onClick = { position = target }, modifier = Modifier.fillMaxWidth()) { Text("Move to target") }
+            TextButton(onClick = { position = 0; target = 90; mode = 1 }) { Text("Zero position / reset") }
+            HintText("The model assumes a 1.8° motor (200 full steps per revolution). Real accuracy depends on torque, driver current, acceleration and missed-step prevention.")
+        }
+    }
+}
+
+@Composable
+private fun InfraredRemoteSimulation(padding: androidx.compose.foundation.layout.PaddingValues, onBack: () -> Unit) {
+    var command by remember { mutableStateOf("") }
+    val codes = mapOf("POWER" to "0xFFA25D", "UP" to "0xFF629D", "MODE" to "0xFFE21D", "LEFT" to "0xFF22DD", "OK" to "0xFF02FD", "RIGHT" to "0xFFC23D", "DOWN" to "0xFFA857")
+    val actions = mapOf("POWER" to "Toggle main output", "UP" to "Increase setting", "MODE" to "Change operating mode", "LEFT" to "Move left", "OK" to "Confirm selection", "RIGHT" to "Move right", "DOWN" to "Decrease setting")
+    SimulationScaffold(padding, "18 · Infrared remote control", "Press a virtual remote key and watch the receiver decode a command and map it to an action.", onBack) {
+        ScenePanel("IR TRANSMITTER → RECEIVER", if (command.isEmpty()) "POINT REMOTE AT RECEIVER" else "COMMAND RECEIVED · $command") {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.background(Color(0xFF263238), RoundedCornerShape(16.dp)).padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("REMOTE", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 10.sp)
+                    listOf("POWER", "UP", "MODE", "LEFT", "OK", "RIGHT", "DOWN").forEach { key ->
+                        Button(onClick = { command = key }) { Text(key, fontSize = 9.sp) }
+                    }
+                }
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("📡", fontSize = 38.sp)
+                    Text("IR RECEIVER", color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 10.sp)
+                    Text(if (command.isEmpty()) "WAITING" else "DECODED", color = ToolTeal, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                }
+            }
+        }
+        ToolCard("Decoded signal") {
+            StateLine("Command", command.ifEmpty { "NONE" })
+            StateLine("Example HEX", codes[command] ?: "—")
+            StateLine("Mapped action", actions[command] ?: "No action")
+            TextButton(onClick = { command = "" }) { Text("Clear receiver") }
+            HintText("Codes are illustrative. Actual values depend on the remote protocol and manufacturer. The receiver decodes modulated infrared pulses; your sketch decides what each command does.")
+        }
+    }
+}
+
+@Composable
+private fun BatteryMonitorSimulation(padding: androidx.compose.foundation.layout.PaddingValues, onBack: () -> Unit) {
+    var voltage by remember { mutableIntStateOf(117) }
+    var current by remember { mutableIntStateOf(10) }
+    val volts = voltage / 10f
+    val amps = current / 10f
+    val divider = volts / 3f
+    val adc = (divider / 5f * 1023f).roundToInt()
+    val percent = (((volts - 9.6f) / 3f) * 100f).toInt().coerceIn(0, 100)
+    val low = volts <= 10.5f
+    val warning = volts <= 11f
+    SimulationScaffold(padding, "19 · Battery voltage monitor", "Explore a voltage-divider ADC reading, a rough voltage estimate and a low-voltage warning.", onBack) {
+        ScenePanel("BATTERY MONITOR", if (low) "LOW VOLTAGE · DISCONNECT LOAD" else if (warning) "BATTERY VOLTAGE FALLING" else "BATTERY LEVEL NORMAL") {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(Modifier.size(width = 62.dp, height = 112.dp).background(Color(0xFF263238), RoundedCornerShape(10.dp)).padding(5.dp), contentAlignment = Alignment.BottomCenter) {
+                        Box(Modifier.fillMaxWidth().height((percent * 0.95f).dp).background(if (warning) Color(0xFFD9534F) else Color(0xFF55AA76), RoundedCornerShape(6.dp)))
+                    }
+                    Text("$percent% · ESTIMATE", color = ToolInk, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("BATTERY VOLTAGE", color = ToolMuted, fontSize = 10.sp)
+                    Text("${"%.1f".format(volts)} V", color = ToolInk, fontWeight = FontWeight.ExtraBold, fontSize = 23.sp)
+                    Text(if (low) "LOW VOLTAGE" else if (warning) "CHECK BATTERY" else "NORMAL", color = if (warning) Color(0xFFD9534F) else ToolTeal, fontWeight = FontWeight.Bold, fontSize = 10.sp)
+                }
+            }
+        }
+        ToolCard("Change battery conditions") {
+            Text("Battery voltage · ${"%.1f".format(volts)} V", color = ToolInk, fontSize = 12.sp)
+            Slider(voltage.toFloat(), { voltage = (it / 1f).roundToInt() }, valueRange = 90f..126f)
+            Text("Load current · ${"%.1f".format(amps)} A", color = ToolInk, fontSize = 12.sp)
+            Slider(current.toFloat(), { current = it.roundToInt() }, valueRange = 0f..50f)
+            StateLine("Divider output (3:1)", "${"%.2f".format(divider)} V")
+            StateLine("ADC reading (5 V ref)", "$adc / 1023")
+            StateLine("Estimated charge", "$percent%")
+            StateLine("Load power", "${"%.1f".format(volts * amps)} W")
+            TextButton(onClick = { voltage = 117; current = 10 }) { Text("Reset simulation") }
+            HintText("The 3:1 divider and percentage are illustrative. Never connect a battery directly to an Arduino analog pin. Use a correctly rated divider and common ground; voltage alone is not a precise state-of-charge measurement.")
+        }
+    }
+}
+
+@Composable
+private fun EncoderSpeedSimulation(padding: androidx.compose.foundation.layout.PaddingValues, onBack: () -> Unit) {
+    var rpm by remember { mutableIntStateOf(120) }
+    var ppr by remember { mutableIntStateOf(20) }
+    val hz = rpm * ppr / 60f
+    val period = if (hz > 0f) 1000f / hz else 0f
+    SimulationScaffold(padding, "20 · Wheel encoder speed counter", "Change wheel RPM and encoder resolution to calculate pulse frequency and pulse period.", onBack) {
+        ScenePanel("ROTATIONAL SPEED", if (rpm > 0) "ENCODER PULSES DETECTED" else "NO PULSES · MOTOR STOPPED") {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                SceneNode("WHEEL", "🛞", rpm > 0)
+                SceneArrow()
+                SceneNode("ENCODER", "▦", rpm > 0)
+            }
+            Text("$rpm RPM", color = ToolInk, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp)
+        }
+        ToolCard("Adjust encoder inputs") {
+            Text("Motor speed · $rpm RPM", color = ToolInk, fontSize = 12.sp)
+            Slider(rpm.toFloat(), { rpm = it.roundToInt() }, valueRange = 0f..300f)
+            Text("Encoder resolution", color = ToolInk, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            listOf(10, 20, 40, 60, 100, 200).forEach { value ->
+                Button(onClick = { ppr = value }, modifier = Modifier.fillMaxWidth(), enabled = ppr != value) { Text("$value pulses / revolution") }
+            }
+            StateLine("Pulse frequency", "${"%.1f".format(hz)} Hz")
+            StateLine("Pulse period", if (hz > 0f) "${"%.1f".format(period)} ms" else "—")
+            StateLine("Counts per second", "${"%.1f".format(hz)}")
+            TextButton(onClick = { rpm = 120; ppr = 20 }) { Text("Reset simulation") }
+            HintText("Frequency = RPM × pulses per revolution ÷ 60. Quadrature decoding can provide more counts and direction information.")
         }
     }
 }
