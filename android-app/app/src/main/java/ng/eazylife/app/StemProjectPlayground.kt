@@ -151,9 +151,27 @@ private fun SimulationScaffold(
     title: String,
     subtitle: String,
     onBack: () -> Unit,
+    soundActive: Boolean = false,
+    soundPattern: SimulationSoundPattern = SimulationSoundPattern.ALARM,
+    soundEvent: String? = null,
     content: @Composable () -> Unit
 ) {
-    ToolScaffold(padding, title, subtitle, "Project playground", onBack) { content() }
+    ToolScaffold(padding, title, subtitle, "Project playground", onBack) {
+        var soundEnabled by remember { mutableStateOf(true) }
+        SimulationSoundController(soundActive, soundEnabled, soundPattern, soundEvent)
+        ToolCard("Simulation sound") {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                Column(Modifier.weight(1f)) {
+                    Text(if (soundEnabled) "Speaker enabled" else "Sound muted", color = ToolInk, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                    Text("Uses your phone's media volume", color = ToolMuted, fontSize = 11.sp)
+                }
+                TextButton(onClick = { soundEnabled = !soundEnabled }) {
+                    Text(if (soundEnabled) "🔊 Sound ON" else "🔇 Muted")
+                }
+            }
+        }
+        content()
+    }
 }
 
 @Composable
@@ -203,7 +221,7 @@ private fun PirMotionSimulation(padding: androidx.compose.foundation.layout.Padd
             active = false
         }
     }
-    SimulationScaffold(padding, "01 · Motion-activated security light", "A PIR sensor detects a change in infrared energy. Its digital output triggers the light and buzzer.", onBack) {
+    SimulationScaffold(padding, "01 · Motion-activated security light", "A PIR sensor detects a change in infrared energy. Its digital output triggers the light and buzzer.", onBack, soundActive = active) {
         ScenePanel("ROOM SIMULATION", if (active) "MOTION DETECTED · OUTPUT HIGH" else "AREA CLEAR · SENSOR IDLE") {
             PirScene(active)
         }
@@ -269,7 +287,7 @@ private fun PotentiometerSimulation(padding: androidx.compose.foundation.layout.
 private fun FlameAlarmSimulation(padding: androidx.compose.foundation.layout.PaddingValues, onBack: () -> Unit) {
     var intensity by remember { mutableIntStateOf(0) }
     val alarm = intensity >= 45
-    SimulationScaffold(padding, "04 · Flame detection alarm", "A flame sensor provides an infrared signal. The Arduino compares it with an example threshold and activates an alarm output.", onBack) {
+    SimulationScaffold(padding, "04 · Flame detection alarm", "A flame sensor provides an infrared signal. The Arduino compares it with an example threshold and activates an alarm output.", onBack, soundActive = alarm) {
         ScenePanel("FLAME SENSOR MONITOR", if (alarm) "FLAME SIGNAL DETECTED · ALARM" else "NO FLAME DETECTED") {
             FlameScene(intensity, alarm)
         }
@@ -292,7 +310,7 @@ private fun GasAlarmSimulation(padding: androidx.compose.foundation.layout.Paddi
     val adc = ((gas - 100) * 1023f / 1900f).roundToInt()
     val alarm = gas >= threshold
     val gauge = ((gas - 100) / 1900f).coerceIn(0.03f, 1f)
-    SimulationScaffold(padding, "05 · Gas & smoke leak alarm", "Explore an MQ-2 sensor model, an adjustable threshold and the buzzer response.", onBack) {
+    SimulationScaffold(padding, "05 · Gas & smoke leak alarm", "Explore an MQ-2 sensor model, an adjustable threshold and the buzzer response.", onBack, soundActive = alarm) {
         ScenePanel("MQ-2 GAS SENSOR", if (alarm) "GAS LEVEL ABOVE SETPOINT" else "AIR QUALITY NORMAL") {
             GasScene(gas, threshold, alarm)
         }
@@ -318,7 +336,7 @@ private fun TankPumpSimulation(padding: androidx.compose.foundation.layout.Paddi
     var high by remember { mutableIntStateOf(90) }
     var auto by remember { mutableStateOf(true) }
     var pumpOn by remember { mutableStateOf(false) }
-    SimulationScaffold(padding, "06 · Automatic tank filling pump", "A level sensor starts the pump at a low threshold and stops it at a higher threshold.", onBack) {
+    SimulationScaffold(padding, "06 · Automatic tank filling pump", "A level sensor starts the pump at a low threshold and stops it at a higher threshold.", onBack, soundActive = pumpOn, soundPattern = SimulationSoundPattern.MOTOR) {
         ScenePanel("WATER TANK CONTROL", if (pumpOn) "PUMP RUNNING · FILLING TANK" else "TANK LEVEL OK · PUMP OFF") {
             TankPumpScene(level, low, high, pumpOn)
         }
@@ -457,7 +475,7 @@ private fun ServoDoorSimulation(padding: androidx.compose.foundation.layout.Padd
             visitor = false
         }
     }
-    SimulationScaffold(padding, "11 · Automatic door opener", "A proximity sensor detects a visitor. The Arduino commands a servo to open the door, then closes it after the area clears.", onBack) {
+    SimulationScaffold(padding, "11 · Automatic door opener", "A proximity sensor detects a visitor. The Arduino commands a servo to open the door, then closes it after the area clears.", onBack, soundEvent = if (open) "door-open" else null) {
         ScenePanel("AUTOMATIC DOOR", if (open) "VISITOR DETECTED · DOOR OPEN" else "DOOR CLOSED · STANDBY") {
             DoorScene(open, visitor)
         }
@@ -476,7 +494,7 @@ private fun TankOverflowSimulation(padding: androidx.compose.foundation.layout.P
     var level by remember { mutableIntStateOf(65) }
     var threshold by remember { mutableIntStateOf(90) }
     val alarm = level >= threshold
-    SimulationScaffold(padding, "12 · Water tank overflow alarm", "A high-level sensor warns the operator when the tank approaches its configured maximum level.", onBack) {
+    SimulationScaffold(padding, "12 · Water tank overflow alarm", "A high-level sensor warns the operator when the tank approaches its configured maximum level.", onBack, soundActive = alarm) {
         ScenePanel("TANK LEVEL MONITOR", if (alarm) "HIGH LEVEL · BUZZER ON" else "LEVEL NORMAL · BUZZER OFF") {
             TankOverflowScene(level, threshold, alarm)
         }
@@ -524,7 +542,7 @@ private fun ParkingAssistantSimulation(padding: androidx.compose.foundation.layo
     val danger = distance <= 20
     val caution = distance <= 60
     val echo = distance * 58f / 1000f
-    SimulationScaffold(padding, "14 · Ultrasonic parking assistant", "Move a virtual car toward an obstacle. The distance reading changes the warning zone and buzzer pattern.", onBack) {
+    SimulationScaffold(padding, "14 · Ultrasonic parking assistant", "Move a virtual car toward an obstacle. The distance reading changes the warning zone and buzzer pattern.", onBack, soundActive = true, soundPattern = if (danger) SimulationSoundPattern.CONTINUOUS else if (caution) SimulationSoundPattern.PARKING_FAST else SimulationSoundPattern.PARKING_SLOW) {
         ScenePanel("REVERSE PARKING VIEW", if (danger) "TOO CLOSE · STOP" else if (caution) "OBSTACLE APPROACHING" else "SAFE DISTANCE") {
             ParkingScene(distance)
         }
@@ -632,7 +650,7 @@ private fun InfraredRemoteSimulation(padding: androidx.compose.foundation.layout
     var command by remember { mutableStateOf("") }
     val codes = mapOf("POWER" to "0xFFA25D", "UP" to "0xFF629D", "MODE" to "0xFFE21D", "LEFT" to "0xFF22DD", "OK" to "0xFF02FD", "RIGHT" to "0xFFC23D", "DOWN" to "0xFFA857")
     val actions = mapOf("POWER" to "Toggle main output", "UP" to "Increase setting", "MODE" to "Change operating mode", "LEFT" to "Move left", "OK" to "Confirm selection", "RIGHT" to "Move right", "DOWN" to "Decrease setting")
-    SimulationScaffold(padding, "18 · Infrared remote control", "Press a virtual remote key and watch the receiver decode a command and map it to an action.", onBack) {
+    SimulationScaffold(padding, "18 · Infrared remote control", "Press a virtual remote key and watch the receiver decode a command and map it to an action.", onBack, soundEvent = command.takeIf { it.isNotEmpty() }) {
         ScenePanel("IR TRANSMITTER → RECEIVER", if (command.isEmpty()) "POINT REMOTE AT RECEIVER" else "COMMAND RECEIVED · $command") {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 IrRemoteScene(command, codes[command] ?: "")
@@ -664,7 +682,7 @@ private fun BatteryMonitorSimulation(padding: androidx.compose.foundation.layout
     val percent = (((volts - 9.6f) / 3f) * 100f).toInt().coerceIn(0, 100)
     val low = volts <= 10.5f
     val warning = volts <= 11f
-    SimulationScaffold(padding, "19 · Battery voltage monitor", "Explore a voltage-divider ADC reading, a rough voltage estimate and a low-voltage warning.", onBack) {
+    SimulationScaffold(padding, "19 · Battery voltage monitor", "Explore a voltage-divider ADC reading, a rough voltage estimate and a low-voltage warning.", onBack, soundActive = warning) {
         ScenePanel("BATTERY MONITOR", if (low) "LOW VOLTAGE · DISCONNECT LOAD" else if (warning) "BATTERY VOLTAGE FALLING" else "BATTERY LEVEL NORMAL") {
             BatteryScene(volts, amps, divider, adc, percent, low, warning)
         }
