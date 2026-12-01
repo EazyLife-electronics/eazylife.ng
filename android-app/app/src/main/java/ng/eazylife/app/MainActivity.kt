@@ -149,7 +149,7 @@ private fun EazyLifeApp() {
                 else -> when (selectedTab) {
                     0 -> HomeScreen(padding, selectTab = { selectedExtra = null; selectedTab = it }, openPage = { selectedExtra = it })
                     1 -> ShopScreen(padding)
-                    2 -> DestinationScreen(padding, "STEM Lab", "Learn by building. Explore practical electronics, embedded systems and robotics.", "Explore the STEM Lab", "https://eazylife.ng/stem-lab.html", Icons.Default.Memory)
+                    2 -> StemHomeScreen(padding, onShop = { selectedExtra = null; selectedTab = 1 })
                     3 -> ProjectsScreen(padding)
                     else -> TrackingScreen(padding)
                 }
