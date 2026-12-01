@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.draw.rotate
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -738,7 +739,7 @@ private fun StepperPositionSimulation(padding: androidx.compose.foundation.layou
     SimulationScaffold(padding, "17 · Stepper motor positioning", "Set a target angle and explore how step resolution changes the number of pulses required.", onBack) {
         ScenePanel("STEPPER MOTOR", if (target == position) "POSITION REACHED" else "TARGET READY · $pulses PULSES") {
             Box(Modifier.size(150.dp).background(Color(0xFFE6F2EE), CircleShape), contentAlignment = Alignment.Center) {
-                Text("⚙️", fontSize = 64.sp, modifier = Modifier.offset(rotationZ = position.toFloat()))
+                Text("⚙️", fontSize = 64.sp, modifier = Modifier.rotate(position.toFloat()))
             }
             Text("SHAFT POSITION · $position°", color = ToolInk, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
             Text("TARGET · $target°", color = ToolTeal, fontWeight = FontWeight.Bold, fontSize = 12.sp)
