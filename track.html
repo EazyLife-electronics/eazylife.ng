@@ -327,8 +327,8 @@
             }
 
             if (!skipPhoneConfirmation) {
-                const enteredDigits = String(document.getElementById('phoneConfirmInput').value || '').replace(/\\D/g, '').slice(-6);
-                const storedDigits = String(order.phone || '').replace(/\\D/g, '').slice(-6);
+                const enteredDigits = String(document.getElementById('phoneConfirmInput').value || '').replace(/\D/g, '').slice(-6);
+                const storedDigits = String(order.phone || '').replace(/\D/g, '').slice(-6);
                 if (enteredDigits.length !== 6 || storedDigits.length !== 6 || enteredDigits !== storedDigits) {
                     resultEl.innerHTML = '<div class="text-center py-8 text-gray-400 text-sm">We couldn\'t verify this tracking request. Check the code and phone digits, then try again.</div>';
                     return;
