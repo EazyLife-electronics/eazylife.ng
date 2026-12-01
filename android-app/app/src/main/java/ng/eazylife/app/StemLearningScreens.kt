@@ -267,6 +267,9 @@ private fun StemLessonDetailScreen(padding: PaddingValues, lesson: StemLesson, o
         lesson.number in 11..17 ->
             NativeLaterLessonAScreen(padding, lesson.number, onBack)
 
+        lesson.number in 18..23 ->
+            NativeLaterLessonBScreen(padding, lesson.number, onBack)
+
         else -> StemWebPageScreen(
             padding = padding,
             title = "Module ${lesson.number.toString().padStart(2, '0')} • ${lesson.title}",
