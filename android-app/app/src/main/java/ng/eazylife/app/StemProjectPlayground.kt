@@ -53,11 +53,11 @@ private val arduinoProjects = listOf(
     ArduinoProject(8, "Weather station with 16×2 LCD", "Displays", "dht-project", true),
     ArduinoProject(9, "Automatic night light", "Sensors & alarms", "ldr-project", true),
     ArduinoProject(10, "Traffic light controller", "Automation", "traffic-project", true),
-    ArduinoProject(11, "Automatic door opener", "Automation", "servo-project", false),
-    ArduinoProject(12, "Water tank overflow alarm", "Automation", "tank-alarm-project", false),
-    ArduinoProject(13, "Ultrasonic servo radar", "Robotics", "radar-project", false),
-    ArduinoProject(14, "Ultrasonic parking assistant", "Robotics", "parking-project", false),
-    ArduinoProject(15, "Temperature-controlled fan", "Control systems", "fan-project", false),
+    ArduinoProject(11, "Automatic door opener", "Automation", "servo-project", true),
+    ArduinoProject(12, "Water tank overflow alarm", "Automation", "tank-alarm-project", true),
+    ArduinoProject(13, "Ultrasonic servo radar", "Robotics", "radar-project", true),
+    ArduinoProject(14, "Ultrasonic parking assistant", "Robotics", "parking-project", true),
+    ArduinoProject(15, "Temperature-controlled fan", "Control systems", "fan-project", true),
     ArduinoProject(16, "Two-sensor line follower", "Robotics", "line-project", false),
     ArduinoProject(17, "Stepper motor positioning", "Robotics", "stepper-project", false),
     ArduinoProject(18, "Infrared remote control", "Arduino basics", "ir-project", false),
@@ -72,7 +72,7 @@ internal fun StemProjectPlaygroundScreen(
     onOpenLegacy: (String) -> Unit
 ) {
     var selected by remember { mutableIntStateOf(0) }
-    if (selected in 1..10) {
+    if (selected in 1..15) {
         when (selected) {
             1 -> PirMotionSimulation(padding, { selected = 0 })
             2 -> DigitalIoSimulation(padding, { selected = 0 })
@@ -84,6 +84,11 @@ internal fun StemProjectPlaygroundScreen(
             8 -> WeatherStationSimulation(padding, { selected = 0 })
             9 -> NightLightSimulation(padding, { selected = 0 })
             10 -> TrafficLightSimulation(padding, { selected = 0 })
+            11 -> ServoDoorSimulation(padding, { selected = 0 })
+            12 -> TankOverflowSimulation(padding, { selected = 0 })
+            13 -> UltrasonicRadarSimulation(padding, { selected = 0 })
+            14 -> ParkingAssistantSimulation(padding, { selected = 0 })
+            15 -> TemperatureFanSimulation(padding, { selected = 0 })
         }
         return
     }
@@ -95,7 +100,7 @@ internal fun StemProjectPlaygroundScreen(
         backLabel = "STEM learning",
         onBack = onBack
     ) {
-        ToolCard("Your virtual workbench", "The first ten projects now run as native Android simulations. The remaining projects open their existing interactive model while they are converted.") {
+        ToolCard("Your virtual workbench", "The first fifteen projects now run as native Android simulations. The remaining projects open their existing interactive model while they are converted.") {
             Text("CHOOSE A PROJECT", color = ToolTeal, fontSize = 10.sp, fontWeight = FontWeight.Bold)
             arduinoProjects.forEach { project ->
                 Card(
@@ -515,6 +520,163 @@ private fun TrafficLightSimulation(padding: androidx.compose.foundation.layout.P
             TextButton(onClick = { running = false; index = (index + 1) % 3 }) { Text("Next state") }
             TextButton(onClick = { running = false; index = 0 }) { Text("Reset to red") }
             HintText("The teaching sequence uses 5 seconds red, 5 seconds green and 2 seconds yellow. Responsive Arduino projects should use millis() or a non-blocking timer rather than delay().")
+        }
+    }
+}
+
+
+@Composable
+private fun ServoDoorSimulation(padding: androidx.compose.foundation.layout.PaddingValues, onBack: () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    var visitor by remember { mutableStateOf(false) }
+    LaunchedEffect(open, visitor) {
+        if (open && visitor) {
+            delay(3000)
+            open = false
+            visitor = false
+        }
+    }
+    SimulationScaffold(padding, "11 · Automatic door opener", "A proximity sensor detects a visitor. The Arduino commands a servo to open the door, then closes it after the area clears.", onBack) {
+        ScenePanel("AUTOMATIC DOOR", if (open) "VISITOR DETECTED · DOOR OPEN" else "DOOR CLOSED · STANDBY") {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                SceneNode("VISITOR", if (visitor) "🚶" else "🚶‍♂️", visitor)
+                SceneArrow()
+                SceneNode("PROXIMITY", "◉", visitor)
+                SceneArrow()
+                SceneNode("SERVO DOOR", if (open) "🚪" else "🚪", open)
+            }
+            Text(if (open) "SERVO ANGLE · 90°" else "SERVO ANGLE · 0°", color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+        }
+        ToolCard("Test the door") {
+            StateLine("Sensor", if (visitor) "VISITOR DETECTED" else "CLEAR")
+            StateLine("Servo angle", if (open) "90° · OPEN" else "0° · CLOSED")
+            Button(onClick = { visitor = true; open = true }, modifier = Modifier.fillMaxWidth()) { Text("Detect visitor") }
+            TextButton(onClick = { visitor = false; open = false }) { Text("Reset door") }
+            HintText("The door closes after a short three-second simulated hold. Use a suitable external supply for real servos; do not power larger servos directly from an Arduino I/O pin.")
+        }
+    }
+}
+
+@Composable
+private fun TankOverflowSimulation(padding: androidx.compose.foundation.layout.PaddingValues, onBack: () -> Unit) {
+    var level by remember { mutableIntStateOf(65) }
+    var threshold by remember { mutableIntStateOf(90) }
+    val alarm = level >= threshold
+    SimulationScaffold(padding, "12 · Water tank overflow alarm", "A high-level sensor warns the operator when the tank approaches its configured maximum level.", onBack) {
+        ScenePanel("TANK LEVEL MONITOR", if (alarm) "HIGH LEVEL · BUZZER ON" else "LEVEL NORMAL · BUZZER OFF") {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(Modifier.size(width = 92.dp, height = 138.dp).background(Color.White, RoundedCornerShape(12.dp)).padding(6.dp), contentAlignment = Alignment.BottomCenter) {
+                        Box(Modifier.fillMaxWidth().height((level * 1.2f).dp).background(Color(0xFF65B9E4), RoundedCornerShape(8.dp)))
+                    }
+                    Text("TANK · $level%", color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 10.sp)
+                }
+                SceneNode("LEVEL SENSOR", "◉", alarm)
+                SceneNode("BUZZER", if (alarm) "🔔" else "🔕", alarm)
+            }
+        }
+        ToolCard("Set the alarm level") {
+            Text("Tank water level · $level%", color = ToolInk, fontSize = 12.sp)
+            Slider(level.toFloat(), { level = it.roundToInt() }, valueRange = 0f..100f)
+            Text("Alarm threshold · $threshold%", color = ToolInk, fontSize = 12.sp)
+            Slider(threshold.toFloat(), { threshold = it.roundToInt().coerceIn(50, 100) }, valueRange = 50f..100f)
+            StateLine("Alarm output", if (alarm) "ON · HIGH LEVEL" else "OFF")
+            TextButton(onClick = { level = 65; threshold = 90 }) { Text("Reset simulation") }
+            HintText("The buzzer activates when the measured level reaches or exceeds the high-level setpoint. Real systems should include sensor-fault handling and an independent overflow safeguard.")
+        }
+    }
+}
+
+@Composable
+private fun UltrasonicRadarSimulation(padding: androidx.compose.foundation.layout.PaddingValues, onBack: () -> Unit) {
+    var angle by remember { mutableIntStateOf(90) }
+    var bearing by remember { mutableIntStateOf(125) }
+    var distance by remember { mutableIntStateOf(80) }
+    val hit = kotlin.math.abs(angle - bearing) <= 8
+    SimulationScaffold(padding, "13 · Ultrasonic servo radar", "A servo aims an ultrasonic sensor. The model reports an echo only when the beam points close to the target bearing.", onBack) {
+        ScenePanel("TOP-DOWN RADAR VIEW", if (hit) "TARGET IN BEAM · ECHO RECEIVED" else "SENSOR AIMING · NO TARGET") {
+            Box(Modifier.size(220.dp).background(Color(0xFF19332F), CircleShape), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(150.dp).background(Color(0xFF28594F), CircleShape))
+                Box(Modifier.size(82.dp).background(Color(0xFF367866), CircleShape))
+                Text("📡", fontSize = 28.sp)
+                Text(if (hit) "🎯" else "•", modifier = Modifier.padding(start = ((bearing - 90) * 0.6f).dp, bottom = (distance * 0.25f).dp), color = if (hit) Color(0xFFFFC857) else Color.White, fontSize = 24.sp)
+            }
+            Text("Servo · $angle°     Target · $bearing°     Range · $distance cm", color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+        }
+        ToolCard("Aim the sensor") {
+            Text("Servo angle · $angle°", color = ToolInk, fontSize = 12.sp)
+            Slider(angle.toFloat(), { angle = it.roundToInt() }, valueRange = 0f..180f)
+            Text("Target bearing · $bearing°", color = ToolInk, fontSize = 12.sp)
+            Slider(bearing.toFloat(), { bearing = it.roundToInt() }, valueRange = 0f..180f)
+            Text("Target distance · $distance cm", color = ToolInk, fontSize = 12.sp)
+            Slider(distance.toFloat(), { distance = it.roundToInt() }, valueRange = 15f..200f)
+            StateLine("Echo", if (hit) "DETECTED" else "NO ECHO")
+            StateLine("Measured range", if (hit) "$distance cm" else "—")
+            Button(onClick = { angle = bearing }, modifier = Modifier.fillMaxWidth()) { Text("Sweep to target") }
+            TextButton(onClick = { angle = 90; bearing = 125; distance = 80 }) { Text("Reset radar") }
+            HintText("The simplified scanner accepts a target when the servo beam is within ±8° of its bearing. This is an angle-and-range teaching model, not a full radar or ultrasonic waveform emulator.")
+        }
+    }
+}
+
+@Composable
+private fun ParkingAssistantSimulation(padding: androidx.compose.foundation.layout.PaddingValues, onBack: () -> Unit) {
+    var distance by remember { mutableIntStateOf(100) }
+    val danger = distance <= 20
+    val caution = distance <= 60
+    val echo = distance * 58f / 1000f
+    SimulationScaffold(padding, "14 · Ultrasonic parking assistant", "Move a virtual car toward an obstacle. The distance reading changes the warning zone and buzzer pattern.", onBack) {
+        ScenePanel("REVERSE PARKING VIEW", if (danger) "TOO CLOSE · STOP" else if (caution) "OBSTACLE APPROACHING" else "SAFE DISTANCE") {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                SceneNode("CAR", "🚙")
+                Text(")))", color = if (danger) Color(0xFFD9534F) else ToolTeal, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp)
+                SceneNode("WALL", "🧱")
+            }
+            Text("Clearance · $distance cm", color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+            Box(Modifier.fillMaxWidth().height(10.dp).background(Color(0xFFD4E1DC), RoundedCornerShape(8.dp))) {
+                Box(Modifier.fillMaxWidth((distance / 150f).coerceIn(0f, 1f)).height(10.dp).background(if (danger) Color(0xFFD9534F) else if (caution) Color(0xFFE2A13B) else Color(0xFF55AA76), RoundedCornerShape(8.dp)))
+            }
+        }
+        ToolCard("Move the virtual car") {
+            Text("Distance to obstacle · $distance cm", color = ToolInk, fontSize = 12.sp)
+            Slider(distance.toFloat(), { distance = it.roundToInt() }, valueRange = 2f..150f)
+            StateLine("Echo time", "${"%.2f".format(echo)} ms")
+            StateLine("Warning", if (danger) "STOP" else if (caution) "CAUTION" else "SAFE")
+            StateLine("Beeper", if (danger) "CONTINUOUS" else if (caution) "FAST" else "SLOW / OFF")
+            TextButton(onClick = { distance = 100 }) { Text("Reset distance") }
+            HintText("The model uses an approximate round-trip sound time of 58 microseconds per centimetre. Real sensor readings depend on temperature, target shape and sensor limits.")
+        }
+    }
+}
+
+@Composable
+private fun TemperatureFanSimulation(padding: androidx.compose.foundation.layout.PaddingValues, onBack: () -> Unit) {
+    var temperature by remember { mutableIntStateOf(28) }
+    var setpoint by remember { mutableIntStateOf(27) }
+    val pwm = ((temperature - setpoint) * 18).coerceIn(0, 100)
+    val cooling = when { pwm == 0 -> "OFF"; pwm < 35 -> "LOW"; pwm < 70 -> "MEDIUM"; else -> "HIGH" }
+    SimulationScaffold(padding, "15 · Temperature-controlled fan", "A proportional controller increases fan PWM as room temperature rises above the setpoint.", onBack) {
+        ScenePanel("ROOM COOLING SIMULATION", if (pwm > 0) "FAN RUNNING · $cooling SPEED" else "BELOW SETPOINT · FAN OFF") {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                SceneNode("ROOM", "🌡️")
+                SceneArrow()
+                SceneNode("FAN", if (pwm > 0) "🌀" else "⚫", pwm > 0)
+            }
+            Text("$temperature°C room temperature", color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+            Box(Modifier.fillMaxWidth().height(12.dp).background(Color(0xFFD4E1DC), RoundedCornerShape(8.dp))) {
+                Box(Modifier.fillMaxWidth(pwm / 100f).height(12.dp).background(ToolTeal, RoundedCornerShape(8.dp)))
+            }
+        }
+        ToolCard("Adjust temperature control") {
+            Text("Room temperature · $temperature°C", color = ToolInk, fontSize = 12.sp)
+            Slider(temperature.toFloat(), { temperature = it.roundToInt() }, valueRange = 15f..45f)
+            Text("Fan setpoint · $setpoint°C", color = ToolInk, fontSize = 12.sp)
+            Slider(setpoint.toFloat(), { setpoint = it.roundToInt() }, valueRange = 18f..35f)
+            StateLine("PWM output", "$pwm%")
+            StateLine("Motor state", if (pwm > 0) "ON" else "OFF")
+            StateLine("Cooling demand", cooling)
+            TextButton(onClick = { temperature = 28; setpoint = 27 }) { Text("Reset simulation") }
+            HintText("This is an illustrative proportional model: PWM = clamp((temperature − setpoint) × 18, 0, 100). Real fan drivers require a suitable transistor or MOSFET and appropriate motor protection.")
         }
     }
 }
