@@ -7,12 +7,14 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -27,7 +29,6 @@ import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Sensors
 import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material3.Button
@@ -40,6 +41,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -118,8 +120,7 @@ fun StemHomeScreen(padding: PaddingValues, onShop: () -> Unit) {
         StemLessonDetailScreen(
             padding = padding,
             lesson = selectedLesson!!,
-            onBack = { selectedLesson = null },
-            onOpenLesson = { openStemUrl(selectedLesson!!.url) }
+            onBack = { selectedLesson = null }
         )
         return
     }
@@ -134,8 +135,8 @@ fun StemHomeScreen(padding: PaddingValues, onShop: () -> Unit) {
                 Text("Lesson library", color = StemInk, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
                 Text("29 independent modules. Choose a topic and learn at your own pace.", color = StemMuted, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp, bottom = 12.dp))
                 OutlinedTextField(value = search, onValueChange = { search = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("Search topics and skills") }, leadingIcon = { Icon(Icons.Default.Search, null) })
-                Row(horizontalArrangement = Arrangement.spacedBy(7.dp), modifier = Modifier.padding(vertical = 10.dp)) {
-                    categories.take(3).forEach { item ->
+                Row(horizontalArrangement = Arrangement.spacedBy(7.dp), modifier = Modifier.padding(vertical = 10.dp).horizontalScroll(rememberScrollState())) {
+                    categories.forEach { item ->
                         FilterChip(selected = category == item, onClick = { category = item }, label = { Text(item, fontSize = 10.sp) })
                     }
                 }
@@ -203,7 +204,8 @@ private fun StemEntryCard(title: String, description: String, icon: androidx.com
 }
 
 @Composable
-private fun StemLessonDetailScreen(padding: PaddingValues, lesson: StemLesson, onBack: () -> Unit, onOpenLesson: () -> Unit) {
+private fun StemLessonDetailScreen(padding: PaddingValues, lesson: StemLesson, onBack: () -> Unit) {
+    val context = LocalContext.current
     val concepts = lesson.description.split(Regex(", | and ")).map { it.trim().trimEnd('.') }.filter { it.length > 2 }.take(6)
     LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
         item { TextButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, null); Text(" Lesson library") } }
@@ -225,7 +227,7 @@ private fun StemLessonDetailScreen(padding: PaddingValues, lesson: StemLesson, o
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Learn through practice", color = StemTeal, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     Text("Work through the explanations, diagrams, worked examples and practical activities in the complete lesson. Follow the safety guidance and use suitable low-voltage learning equipment where applicable.", color = StemInk, fontSize = 13.sp, lineHeight = 19.sp)
-                    Button(onClick = onOpenLesson, modifier = Modifier.fillMaxWidth()) { Text("Open complete lesson"); Spacer(Modifier.size(6.dp)); Icon(Icons.Default.ArrowOutward, null) }
+                    Button(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(lesson.url))) }, modifier = Modifier.fillMaxWidth()) { Text("Open complete lesson"); Spacer(Modifier.size(6.dp)); Icon(Icons.Default.ArrowOutward, null) }
                 }
             }
         }
@@ -320,7 +322,7 @@ private fun StemExperimentScreen(padding: PaddingValues, onBack: () -> Unit, onS
 }
 
 @Composable
-private fun StemExperimentCard(title: String, subtitle: String, content: @Composable Column.() -> Unit) {
+private fun StemExperimentCard(title: String, subtitle: String, content: @Composable ColumnScope.() -> Unit) {
     Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
         Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(title, color = StemInk, fontWeight = FontWeight.Bold, fontSize = 16.sp)
@@ -349,6 +351,3 @@ private fun StemSlider(label: String, value: Float, range: ClosedFloatingPointRa
     }
 }
 
-private fun openStemUrl(url: String) {
-    // Launching is handled from a composable context in the caller.
-}
