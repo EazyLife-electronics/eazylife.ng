@@ -1,6 +1,8 @@
 package ng.eazylife.app
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -107,7 +109,7 @@ internal fun StemProjectPlaygroundScreen(
         backLabel = "STEM learning",
         onBack = onBack
     ) {
-        ToolCard("Your virtual workbench", "All 20 Arduino projects now have native Android simulation screens. Each is a simplified teaching model, not an exact hardware emulator.") {
+        ToolCard("Your virtual workbench", "All 20 Arduino projects are native, animated simulations. Change an input and watch the circuit respond. Each is a simplified teaching model, not an exact hardware emulator.") {
             Text("CHOOSE A PROJECT", color = ToolTeal, fontSize = 10.sp, fontWeight = FontWeight.Bold)
             arduinoProjects.forEach { project ->
                 Card(
@@ -203,19 +205,7 @@ private fun PirMotionSimulation(padding: androidx.compose.foundation.layout.Padd
     }
     SimulationScaffold(padding, "01 · Motion-activated security light", "A PIR sensor detects a change in infrared energy. Its digital output triggers the light and buzzer.", onBack) {
         ScenePanel("ROOM SIMULATION", if (active) "MOTION DETECTED · OUTPUT HIGH" else "AREA CLEAR · SENSOR IDLE") {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                SceneNode("PERSON", "🚶", active)
-                SceneArrow()
-                SceneNode("PIR SENSOR", "◉", active)
-                SceneArrow()
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(if (active) "💡" else "⚫", fontSize = 27.sp)
-                    Text("LAMP", color = ToolInk, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                    Text(if (active) "ON" else "OFF", color = ToolTeal, fontSize = 9.sp)
-                    Spacer(Modifier.height(7.dp))
-                    Text(if (active) "🔔 ON" else "🔕 OFF", fontSize = 12.sp)
-                }
-            }
+            PirScene(active)
         }
         ToolCard("Try the sensor") {
             StateLine("PIR output", if (active) "HIGH · MOTION" else "LOW · NO MOTION")
@@ -238,13 +228,7 @@ private fun DigitalIoSimulation(padding: androidx.compose.foundation.layout.Padd
     var pressed by remember { mutableStateOf(false) }
     SimulationScaffold(padding, "02 · Digital read & digital write", "A push button is read on a digital input. The Arduino copies that logic state to an LED output.", onBack) {
         ScenePanel("ARDUINO INPUT / OUTPUT", if (pressed) "INPUT HIGH · OUTPUT HIGH" else "INPUT LOW · OUTPUT LOW") {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                SceneNode("D2 INPUT", if (pressed) "🟢" else "⚪", pressed)
-                SceneArrow()
-                SceneNode("ARDUINO", "▦", pressed)
-                SceneArrow()
-                SceneNode("D13 LED", if (pressed) "💡" else "⚫", pressed)
-            }
+            DigitalIoScene(pressed)
         }
         ToolCard("Press the virtual button") {
             StateLine("Button", if (pressed) "PRESSED" else "RELEASED")
@@ -266,17 +250,7 @@ private fun PotentiometerSimulation(padding: androidx.compose.foundation.layout.
     val pwm = (raw * 255f / 1023f).roundToInt()
     SimulationScaffold(padding, "03 · Potentiometer to LED dimmer", "A variable voltage is converted by the ADC, then mapped to a PWM output that controls LED brightness.", onBack) {
         ScenePanel("LIVE ANALOG-TO-PWM MODEL", "Turn the potentiometer and watch the LED respond") {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                SceneNode("10 kΩ POT", "🎛️")
-                SceneArrow()
-                SceneNode("ANALOG A0", "▥")
-                SceneArrow()
-                SceneNode("PWM LED", if (position > 0) "💡" else "⚫", position > 0)
-            }
-            Box(Modifier.fillMaxWidth().padding(top = 12.dp).height(12.dp).background(Color(0xFFD4E1DC), RoundedCornerShape(8.dp))) {
-                Box(Modifier.fillMaxWidth(position / 100f).height(12.dp).background(Color(0xFFF2B84B), RoundedCornerShape(8.dp)))
-            }
-            Text("LED brightness · $position%", color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            PotentiometerScene(position)
         }
         ToolCard("Adjust the potentiometer") {
             Text("Position · $position%", color = ToolInk, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
@@ -297,17 +271,7 @@ private fun FlameAlarmSimulation(padding: androidx.compose.foundation.layout.Pad
     val alarm = intensity >= 45
     SimulationScaffold(padding, "04 · Flame detection alarm", "A flame sensor provides an infrared signal. The Arduino compares it with an example threshold and activates an alarm output.", onBack) {
         ScenePanel("FLAME SENSOR MONITOR", if (alarm) "FLAME SIGNAL DETECTED · ALARM" else "NO FLAME DETECTED") {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                SceneNode("IR SOURCE", if (intensity > 0) "🔥" else "⚫", intensity > 0)
-                SceneArrow()
-                SceneNode("SENSOR", "◉", alarm)
-                SceneArrow()
-                SceneNode("BUZZER", if (alarm) "🔔" else "🔕", alarm)
-            }
-            Text("Signal intensity · $intensity%", color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-            Box(Modifier.fillMaxWidth().height(10.dp).background(Color(0xFFD4E1DC), RoundedCornerShape(8.dp))) {
-                Box(Modifier.fillMaxWidth(intensity / 100f).height(10.dp).background(if (alarm) Color(0xFFD9534F) else Color(0xFFE8A83E), RoundedCornerShape(8.dp)))
-            }
+            FlameScene(intensity, alarm)
         }
         ToolCard("Change infrared intensity") {
             Slider(intensity.toFloat(), { intensity = it.roundToInt() }, valueRange = 0f..100f)
@@ -330,17 +294,7 @@ private fun GasAlarmSimulation(padding: androidx.compose.foundation.layout.Paddi
     val gauge = ((gas - 100) / 1900f).coerceIn(0.03f, 1f)
     SimulationScaffold(padding, "05 · Gas & smoke leak alarm", "Explore an MQ-2 sensor model, an adjustable threshold and the buzzer response.", onBack) {
         ScenePanel("MQ-2 GAS SENSOR", if (alarm) "GAS LEVEL ABOVE SETPOINT" else "AIR QUALITY NORMAL") {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                SceneNode("GAS LEVEL", "☁️", gas > 350)
-                SceneArrow()
-                SceneNode("MQ-2", "▤", alarm)
-                SceneArrow()
-                SceneNode("BUZZER", if (alarm) "🔔" else "🔕", alarm)
-            }
-            Box(Modifier.fillMaxWidth().height(12.dp).background(Color(0xFFD4E1DC), RoundedCornerShape(8.dp))) {
-                Box(Modifier.fillMaxWidth(gauge).height(12.dp).background(if (alarm) Color(0xFFD9534F) else Color(0xFF55AA76), RoundedCornerShape(8.dp)))
-            }
-            Text(if (alarm) "ALERT" else if (gas > 350) "ELEVATED" else "LOW", color = if (alarm) Color(0xFFD9534F) else ToolTeal, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            GasScene(gas, threshold, alarm)
         }
         ToolCard("Adjust the simulated readings") {
             Text("Gas concentration · $gas ppm (illustrative)", color = ToolInk, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
@@ -366,16 +320,7 @@ private fun TankPumpSimulation(padding: androidx.compose.foundation.layout.Paddi
     var pumpOn by remember { mutableStateOf(false) }
     SimulationScaffold(padding, "06 · Automatic tank filling pump", "A level sensor starts the pump at a low threshold and stops it at a higher threshold.", onBack) {
         ScenePanel("WATER TANK CONTROL", if (pumpOn) "PUMP RUNNING · FILLING TANK" else "TANK LEVEL OK · PUMP OFF") {
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Box(Modifier.size(width = 112.dp, height = 145.dp).background(Color.White, RoundedCornerShape(14.dp)).padding(7.dp), contentAlignment = Alignment.BottomCenter) {
-                    Box(Modifier.fillMaxWidth().fillMaxWidth().height((level * 1.2f).dp).background(Color(0xFF69BDE5), RoundedCornerShape(8.dp)))
-                    Text("$level%", color = ToolInk, fontWeight = FontWeight.ExtraBold)
-                }
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    SceneNode("PUMP", if (pumpOn) "💧" else "⚙️", pumpOn)
-                    Text(if (pumpOn) "WATER FLOW  →" else "NO FLOW", color = if (pumpOn) ToolTeal else ToolMuted, fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                }
-            }
+            TankPumpScene(level, low, high, pumpOn)
         }
         ToolCard("Adjust tank and thresholds") {
             Text("Tank level · $level%", color = ToolInk, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
@@ -405,17 +350,7 @@ private fun SmartValveSimulation(padding: androidx.compose.foundation.layout.Pad
     var valveOpen by remember { mutableStateOf(false) }
     SimulationScaffold(padding, "07 · Sensor-controlled smart valve", "A soil-moisture sensor controls an irrigation valve. Dry soil opens the valve; wetter soil closes it.", onBack) {
         ScenePanel("SMART IRRIGATION", if (valveOpen) "SOIL DRY · VALVE OPEN" else "MOISTURE OK · VALVE CLOSED") {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                SceneNode("SOIL", "🌱", moisture >= threshold)
-                SceneArrow()
-                SceneNode("CONTROLLER", "▦", automatic)
-                SceneArrow()
-                SceneNode("VALVE", if (valveOpen) "🚰" else "🔒", valveOpen)
-            }
-            Box(Modifier.fillMaxWidth().height(12.dp).background(Color(0xFFD4E1DC), RoundedCornerShape(8.dp))) {
-                Box(Modifier.fillMaxWidth(moisture / 100f).height(12.dp).background(Color(0xFF69BDE5), RoundedCornerShape(8.dp)))
-            }
-            Text("Soil moisture · $moisture%", color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            SmartValveScene(moisture, threshold, valveOpen)
         }
         ToolCard("Control the watering system") {
             Text("Soil moisture · $moisture%", color = ToolInk, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
@@ -442,12 +377,7 @@ private fun WeatherStationSimulation(padding: androidx.compose.foundation.layout
     val environment = when { temperature >= 35 -> "HOT ENVIRONMENT"; temperature <= 16 -> "COLD ENVIRONMENT"; humidity >= 75 -> "HUMID ENVIRONMENT"; humidity <= 30 -> "DRY ENVIRONMENT"; else -> "COMFORTABLE ROOM" }
     SimulationScaffold(padding, "08 · Weather station with 16×2 LCD", "A DHT22 sensor sends temperature and humidity readings to an Arduino, which updates a character LCD.", onBack) {
         ScenePanel("VIRTUAL ROOM + LCD", environment) {
-            Column(Modifier.fillMaxWidth().background(Color(0xFF19332F), RoundedCornerShape(12.dp)).padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Temp: $temperature C".take(16).padEnd(16), color = Color(0xFF9EF3B5), fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                Text("Humidity: $humidity %".take(16).padEnd(16), color = Color(0xFF9EF3B5), fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                Text("16 × 2 CHARACTER LCD", color = Color.White.copy(alpha = .7f), fontSize = 9.sp)
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) { SceneNode("DHT22 SENSOR", "🌡️") }
+            WeatherScene(temperature, humidity)
         }
         ToolCard("Change the environment") {
             Text("Temperature · $temperature°C", color = ToolInk, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
@@ -471,17 +401,7 @@ private fun NightLightSimulation(padding: androidx.compose.foundation.layout.Pad
     val lampOn = light < threshold
     SimulationScaffold(padding, "09 · Automatic night light", "An LDR changes resistance with light. The Arduino switches a lamp on when the environment becomes dark.", onBack) {
         ScenePanel("DAY / NIGHT LIGHT CONTROL", if (lampOn) "DARK · LIGHT ON" else "DAYLIGHT · LIGHT OFF") {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                SceneNode("AMBIENT LIGHT", if (light < threshold) "🌙" else "☀️", light >= threshold)
-                SceneArrow()
-                SceneNode("LDR DIVIDER", "◉")
-                SceneArrow()
-                SceneNode("LAMP", if (lampOn) "💡" else "⚫", lampOn)
-            }
-            Box(Modifier.fillMaxWidth().height(12.dp).background(Color(0xFFD4E1DC), RoundedCornerShape(8.dp))) {
-                Box(Modifier.fillMaxWidth(light / 100f).height(12.dp).background(Color(0xFFE8B94D), RoundedCornerShape(8.dp)))
-            }
-            Text("Ambient light · $light%", color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            NightLightScene(light, threshold, lampOn)
         }
         ToolCard("Adjust light level") {
             Text("Ambient light · $light%", color = ToolInk, fontSize = 12.sp)
@@ -511,13 +431,7 @@ private fun TrafficLightSimulation(padding: androidx.compose.foundation.layout.P
     }
     SimulationScaffold(padding, "10 · Traffic light controller", "A simple timed sequence coordinates red, green and yellow digital outputs.", onBack) {
         ScenePanel("TRAFFIC SIGNAL", "CONTROLLER STATE · ${names[index]}") {
-            Column(Modifier.background(Color(0xFF263238), RoundedCornerShape(20.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                listOf(Color(0xFFE34D4D), Color(0xFFF0BD45), Color(0xFF36A76C)).forEachIndexed { i, color ->
-                    Box(Modifier.size(48.dp).background(if ((i == 0 && index == 0) || (i == 2 && index == 1) || (i == 1 && index == 2)) color else color.copy(alpha = .18f), CircleShape))
-                }
-            }
-            Text("${names[index]} · ${labels[index]}", color = ToolInk, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
-            Text("Phase duration · ${durations[index]} seconds", color = ToolMuted, fontSize = 11.sp)
+            TrafficScene(index)
         }
         ToolCard("Run the sequence") {
             StateLine("Active output", names[index])
@@ -545,14 +459,7 @@ private fun ServoDoorSimulation(padding: androidx.compose.foundation.layout.Padd
     }
     SimulationScaffold(padding, "11 · Automatic door opener", "A proximity sensor detects a visitor. The Arduino commands a servo to open the door, then closes it after the area clears.", onBack) {
         ScenePanel("AUTOMATIC DOOR", if (open) "VISITOR DETECTED · DOOR OPEN" else "DOOR CLOSED · STANDBY") {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                SceneNode("VISITOR", if (visitor) "🚶" else "🚶‍♂️", visitor)
-                SceneArrow()
-                SceneNode("PROXIMITY", "◉", visitor)
-                SceneArrow()
-                SceneNode("SERVO DOOR", if (open) "🚪" else "🚪", open)
-            }
-            Text(if (open) "SERVO ANGLE · 90°" else "SERVO ANGLE · 0°", color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+            DoorScene(open, visitor)
         }
         ToolCard("Test the door") {
             StateLine("Sensor", if (visitor) "VISITOR DETECTED" else "CLEAR")
@@ -571,16 +478,7 @@ private fun TankOverflowSimulation(padding: androidx.compose.foundation.layout.P
     val alarm = level >= threshold
     SimulationScaffold(padding, "12 · Water tank overflow alarm", "A high-level sensor warns the operator when the tank approaches its configured maximum level.", onBack) {
         ScenePanel("TANK LEVEL MONITOR", if (alarm) "HIGH LEVEL · BUZZER ON" else "LEVEL NORMAL · BUZZER OFF") {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(Modifier.size(width = 92.dp, height = 138.dp).background(Color.White, RoundedCornerShape(12.dp)).padding(6.dp), contentAlignment = Alignment.BottomCenter) {
-                        Box(Modifier.fillMaxWidth().height((level * 1.2f).dp).background(Color(0xFF65B9E4), RoundedCornerShape(8.dp)))
-                    }
-                    Text("TANK · $level%", color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 10.sp)
-                }
-                SceneNode("LEVEL SENSOR", "◉", alarm)
-                SceneNode("BUZZER", if (alarm) "🔔" else "🔕", alarm)
-            }
+            TankOverflowScene(level, threshold, alarm)
         }
         ToolCard("Set the alarm level") {
             Text("Tank water level · $level%", color = ToolInk, fontSize = 12.sp)
@@ -602,13 +500,7 @@ private fun UltrasonicRadarSimulation(padding: androidx.compose.foundation.layou
     val hit = kotlin.math.abs(angle - bearing) <= 8
     SimulationScaffold(padding, "13 · Ultrasonic servo radar", "A servo aims an ultrasonic sensor. The model reports an echo only when the beam points close to the target bearing.", onBack) {
         ScenePanel("TOP-DOWN RADAR VIEW", if (hit) "TARGET IN BEAM · ECHO RECEIVED" else "SENSOR AIMING · NO TARGET") {
-            Box(Modifier.size(220.dp).background(Color(0xFF19332F), CircleShape), contentAlignment = Alignment.Center) {
-                Box(Modifier.size(150.dp).background(Color(0xFF28594F), CircleShape))
-                Box(Modifier.size(82.dp).background(Color(0xFF367866), CircleShape))
-                Text("📡", fontSize = 28.sp)
-                Text(if (hit) "🎯" else "•", modifier = Modifier.offset(x = ((bearing - 90) * 0.6f).dp, y = (-distance * 0.25f).dp), color = if (hit) Color(0xFFFFC857) else Color.White, fontSize = 24.sp)
-            }
-            Text("Servo · $angle°     Target · $bearing°     Range · $distance cm", color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+            RadarScene(angle, bearing, distance, hit)
         }
         ToolCard("Aim the sensor") {
             Text("Servo angle · $angle°", color = ToolInk, fontSize = 12.sp)
@@ -634,15 +526,7 @@ private fun ParkingAssistantSimulation(padding: androidx.compose.foundation.layo
     val echo = distance * 58f / 1000f
     SimulationScaffold(padding, "14 · Ultrasonic parking assistant", "Move a virtual car toward an obstacle. The distance reading changes the warning zone and buzzer pattern.", onBack) {
         ScenePanel("REVERSE PARKING VIEW", if (danger) "TOO CLOSE · STOP" else if (caution) "OBSTACLE APPROACHING" else "SAFE DISTANCE") {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                SceneNode("CAR", "🚙")
-                Text(")))", color = if (danger) Color(0xFFD9534F) else ToolTeal, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp)
-                SceneNode("WALL", "🧱")
-            }
-            Text("Clearance · $distance cm", color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-            Box(Modifier.fillMaxWidth().height(10.dp).background(Color(0xFFD4E1DC), RoundedCornerShape(8.dp))) {
-                Box(Modifier.fillMaxWidth((distance / 150f).coerceIn(0f, 1f)).height(10.dp).background(if (danger) Color(0xFFD9534F) else if (caution) Color(0xFFE2A13B) else Color(0xFF55AA76), RoundedCornerShape(8.dp)))
-            }
+            ParkingScene(distance)
         }
         ToolCard("Move the virtual car") {
             Text("Distance to obstacle · $distance cm", color = ToolInk, fontSize = 12.sp)
@@ -664,15 +548,7 @@ private fun TemperatureFanSimulation(padding: androidx.compose.foundation.layout
     val cooling = when { pwm == 0 -> "OFF"; pwm < 35 -> "LOW"; pwm < 70 -> "MEDIUM"; else -> "HIGH" }
     SimulationScaffold(padding, "15 · Temperature-controlled fan", "A proportional controller increases fan PWM as room temperature rises above the setpoint.", onBack) {
         ScenePanel("ROOM COOLING SIMULATION", if (pwm > 0) "FAN RUNNING · $cooling SPEED" else "BELOW SETPOINT · FAN OFF") {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                SceneNode("ROOM", "🌡️")
-                SceneArrow()
-                SceneNode("FAN", if (pwm > 0) "🌀" else "⚫", pwm > 0)
-            }
-            Text("$temperature°C room temperature", color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-            Box(Modifier.fillMaxWidth().height(12.dp).background(Color(0xFFD4E1DC), RoundedCornerShape(8.dp))) {
-                Box(Modifier.fillMaxWidth(pwm / 100f).height(12.dp).background(ToolTeal, RoundedCornerShape(8.dp)))
-            }
+            FanScene(temperature, setpoint, pwm)
         }
         ToolCard("Adjust temperature control") {
             Text("Room temperature · $temperature°C", color = ToolInk, fontSize = 12.sp)
@@ -705,15 +581,7 @@ private fun LineFollowerSimulation(padding: androidx.compose.foundation.layout.P
     }
     SimulationScaffold(padding, "16 · Two-sensor line follower", "Change what the left and right infrared sensors see. Observe how the controller steers the robot.", onBack) {
         ScenePanel("ROBOT TRACK · TOP VIEW", action) {
-            Column(Modifier.fillMaxWidth().background(Color(0xFFE9EEE9), RoundedCornerShape(14.dp)).padding(14.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Box(Modifier.fillMaxWidth(.28f).height(88.dp).background(Color(0xFF252B2A), RoundedCornerShape(10.dp)))
-                Text("🤖", fontSize = 42.sp)
-                Row(horizontalArrangement = Arrangement.spacedBy(35.dp)) {
-                    SceneNode("LEFT IR", if (left) "⚫" else "⚪", left)
-                    SceneNode("RIGHT IR", if (right) "⚫" else "⚪", right)
-                }
-            }
-            Text("ROBOT ACTION · $action", color = ToolInk, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+            LineFollowerScene(left, right, leftMotor, rightMotor)
         }
         ToolCard("Set sensor states") {
             StateLine("Left sensor", if (left) "BLACK LINE" else "WHITE FLOOR")
@@ -738,11 +606,7 @@ private fun StepperPositionSimulation(padding: androidx.compose.foundation.layou
     val pulses = (kotlin.math.abs(target - position) / 360f * 200f * mode).roundToInt()
     SimulationScaffold(padding, "17 · Stepper motor positioning", "Set a target angle and explore how step resolution changes the number of pulses required.", onBack) {
         ScenePanel("STEPPER MOTOR", if (target == position) "POSITION REACHED" else "TARGET READY · $pulses PULSES") {
-            Box(Modifier.size(150.dp).background(Color(0xFFE6F2EE), CircleShape), contentAlignment = Alignment.Center) {
-                Text("⚙️", fontSize = 64.sp, modifier = Modifier.rotate(position.toFloat()))
-            }
-            Text("SHAFT POSITION · $position°", color = ToolInk, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
-            Text("TARGET · $target°", color = ToolTeal, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            StepperScene(position, target, mode)
         }
         ToolCard("Set the movement") {
             Text("Target angle · $target°", color = ToolInk, fontSize = 12.sp)
@@ -770,17 +634,12 @@ private fun InfraredRemoteSimulation(padding: androidx.compose.foundation.layout
     val actions = mapOf("POWER" to "Toggle main output", "UP" to "Increase setting", "MODE" to "Change operating mode", "LEFT" to "Move left", "OK" to "Confirm selection", "RIGHT" to "Move right", "DOWN" to "Decrease setting")
     SimulationScaffold(padding, "18 · Infrared remote control", "Press a virtual remote key and watch the receiver decode a command and map it to an action.", onBack) {
         ScenePanel("IR TRANSMITTER → RECEIVER", if (command.isEmpty()) "POINT REMOTE AT RECEIVER" else "COMMAND RECEIVED · $command") {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.background(Color(0xFF263238), RoundedCornerShape(16.dp)).padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("REMOTE", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 10.sp)
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                IrRemoteScene(command, codes[command] ?: "")
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf("POWER", "UP", "MODE", "LEFT", "OK", "RIGHT", "DOWN").forEach { key ->
-                        Button(onClick = { command = key }) { Text(key, fontSize = 9.sp) }
+                        Button(onClick = { command = key }) { Text(key, fontSize = 11.sp) }
                     }
-                }
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("📡", fontSize = 38.sp)
-                    Text("IR RECEIVER", color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 10.sp)
-                    Text(if (command.isEmpty()) "WAITING" else "DECODED", color = ToolTeal, fontWeight = FontWeight.Bold, fontSize = 11.sp)
                 }
             }
         }
@@ -807,19 +666,7 @@ private fun BatteryMonitorSimulation(padding: androidx.compose.foundation.layout
     val warning = volts <= 11f
     SimulationScaffold(padding, "19 · Battery voltage monitor", "Explore a voltage-divider ADC reading, a rough voltage estimate and a low-voltage warning.", onBack) {
         ScenePanel("BATTERY MONITOR", if (low) "LOW VOLTAGE · DISCONNECT LOAD" else if (warning) "BATTERY VOLTAGE FALLING" else "BATTERY LEVEL NORMAL") {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(Modifier.size(width = 62.dp, height = 112.dp).background(Color(0xFF263238), RoundedCornerShape(10.dp)).padding(5.dp), contentAlignment = Alignment.BottomCenter) {
-                        Box(Modifier.fillMaxWidth().height((percent * 0.95f).dp).background(if (warning) Color(0xFFD9534F) else Color(0xFF55AA76), RoundedCornerShape(6.dp)))
-                    }
-                    Text("$percent% · ESTIMATE", color = ToolInk, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                }
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("BATTERY VOLTAGE", color = ToolMuted, fontSize = 10.sp)
-                    Text("${"%.1f".format(volts)} V", color = ToolInk, fontWeight = FontWeight.ExtraBold, fontSize = 23.sp)
-                    Text(if (low) "LOW VOLTAGE" else if (warning) "CHECK BATTERY" else "NORMAL", color = if (warning) Color(0xFFD9534F) else ToolTeal, fontWeight = FontWeight.Bold, fontSize = 10.sp)
-                }
-            }
+            BatteryScene(volts, amps, divider, adc, percent, low, warning)
         }
         ToolCard("Change battery conditions") {
             Text("Battery voltage · ${"%.1f".format(volts)} V", color = ToolInk, fontSize = 12.sp)
@@ -844,12 +691,7 @@ private fun EncoderSpeedSimulation(padding: androidx.compose.foundation.layout.P
     val period = if (hz > 0f) 1000f / hz else 0f
     SimulationScaffold(padding, "20 · Wheel encoder speed counter", "Change wheel RPM and encoder resolution to calculate pulse frequency and pulse period.", onBack) {
         ScenePanel("ROTATIONAL SPEED", if (rpm > 0) "ENCODER PULSES DETECTED" else "NO PULSES · MOTOR STOPPED") {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                SceneNode("WHEEL", "🛞", rpm > 0)
-                SceneArrow()
-                SceneNode("ENCODER", "▦", rpm > 0)
-            }
-            Text("$rpm RPM", color = ToolInk, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp)
+            EncoderScene(rpm, ppr, hz)
         }
         ToolCard("Adjust encoder inputs") {
             Text("Motor speed · $rpm RPM", color = ToolInk, fontSize = 12.sp)
