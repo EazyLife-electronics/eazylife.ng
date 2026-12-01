@@ -111,10 +111,11 @@ private fun DrawScope.txt(text: String, x: Float, y: Float, px: Float, color: Co
     drawContext.canvas.nativeCanvas.drawText(text, x, y, paint)
 }
 
-private fun DrawScope.poly(color: Color, alpha: Float, vararg pts: Offset) {
+private fun DrawScope.poly(color: Color, alpha: Float, a: Offset, b: Offset, c: Offset) {
     val path = Path().apply {
-        moveTo(pts[0].x, pts[0].y)
-        for (i in 1 until pts.size) lineTo(pts[i].x, pts[i].y)
+        moveTo(a.x, a.y)
+        lineTo(b.x, b.y)
+        lineTo(c.x, c.y)
         close()
     }
     drawPath(path, color, alpha)
