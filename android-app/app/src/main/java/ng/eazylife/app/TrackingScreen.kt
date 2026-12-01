@@ -29,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.google.firebase.firestore.DocumentSnapshot
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -57,6 +58,7 @@ private fun moneyNaira(value: Double): String =
 @Composable
 fun TrackingScreen(padding: androidx.compose.foundation.layout.PaddingValues) {
     val context = LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     var code by remember { mutableStateOf("") }
     var order by remember { mutableStateOf<TrackedOrder?>(null) }
     var delivery by remember { mutableStateOf<TrackedDelivery?>(null) }
@@ -110,7 +112,7 @@ fun TrackingScreen(padding: androidx.compose.foundation.layout.PaddingValues) {
             label = { Text("Tracking code") },
             placeholder = { Text("EZ-XXXXXXXXXX") }
         )
-        Button(onClick = { kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch { lookupOrder() } }, enabled = !loading && code.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
+        Button(onClick = { scope.launch { lookupOrder() } }, enabled = !loading && code.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
             Text(if (loading) "Looking up…" else "Track order")
         }
         if (loading) CircularProgressIndicator()
