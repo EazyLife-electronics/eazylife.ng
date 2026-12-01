@@ -5,6 +5,9 @@ plugins {
     id("com.google.gms.google-services")
 }
 
+val appVersionCode = providers.gradleProperty("VERSION_CODE").orElse("1").get().toInt()
+val appVersionName = providers.gradleProperty("VERSION_NAME").orElse("0.1.$appVersionCode").get()
+
 android {
     namespace = "ng.eazylife.app"
     compileSdk = 35
@@ -13,8 +16,27 @@ android {
         applicationId = "com.eazylifeng.eazylife"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = appVersionCode
+        versionName = appVersionName
+    }
+
+    signingConfigs {
+        create("release") {
+            val keystorePath = System.getenv("ANDROID_KEYSTORE_PATH")
+            if (!keystorePath.isNullOrBlank()) {
+                storeFile = file(keystorePath)
+            }
+            storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+            keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+        }
+    }
+
+    buildTypes {
+        getByName("release") {
+            signingConfig = signingConfigs.getByName("release")
+            isMinifyEnabled = false
+        }
     }
 
     buildFeatures {
