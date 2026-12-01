@@ -47,7 +47,7 @@ internal fun LessonVisualLab(module: Int) {
         Text(t[4], color = ToolInk, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
         Text("${input.roundToInt()}%", color = ToolTeal, fontSize = 12.sp, fontWeight = FontWeight.Bold)
     }
-    Slider(value = input, onValueChange = { input = it }, valueRange = 0f..100f)
+    Slider(value = input, onValueChange = { input = it }, valueRange = 0f.0.100f)
     val outputs = lessonOutput(module, input, powered)
     Column(Modifier.fillMaxWidth().background(LabPale, RoundedCornerShape(12.dp)).padding(11.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text("LIVE SIMULATION", color = ToolTeal, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
@@ -97,32 +97,32 @@ private fun lessonOutput(n:Int, v:Float, on:Boolean):List<Pair<String,String>> {
  val x=v/100f
  if(!on) return listOf("System state" to "OFF","Output" to "0 / inactive","Signal path" to "Disabled")
  return when(n) {
- 1 -> listOf("Wiper voltage" to "${"%.2f".format(x*5)} V","ADC reading" to "${(x*1023).roundToInt()} / 1023","PWM command" to "${(x*255).roundToInt()} / 255","LED model brightness" to "${v.roundToInt()}%")
- 3,4,5 -> listOf("Applied voltage" to "${"%.2f".format(x*5)} V","Output level" to "${v.roundToInt()}%","Current path" to if(x>0) "Conducting (ideal)" else "No drive")
- 6 -> listOf("Charge fraction" to "${v.roundToInt()}%","Stored energy trend" to "${(x*x*100).roundToInt()}%","Capacitor" to if(x>.99f) "Near charged" else "Charging")
- 7,8,19 -> listOf("PWM duty" to "${v.roundToInt()}%","Average drive" to "${"%.2f".format(x*5)} V (ideal)","Load" to if(x==0f) "Stopped" else "Driven")
- 9 -> listOf("Input signal" to "${"%.2f".format(x*2)} V","Illustrative gain" to "2.0×","Ideal output" to "${"%.2f".format(x*4)} V")
+ 1 -> listOf("Wiper voltage" to "${"%0.2f".format(x*5)} V","ADC reading" to "${(x*1023).roundToInt()} / 1023","PWM command" to "${(x*255).roundToInt()} / 255","LED model brightness" to "${v.roundToInt()}%")
+ 3,4,5 -> listOf("Applied voltage" to "${"%0.2f".format(x*5)} V","Output level" to "${v.roundToInt()}%","Current path" to if(x>0) "Conducting (ideal)" else "No drive")
+ 6 -> listOf("Charge fraction" to "${v.roundToInt()}%","Stored energy trend" to "${(x*x*100).roundToInt()}%","Capacitor" to if(x>0.99f) "Near charged" else "Charging")
+ 7,8,19 -> listOf("PWM duty" to "${v.roundToInt()}%","Average drive" to "${"%0.2f".format(x*5)} V (ideal)","Load" to if(x==0f) "Stopped" else "Driven")
+ 9 -> listOf("Input signal" to "${"%0.2f".format(x*2)} V","Illustrative gain" to "2.0×","Ideal output" to "${"%0.2f".format(x*4)} V")
  10 -> listOf("Timing control" to "${v.roundToInt()}%","Pulse frequency trend" to "${(1+x*99).roundToInt()} Hz","Output" to if(x>0) "Oscillating" else "Stopped")
- 11 -> listOf("Load demand" to "${v.roundToInt()}%","Regulator headroom" to "${"%.2f".format(5-x*1.5)} V (model)","Output rail" to "5 V target")
+ 11 -> listOf("Load demand" to "${v.roundToInt()}%","Regulator headroom" to "${"%0.2f".format(5-x*1.5)} V (model)","Output rail" to "5 V target")
  12 -> listOf("Load demand" to "${v.roundToInt()}%","Runtime index" to "${(100-v).roundToInt()}%","Protection path" to "Fuse + BMS")
- 13 -> listOf("Inspection score" to "${v.roundToInt()} / 100","Joint status" to if(x>.7f) "Good (model)" else "Inspect / rework")
- 14 -> listOf("Signal amplitude" to "${"%.2f".format(x*5)} V","ADC display" to "${(x*1023).roundToInt()}","Measurement" to "Illustrative")
- 15 -> listOf("Sensor response" to "${v.roundToInt()}%","Divider output" to "${"%.2f".format(x*5)} V","10-bit ADC" to "${(x*1023).roundToInt()} / 1023")
+ 13 -> listOf("Inspection score" to "${v.roundToInt()} / 100","Joint status" to if(x>0.7f) "Good (model)" else "Inspect / rework")
+ 14 -> listOf("Signal amplitude" to "${"%0.2f".format(x*5)} V","ADC display" to "${(x*1023).roundToInt()}","Measurement" to "Illustrative")
+ 15 -> listOf("Sensor response" to "${v.roundToInt()}%","Divider output" to "${"%0.2f".format(x*5)} V","10-bit ADC" to "${(x*1023).roundToInt()} / 1023")
  16,22 -> listOf("Bus activity" to "${v.roundToInt()}%","Data activity" to "${(x*100).roundToInt()}%","Link" to "Connected (model)")
- 17,18 -> listOf("Input level" to "${v.roundToInt()}%","Controller state" to if(x>.5f) "ACTIVE" else "IDLE","Output command" to "${(x*255).roundToInt()} / 255")
- 20,21 -> listOf("Sensor input" to "${v.roundToInt()}%","Navigation state" to if(x>.65f) "AVOID / REPLAN" else "MOVE / TRACK","Motor command" to "${v.roundToInt()}%")
- 23,24 -> listOf("Input A" to if(x>.5f) "HIGH (1)" else "LOW (0)","Input B" to "HIGH (1)","AND output" to if(x>.5f) "HIGH (1)" else "LOW (0)")
- 25 -> listOf("D input" to if(x>.5f) "1" else "0","Stored Q" to if(x>.5f) "1 (after clock)" else "0","Clock" to "Rising-edge model")
+ 17,18 -> listOf("Input level" to "${v.roundToInt()}%","Controller state" to if(x>0.5f) "ACTIVE" else "IDLE","Output command" to "${(x*255).roundToInt()} / 255")
+ 20,21 -> listOf("Sensor input" to "${v.roundToInt()}%","Navigation state" to if(x>0.65f) "AVOID / REPLAN" else "MOVE / TRACK","Motor command" to "${v.roundToInt()}%")
+ 23,24 -> listOf("Input A" to if(x>0.5f) "HIGH (1)" else "LOW (0)","Input B" to "HIGH (1)","AND output" to if(x>0.5f) "HIGH (1)" else "LOW (0)")
+ 25 -> listOf("D input" to if(x>0.5f) "1" else "0","Stored Q" to if(x>0.5f) "1 (after clock)" else "0","Clock" to "Rising-edge model")
  26 -> listOf("Display value" to (x*99).roundToInt().toString().padStart(2,'0'),"Segments active" to "${(x*7).roundToInt()} / 7","Interface" to "MCU → display")
- 27 -> listOf("Digital code" to "${(x*255).roundToInt()} / 255","Resolution" to "8-bit model","Analogue output" to "${"%.3f".format(x*5)} V")
- 28,29 -> listOf("Task progress" to "${v.roundToInt()}%","Verification coverage" to "${v.roundToInt()}%","Readiness" to if(x>=.8f) "Review evidence" else "In development")
+ 27 -> listOf("Digital code" to "${(x*255).roundToInt()} / 255","Resolution" to "8-bit model","Analogue output" to "${"%0.3f".format(x*5)} V")
+ 28,29 -> listOf("Task progress" to "${v.roundToInt()}%","Verification coverage" to "${v.roundToInt()}%","Readiness" to if(x>=0.8f) "Review evidence" else "In development")
  else -> listOf("Input" to "${v.roundToInt()}%","Output" to "${v.roundToInt()}%","State" to "Active")
  }
 }
 
 @Composable
 private fun LessonSchematic(module:Int, powered:Boolean, level:Float) {
- val live=if(powered) LabLive else LabWire.copy(alpha=.35f)
+ val live=if(powered) LabLive else LabWire.copy(alpha=0.35f)
  Canvas(Modifier.fillMaxWidth().height(154.dp).background(Color(0xFFF7FAF9),RoundedCornerShape(14.dp)).padding(6.dp)) {
   val sx=size.width/640f; val sy=size.height/220f
   fun p(x:Float,y:Float)=Offset(x*sx,y*sy)
@@ -140,6 +140,6 @@ private fun LessonSchematic(module:Int, powered:Boolean, level:Float) {
    else -> {line(245f,110f,270f,110f);val q=Path().apply{moveTo(p(270f,110f).x,p(270f,110f).y);for(i in 0..5){val y=if(i%2==0)78f else 142f;lineTo(p(280f+i*13f,y).x,p(280f+i*13f,y).y)};lineTo(p(350f,110f).x,p(350f,110f).y)};drawPath(q,live,style=Stroke(5*sx,cap=StrokeCap.Round));line(350f,110f,395f,110f)}
   }
   // Animated-looking signal bar changes immediately with the slider.
-  line(18f,184f,622f,184f,LabWire.copy(alpha=.18f),2f);line(18f,184f,18f+604f*level,184f,LabAmber,7f);drawCircle(LabAmber,8*sx,p(18f+604f*level,184f))
+  line(18f,184f,622f,184f,LabWire.copy(alpha=0.18f),2f);line(18f,184f,18f+604f*level,184f,LabAmber,7f);drawCircle(LabAmber,8*sx,p(18f+604f*level,184f))
  }
 }
