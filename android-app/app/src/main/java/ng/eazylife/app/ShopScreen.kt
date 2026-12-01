@@ -89,6 +89,27 @@ private data class ShopCartLine(
 }
 
 // Shared across tab changes: ShopScreen is removed from composition when another tab opens.
+private object GuestOrderStore {
+    private const val PREFS = "eazylife_guest_orders"
+    private const val KEY = "tracking_codes_v1"
+    fun add(context: Context, code: String) {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val codes = try {
+            val json = JSONArray(prefs.getString(KEY, "[]") ?: "[]")
+            (0 until json.length()).mapNotNull { json.optString(it).takeIf { v -> v.isNotBlank() } }.toMutableList()
+        } catch (_: Exception) { mutableListOf() }
+        codes.remove(code.uppercase())
+        codes.add(0, code.uppercase())
+        val saved = JSONArray()
+        codes.take(50).forEach { saved.put(it) }
+        prefs.edit().putString(KEY, saved.toString()).apply()
+    }
+    fun getAll(context: Context): List<String> = try {
+        val json = JSONArray(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, "[]") ?: "[]")
+        (0 until json.length()).mapNotNull { json.optString(it).takeIf { v -> v.isNotBlank() } }
+    } catch (_: Exception) { emptyList() }
+}
+
 private object ShopCartStore {
     private const val PREFS = "eazylife_guest_shop"
     private const val CART_KEY = "cart_v1"
@@ -491,6 +512,7 @@ fun ShopScreen(padding: PaddingValues) {
                     "createdAt" to FieldValue.serverTimestamp()
                 )
             ).await()
+            GuestOrderStore.add(context.applicationContext, trackingCode)
             ShopCartStore.clear(context.applicationContext)
             showCart = false
             orderMessage = "Your request has been sent. Tracking code: $trackingCode"
