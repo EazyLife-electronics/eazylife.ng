@@ -64,7 +64,7 @@ internal fun SimulationSoundController(
     LaunchedEffect(eventKey, enabled, active) {
         if (!eventKey.isNullOrBlank() && enabled && !active) {
             if (audioManager.ringerMode != AudioManager.RINGER_MODE_SILENT) {
-                generator.startTone(ToneGenerator.TONE_PROP_CLICK, 75)
+                generator.startTone(ToneGenerator.TONE_PROP_BEEP, 75)
                 delay(85)
                 generator.stopTone()
             }
