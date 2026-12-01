@@ -90,12 +90,17 @@
         <p class="text-gray-500 dark:text-gray-400 text-sm mt-1">Enter the tracking code from your order confirmation.</p>
     </div>
 
-    <div class="flex gap-2 mb-8">
+    <div class="space-y-3 mb-8">
         <input id="trackInput" placeholder="EZ-XXXXXXXXXX" maxlength="16"
-               class="track-input flex-1 p-4 rounded-2xl border-none shadow-sm focus:ring-2 focus:ring-[#00B09B] outline-none dark:bg-[#182420] dark:text-gray-100 font-bold text-center">
-        <button onclick="trackOrder()" id="trackBtn" class="bg-gray-900 text-white px-6 rounded-2xl font-bold text-sm">
-            <i class="fas fa-magnifying-glass"></i>
+               class="track-input w-full p-4 rounded-2xl border-none shadow-sm focus:ring-2 focus:ring-[#00B09B] outline-none dark:bg-[#182420] dark:text-gray-100 font-bold text-center">
+        <input id="phoneConfirmInput" type="tel" inputmode="numeric" autocomplete="off" maxlength="6"
+               placeholder="Last 6 digits of order phone number"
+               aria-label="Last 6 digits of the phone number used for the order"
+               class="w-full p-4 rounded-2xl border-none shadow-sm focus:ring-2 focus:ring-[#00B09B] outline-none dark:bg-[#182420] dark:text-gray-100 font-bold text-center">
+        <button onclick="trackOrder()" id="trackBtn" class="w-full bg-gray-900 text-white p-4 rounded-2xl font-bold text-sm">
+            <i class="fas fa-magnifying-glass"></i> Track order
         </button>
+        <p class="text-xs text-gray-400 text-center">For a manual lookup, enter the last 6 digits of the phone number used when placing the order. Orders saved on this device open directly.</p>
     </div>
 
     <div id="trackResult"></div>
@@ -252,7 +257,7 @@
         const trackingCode = escapeHtml(order.trackingCode);
         if (compact) {
             return `
-                <a href="track.html?code=${trackingCode}" onclick="event.preventDefault(); document.getElementById('trackInput').value='${trackingCode}'; trackOrder();"
+                <a href="track.html?code=${trackingCode}" onclick="event.preventDefault(); trackSavedOrder('${trackingCode}');"
                    class="block bg-white dark:bg-[#182420] border border-gray-100 dark:border-[#2a3835] rounded-2xl p-4 shadow-sm">
                     <div class="flex justify-between items-center mb-1">
                         <span class="font-black text-sm text-gray-800 dark:text-gray-100">${trackingCode}</span>
@@ -305,50 +310,66 @@
             </div>`).join('');
     }
 
-    window.trackOrder = async function () {
-        const input = document.getElementById('trackInput');
-        const code = input.value.trim();
+    async function performTracking(code, skipPhoneConfirmation) {
         const resultEl = document.getElementById('trackResult');
         if (!code) return;
-
         const btn = document.getElementById('trackBtn');
         btn.disabled = true;
         btn.setAttribute('aria-label', 'Looking up order');
-        btn.innerHTML = `<i class="fas fa-spinner fa-spin" aria-hidden="true"></i>`;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Checking…';
         resultEl.innerHTML = orderSkeleton();
 
         try {
             const order = await getOrderByTrackingCode(code);
             if (!order) {
-                resultEl.innerHTML = `<div class="text-center py-8 text-gray-400 text-sm">No order found for "${code}". Double-check the code and try again.</div>`;
-            } else {
-                resultEl.innerHTML = renderOrderCard(order, false);
-                // Delivery progress loads separately (and only once a delivery
-                // record actually exists) so the main order details show up
-                // immediately without waiting on a second network round-trip.
-                if (order.status !== 'cancelled' && order.deliveryId) {
-                    getDelivery(order.deliveryId).then(delivery => {
-                        const section = document.getElementById(`deliverySection-${order.trackingCode}`);
-                        if (section && delivery) section.innerHTML = renderDeliverySection(delivery);
-                    }).catch(err => console.error('Could not load delivery progress:', err));
-                }
-                // Remember it locally too, in case they typed a code that wasn't already saved on this device
-                try {
-                    const myOrders = JSON.parse(localStorage.getItem('eazylife_my_orders')) || [];
-                    if (!myOrders.includes(order.trackingCode)) {
-                        myOrders.unshift(order.trackingCode);
-                        localStorage.setItem('eazylife_my_orders', JSON.stringify(myOrders.slice(0, 50)));
-                    }
-                } catch (e) { /* non-critical */ }
+                resultEl.innerHTML = '<div class="text-center py-8 text-gray-400 text-sm">We couldn\'t verify this tracking request. Check the code and phone digits, then try again.</div>';
+                return;
             }
+
+            if (!skipPhoneConfirmation) {
+                const enteredDigits = String(document.getElementById('phoneConfirmInput').value || '').replace(/\\D/g, '').slice(-6);
+                const storedDigits = String(order.phone || '').replace(/\\D/g, '').slice(-6);
+                if (enteredDigits.length !== 6 || storedDigits.length !== 6 || enteredDigits !== storedDigits) {
+                    resultEl.innerHTML = '<div class="text-center py-8 text-gray-400 text-sm">We couldn\'t verify this tracking request. Check the code and phone digits, then try again.</div>';
+                    return;
+                }
+            }
+
+            resultEl.innerHTML = renderOrderCard(order, false);
+            if (order.status !== 'cancelled' && order.deliveryId) {
+                getDelivery(order.deliveryId).then(delivery => {
+                    const section = document.getElementById('deliverySection-' + order.trackingCode);
+                    if (section && delivery) section.innerHTML = renderDeliverySection(delivery);
+                }).catch(err => console.error('Could not load delivery progress:', err));
+            }
+
+            try {
+                const myOrders = JSON.parse(localStorage.getItem('eazylife_my_orders')) || [];
+                if (!myOrders.includes(order.trackingCode)) {
+                    myOrders.unshift(order.trackingCode);
+                    localStorage.setItem('eazylife_my_orders', JSON.stringify(myOrders.slice(0, 50)));
+                }
+            } catch (e) { /* non-critical */ }
         } catch (err) {
-            resultEl.innerHTML = `<div class="text-center py-8 text-red-400 text-sm">Something went wrong looking that up. Please try again.</div>`;
+            resultEl.innerHTML = '<div class="text-center py-8 text-red-400 text-sm">Something went wrong looking that up. Please try again.</div>';
             console.error(err);
         } finally {
             btn.disabled = false;
             btn.setAttribute('aria-label', 'Track order');
-            btn.innerHTML = `<i class="fas fa-magnifying-glass" aria-hidden="true"></i>`;
+            btn.innerHTML = '<i class="fas fa-magnifying-glass" aria-hidden="true"></i> Track order';
         }
+    }
+
+    window.trackOrder = async function () {
+        const code = document.getElementById('trackInput').value.trim();
+        if (!code) return;
+        await performTracking(code, false);
+    };
+
+    // Device-saved orders deliberately bypass manual phone confirmation.
+    window.trackSavedOrder = async function (code) {
+        document.getElementById('trackInput').value = code;
+        await performTracking(code, true);
     };
 
     async function loadMyOrders() {
