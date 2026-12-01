@@ -365,8 +365,8 @@ private fun Timer555Experiment() {
     ModelMeter("HIGH / LOW", "${"%.3f".format(high)} s / ${"%.3f".format(low)} s")
     ModelMeter("Duty cycle", "${"%.1f".format(high / period * 100f)}%")
     Row(Modifier.fillMaxWidth().background(Color(0xFFE5F7F2), RoundedCornerShape(10.dp)).padding(10.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        Column(Modifier.weight(high / period), modifier = Modifier.background(ToolTeal, RoundedCornerShape(5.dp)).padding(6.dp)) { Text("HIGH", color = Color.White, fontSize = 10.sp) }
-        Column(Modifier.weight(low / period), modifier = Modifier.background(Color(0xFF9ABBB3), RoundedCornerShape(5.dp)).padding(6.dp)) { Text("LOW", color = ToolInk, fontSize = 10.sp) }
+        Column(Modifier.weight(high / period).background(ToolTeal, RoundedCornerShape(5.dp)).padding(6.dp)) { Text("HIGH", color = Color.White, fontSize = 10.sp) }
+        Column(Modifier.weight(low / period).background(Color(0xFF9ABBB3), RoundedCornerShape(5.dp)).padding(6.dp)) { Text("LOW", color = ToolInk, fontSize = 10.sp) }
     }
     Text("The capacitor charges through RA + RB and discharges through RB. The equations are ideal estimates.", color = ToolMuted, fontSize = 12.sp)
     TextButton(onClick = { ra = 10f; rb = 47f; cap = 10f }) { Text("Reset model") }
