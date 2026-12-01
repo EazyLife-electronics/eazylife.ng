@@ -65,9 +65,11 @@ fun TrackingScreen(padding: androidx.compose.foundation.layout.PaddingValues) {
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var searched by remember { mutableStateOf(false) }
+    var savedOrders by remember { mutableStateOf<List<TrackedOrder>>(emptyList()) }
+    var loadingSaved by remember { mutableStateOf(false) }
 
-    suspend fun lookupOrder() {
-        val normalized = code.trim().uppercase()
+    suspend fun lookupOrder(requestedCode: String = code) {
+        val normalized = requestedCode.trim().uppercase()
         if (normalized.isBlank()) {
             error = "Enter your tracking code."
             return
@@ -85,6 +87,8 @@ fun TrackingScreen(padding: androidx.compose.foundation.layout.PaddingValues) {
                 error = "No order was found for this tracking code. Check it and try again."
             } else {
                 order = snapshot.toTrackedOrder()
+                GuestOrderStore.add(context.applicationContext, normalized)
+                savedOrders = listOfNotNull(order) + savedOrders.filterNot { it.code == normalized }
                 val deliveryId = snapshot.getString("deliveryId")
                 if (!deliveryId.isNullOrBlank() && snapshot.getString("status") != "cancelled") {
                     val deliverySnapshot = db.collection("deliveries").document(deliveryId).get().await()
@@ -96,6 +100,20 @@ fun TrackingScreen(padding: androidx.compose.foundation.layout.PaddingValues) {
         } finally {
             loading = false
         }
+    }
+
+    LaunchedEffect(Unit) {
+        loadingSaved = true
+        try {
+            FirebaseClient.initialize(context.applicationContext)
+            val db = FirebaseClient.firestore()
+            savedOrders = GuestOrderStore.getAll(context.applicationContext).mapNotNull { savedCode ->
+                try {
+                    val savedSnapshot = db.collection("orders").document(savedCode).get().await()
+                    if (savedSnapshot.exists()) savedSnapshot.toTrackedOrder() else null
+                } catch (_: Exception) { null }
+            }
+        } finally { loadingSaved = false }
     }
 
     Column(
@@ -117,6 +135,22 @@ fun TrackingScreen(padding: androidx.compose.foundation.layout.PaddingValues) {
         }
         if (loading) CircularProgressIndicator()
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+
+        Text("Your orders on this device", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        if (loadingSaved) CircularProgressIndicator()
+        else if (savedOrders.isEmpty()) Text("Orders placed on this device will appear here automatically.")
+        else savedOrders.forEach { saved ->
+            Card(modifier = Modifier.fillMaxWidth().clickable { code = saved.code; scope.launch { lookupOrder(saved.code) } }, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(saved.code, fontWeight = FontWeight.ExtraBold)
+                        Text(statusLabel(saved.status), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                    }
+                    Text(saved.items.joinToString(", "), style = MaterialTheme.typography.bodySmall)
+                    Text(moneyNaira(saved.total), fontWeight = FontWeight.Bold)
+                }
+            }
+        }
         order?.let { result ->
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
