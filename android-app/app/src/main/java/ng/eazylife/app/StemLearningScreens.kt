@@ -106,6 +106,7 @@ private val stemLessons = listOf(
 @Composable
 fun StemHomeScreen(padding: PaddingValues, onShop: () -> Unit) {
     var section by remember { mutableStateOf("home") }
+    var legacyProjectUrl by remember { mutableStateOf("https://eazylife.ng/stem-projects.html") }
     var selectedLesson by remember { mutableStateOf<StemLesson?>(null) }
     var search by remember { mutableStateOf("") }
     var category by remember { mutableStateOf("All") }
@@ -131,7 +132,8 @@ fun StemHomeScreen(padding: PaddingValues, onShop: () -> Unit) {
             onBack = { section = "home" },
             onOpenPlayground = { section = "playground" }
         )
-        "playground" -> StemWebPageScreen(padding, "Interactive Projects", "https://eazylife.ng/stem-projects.html", onBack = { section = "home" })
+        "playground" -> StemProjectPlaygroundScreen(padding, onBack = { section = "home" }, onOpenLegacy = { url -> legacyProjectUrl = url; section = "legacy-project" })
+        "legacy-project" -> StemWebPageScreen(padding, "Project Playground", legacyProjectUrl, onBack = { section = "playground" })
         "circuit-studio" -> StemWebPageScreen(padding, "Circuit Studio", "https://eazylife.ng/circuit-studio.html", onBack = { section = "home" })
         "tools" -> EngineeringToolsScreen(padding, onBack = { section = "home" }, onOpenTool = { section = it })
         "tool:resistor-colour" -> ResistorColourCodeScreen(padding, onBack = { section = "tools" })
