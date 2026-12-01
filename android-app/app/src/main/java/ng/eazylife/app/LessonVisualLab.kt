@@ -28,7 +28,7 @@ private val LabAmber = Color(0xFFFFB547)
 
 /** Native schematic motifs and interactive behavioural models for STEM modules 1–29. */
 @Composable
-internal fun LessonVisualLab(module: Int) {
+internal fun GenericLessonLab(module: Int) {
     var input by remember(module) { mutableStateOf(55f) }
     var powered by remember(module) { mutableStateOf(true) }
     val t = lessonTopic(module)
@@ -47,7 +47,7 @@ internal fun LessonVisualLab(module: Int) {
         Text(t[4], color = ToolInk, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
         Text("${input.roundToInt()}%", color = ToolTeal, fontSize = 12.sp, fontWeight = FontWeight.Bold)
     }
-    Slider(value = input, onValueChange = { input = it }, valueRange = 0f.0.100f)
+    Slider(value = input, onValueChange = { input = it }, valueRange = 0f..100f)
     val outputs = lessonOutput(module, input, powered)
     Column(Modifier.fillMaxWidth().background(LabPale, RoundedCornerShape(12.dp)).padding(11.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text("LIVE SIMULATION", color = ToolTeal, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
