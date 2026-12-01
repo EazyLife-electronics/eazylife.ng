@@ -130,8 +130,8 @@ fun StemHomeScreen(padding: PaddingValues, onShop: () -> Unit) {
         "playground" -> StemWebPageScreen(padding, "Interactive Projects", "https://eazylife.ng/stem-projects.html", onBack = { section = "home" })
         "circuit-studio" -> StemWebPageScreen(padding, "Circuit Studio", "https://eazylife.ng/circuit-studio.html", onBack = { section = "home" })
         "tools" -> EngineeringToolsScreen(padding, onBack = { section = "home" }, onOpenTool = { section = it })
-        "tool:resistor-colour" -> StemWebPageScreen(padding, "Resistor Colour Code", "https://eazylife.ng/stem-resistor-colour-code.html", onBack = { section = "tools" })
-        "tool:resistor-practical" -> StemWebPageScreen(padding, "Practical Resistor Tools", "https://eazylife.ng/stem-resistors-practical-circuits.html", onBack = { section = "tools" })
+        "tool:resistor-colour" -> ResistorColourCodeScreen(padding, onBack = { section = "tools" })
+        "tool:resistor-practical" -> PracticalResistorToolsScreen(padding, onBack = { section = "tools" })
         "lessons" -> {
             Column(Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
