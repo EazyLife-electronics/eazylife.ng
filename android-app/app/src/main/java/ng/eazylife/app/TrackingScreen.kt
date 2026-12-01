@@ -61,6 +61,7 @@ fun TrackingScreen(padding: androidx.compose.foundation.layout.PaddingValues) {
     val context = LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     var code by remember { mutableStateOf("") }
+    var phoneConfirmation by remember { mutableStateOf("") }
     var order by remember { mutableStateOf<TrackedOrder?>(null) }
     var delivery by remember { mutableStateOf<TrackedDelivery?>(null) }
     var loading by remember { mutableStateOf(false) }
@@ -69,10 +70,14 @@ fun TrackingScreen(padding: androidx.compose.foundation.layout.PaddingValues) {
     var savedOrders by remember { mutableStateOf<List<TrackedOrder>>(emptyList()) }
     var loadingSaved by remember { mutableStateOf(false) }
 
-    suspend fun lookupOrder(requestedCode: String = code) {
+    suspend fun lookupOrder(requestedCode: String = code, fromDevice: Boolean = false) {
         val normalized = requestedCode.trim().uppercase()
         if (normalized.isBlank()) {
             error = "Enter your tracking code."
+            return
+        }
+        if (!fromDevice && phoneConfirmation.filter { it.isDigit() }.length != 6) {
+            error = "Enter the last 6 digits of the phone number used for this order."
             return
         }
         loading = true
@@ -85,11 +90,24 @@ fun TrackingScreen(padding: androidx.compose.foundation.layout.PaddingValues) {
             val db = FirebaseClient.firestore()
             val snapshot = db.collection("orders").document(normalized).get().await()
             if (!snapshot.exists()) {
-                error = "No order was found for this tracking code. Check it and try again."
+                error = "We couldn't verify this tracking request. Check the code and phone digits, then try again."
+            } else if (!fromDevice) {
+                val enteredDigits = phoneConfirmation.filter { it.isDigit() }.takeLast(6)
+                val storedDigits = snapshot.get("phone")?.toString().orEmpty().filter { it.isDigit() }.takeLast(6)
+                if (enteredDigits.length != 6 || storedDigits.length != 6 || enteredDigits != storedDigits) {
+                    error = "We couldn't verify this tracking request. Check the code and phone digits, then try again."
+                } else {
+                    order = snapshot.toTrackedOrder()
+                    GuestOrderStore.add(context.applicationContext, normalized)
+                    savedOrders = listOfNotNull(order) + savedOrders.filterNot { it.code == normalized }
+                    val deliveryId = snapshot.getString("deliveryId")
+                    if (!deliveryId.isNullOrBlank() && snapshot.getString("status") != "cancelled") {
+                        val deliverySnapshot = db.collection("deliveries").document(deliveryId).get().await()
+                        if (deliverySnapshot.exists()) delivery = deliverySnapshot.toTrackedDelivery()
+                    }
+                }
             } else {
                 order = snapshot.toTrackedOrder()
-                GuestOrderStore.add(context.applicationContext, normalized)
-                savedOrders = listOfNotNull(order) + savedOrders.filterNot { it.code == normalized }
                 val deliveryId = snapshot.getString("deliveryId")
                 if (!deliveryId.isNullOrBlank() && snapshot.getString("status") != "cancelled") {
                     val deliverySnapshot = db.collection("deliveries").document(deliveryId).get().await()
@@ -131,6 +149,15 @@ fun TrackingScreen(padding: androidx.compose.foundation.layout.PaddingValues) {
             label = { Text("Tracking code") },
             placeholder = { Text("EZ-XXXXXXXXXX") }
         )
+        OutlinedTextField(
+            value = phoneConfirmation,
+            onValueChange = { phoneConfirmation = it.filter { ch -> ch.isDigit() }.take(6) },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            label = { Text("Last 6 digits of order phone number") },
+            placeholder = { Text("123456") }
+        )
+        Text("Manual lookups require phone confirmation. Orders saved on this device open directly.", style = MaterialTheme.typography.bodySmall)
         Button(onClick = { scope.launch { lookupOrder() } }, enabled = !loading && code.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
             Text(if (loading) "Looking up…" else "Track order")
         }
@@ -141,7 +168,7 @@ fun TrackingScreen(padding: androidx.compose.foundation.layout.PaddingValues) {
         if (loadingSaved) CircularProgressIndicator()
         else if (savedOrders.isEmpty()) Text("Orders placed on this device will appear here automatically.")
         else savedOrders.forEach { saved ->
-            Card(modifier = Modifier.fillMaxWidth().clickable { code = saved.code; scope.launch { lookupOrder(saved.code) } }, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+            Card(modifier = Modifier.fillMaxWidth().clickable { code = saved.code; scope.launch { lookupOrder(saved.code, true) } }, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(saved.code, fontWeight = FontWeight.ExtraBold)
