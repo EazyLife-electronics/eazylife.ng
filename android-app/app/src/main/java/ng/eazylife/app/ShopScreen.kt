@@ -89,7 +89,7 @@ private data class ShopCartLine(
 }
 
 // Shared across tab changes: ShopScreen is removed from composition when another tab opens.
-private object GuestOrderStore {
+object GuestOrderStore {
     private const val PREFS = "eazylife_guest_orders"
     private const val KEY = "tracking_codes_v1"
     fun add(context: Context, code: String) {
