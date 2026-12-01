@@ -1,0 +1,198 @@
+package ng.eazylife.app
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.google.firebase.firestore.DocumentSnapshot
+import kotlinx.coroutines.tasks.await
+import java.text.NumberFormat
+import java.util.Locale
+
+private data class TrackedOrder(
+    val code: String,
+    val status: String,
+    val customerName: String,
+    val address: String,
+    val total: Double,
+    val items: List<String>,
+    val cancelReason: String,
+    val cancelNote: String,
+    val deliveryId: String
+)
+
+private data class TrackedDelivery(
+    val status: String,
+    val riderName: String,
+    val deliveryType: String,
+    val checkpoint: String
+)
+
+private fun moneyNaira(value: Double): String =
+    "₦" + NumberFormat.getNumberInstance(Locale("en", "NG")).format(value)
+
+@Composable
+fun TrackingScreen(padding: androidx.compose.foundation.layout.PaddingValues) {
+    val context = LocalContext.current
+    var code by remember { mutableStateOf("") }
+    var order by remember { mutableStateOf<TrackedOrder?>(null) }
+    var delivery by remember { mutableStateOf<TrackedDelivery?>(null) }
+    var loading by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var searched by remember { mutableStateOf(false) }
+
+    suspend fun lookupOrder() {
+        val normalized = code.trim().uppercase()
+        if (normalized.isBlank()) {
+            error = "Enter your tracking code."
+            return
+        }
+        loading = true
+        error = null
+        searched = true
+        order = null
+        delivery = null
+        try {
+            FirebaseClient.initialize(context.applicationContext)
+            val db = FirebaseClient.firestore()
+            val snapshot = db.collection("orders").document(normalized).get().await()
+            if (!snapshot.exists()) {
+                error = "No order was found for this tracking code. Check it and try again."
+            } else {
+                order = snapshot.toTrackedOrder()
+                val deliveryId = snapshot.getString("deliveryId")
+                if (!deliveryId.isNullOrBlank() && snapshot.getString("status") != "cancelled") {
+                    val deliverySnapshot = db.collection("deliveries").document(deliveryId).get().await()
+                    if (deliverySnapshot.exists()) delivery = deliverySnapshot.toTrackedDelivery()
+                }
+            }
+        } catch (e: Exception) {
+            error = e.localizedMessage ?: "We couldn't retrieve this order. Please try again."
+        } finally {
+            loading = false
+        }
+    }
+
+    Column(
+        modifier = Modifier.fillMaxSize().padding(padding).padding(18.dp).verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Text("Track your order", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
+        Text("Enter the tracking code from your order confirmation. No account is required.")
+        OutlinedTextField(
+            value = code,
+            onValueChange = { code = it.uppercase().filter { ch -> ch.isLetterOrDigit() || ch == '-' }.take(16) },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            label = { Text("Tracking code") },
+            placeholder = { Text("EZ-XXXXXXXXXX") }
+        )
+        Button(onClick = { kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch { lookupOrder() } }, enabled = !loading && code.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
+            Text(if (loading) "Looking up…" else "Track order")
+        }
+        if (loading) CircularProgressIndicator()
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        order?.let { result ->
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(result.code, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+                    Text("Order status", fontWeight = FontWeight.Bold)
+                    Text(statusLabel(result.status), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                    if (result.status.equals("cancelled", true)) {
+                        Text("This order was cancelled.")
+                        val reason = when (result.cancelReason) {
+                            "out_of_stock" -> "Out of stock"
+                            "payment_failed" -> "Payment could not be confirmed"
+                            "other" -> result.cancelNote
+                            else -> ""
+                        }
+                        if (reason.isNotBlank()) Text(reason)
+                    } else {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text(if (listOf("confirmed", "shipped", "delivered").contains(result.status.lowercase())) "Order confirmed" else "Awaiting admin review")
+                            Text(if (result.status == "delivered") "Delivered" else " ")
+                        }
+                    }
+                    Text("Items", fontWeight = FontWeight.Bold)
+                    result.items.forEach { Text("• $it") }
+                    Text("Delivery address: ${result.address.ifBlank { "Not provided" }}")
+                    Text("Order total: ${moneyNaira(result.total)}", fontWeight = FontWeight.ExtraBold)
+                    delivery?.let { d ->
+                        Spacer(Modifier.height(4.dp))
+                        Text("Delivery progress", fontWeight = FontWeight.Bold)
+                        Text(statusLabel(d.status))
+                        if (d.riderName.isNotBlank()) Text("Rider: ${d.riderName}")
+                        if (d.deliveryType.isNotBlank()) Text("Delivery type: ${d.deliveryType}")
+                        if (d.checkpoint.isNotBlank()) Text("Last seen: ${d.checkpoint}")
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun DocumentSnapshot.toTrackedOrder(): TrackedOrder {
+    val itemLines = (get("items") as? List<*>)?.mapNotNull { raw ->
+        val item = raw as? Map<*, *> ?: return@mapNotNull null
+        val name = item["name"]?.toString().orEmpty()
+        val variant = item["variant"]?.toString().orEmpty()
+        val quantity = (item["quantity"] as? Number)?.toInt() ?: 0
+        if (name.isBlank()) null else "${name}${if (variant.isNotBlank()) " ($variant)" else ""} × $quantity"
+    } ?: emptyList()
+    return TrackedOrder(
+        code = getString("trackingCode") ?: id,
+        status = getString("status") ?: "new",
+        customerName = getString("customerName").orEmpty(),
+        address = getString("address").orEmpty(),
+        total = (get("total") as? Number)?.toDouble() ?: 0.0,
+        items = itemLines,
+        cancelReason = getString("cancelReason").orEmpty(),
+        cancelNote = getString("cancelCustomerNote").orEmpty(),
+        deliveryId = getString("deliveryId").orEmpty()
+    )
+}
+
+private fun DocumentSnapshot.toTrackedDelivery() = TrackedDelivery(
+    status = getString("status").orEmpty(),
+    riderName = getString("assignedToName").orEmpty(),
+    deliveryType = getString("deliveryType").orEmpty(),
+    checkpoint = getString("lastCheckpointName").orEmpty()
+)
+
+private fun statusLabel(status: String): String = when (status.lowercase()) {
+    "new" -> "Order placed"
+    "confirmed" -> "Confirmed"
+    "shipped" -> "Shipped"
+    "delivered" -> "Delivered"
+    "cancelled" -> "Cancelled"
+    "assigned" -> "Preparing"
+    "picked_up" -> "Picked up"
+    "in_transit" -> "On the way"
+    "checkpoint" -> "On the way"
+    "failed" -> "Delivery attempt unsuccessful"
+    "returned" -> "Returned"
+    else -> status.replace('_', ' ').replaceFirstChar { it.uppercase() }
+}
