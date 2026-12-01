@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.LocalShipping
 import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material.icons.filled.Terminal
@@ -84,6 +85,7 @@ private data class AppTab(val label: String, val icon: ImageVector)
 @Composable
 private fun EazyLifeApp() {
     var selectedTab by remember { mutableIntStateOf(0) }
+    var selectedExtra by remember { mutableStateOf<String?>(null) }
     val tabs = listOf(
         AppTab("Home", Icons.Default.Home),
         AppTab("Shop", Icons.Default.ShoppingBag),
@@ -132,7 +134,7 @@ private fun EazyLifeApp() {
                     tabs.forEachIndexed { index, tab ->
                         NavigationBarItem(
                             selected = selectedTab == index,
-                            onClick = { selectedTab = index },
+                            onClick = { selectedExtra = null; selectedTab = index },
                             icon = { Icon(tab.icon, contentDescription = tab.label) },
                             label = { Text(tab.label, fontSize = 10.sp) }
                         )
@@ -140,19 +142,23 @@ private fun EazyLifeApp() {
                 }
             }
         ) { padding ->
-            when (selectedTab) {
-                0 -> HomeScreen(padding) { selectedTab = it }
-                1 -> ShopScreen(padding)
-                2 -> DestinationScreen(padding, "STEM Lab", "Learn by building. Explore practical electronics, embedded systems and robotics.", "Explore the STEM Lab", "https://eazylife.ng/stem-lab.html", Icons.Default.Memory)
-                3 -> DestinationScreen(padding, "Projects", "See what we build, from embedded systems to robotics and custom prototypes.", "Explore projects", "https://eazylife.ng/projects.html", Icons.Default.Terminal)
-                else -> TrackingScreen(padding)
+            when (selectedExtra) {
+                "reviews" -> ReviewsScreen(padding)
+                "services" -> ServicesScreen(padding) { selectedExtra = null; selectedTab = 1 }
+                else -> when (selectedTab) {
+                    0 -> HomeScreen(padding, selectTab = { selectedExtra = null; selectedTab = it }, openPage = { selectedExtra = it })
+                    1 -> ShopScreen(padding)
+                    2 -> DestinationScreen(padding, "STEM Lab", "Learn by building. Explore practical electronics, embedded systems and robotics.", "Explore the STEM Lab", "https://eazylife.ng/stem-lab.html", Icons.Default.Memory)
+                    3 -> ProjectsScreen(padding)
+                    else -> TrackingScreen(padding)
+                }
             }
         }
     }
 }
 
 @Composable
-private fun HomeScreen(padding: PaddingValues, selectTab: (Int) -> Unit) {
+private fun HomeScreen(padding: PaddingValues, selectTab: (Int) -> Unit, openPage: (String) -> Unit) {
     val context = LocalContext.current
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(padding),
@@ -201,9 +207,15 @@ private fun HomeScreen(padding: PaddingValues, selectTab: (Int) -> Unit) {
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 FeatureCard("Projects", "Our engineering work", Icons.Default.Terminal, Modifier.weight(1f)) { selectTab(3) }
-                FeatureCard("Get in touch", "Talk to our team", Icons.Default.Phone, Modifier.weight(1f)) {
-                    openUrl(context, "https://wa.me/2347051548082")
+                FeatureCard("Get in touch", "Services & enquiries", Icons.Default.Phone, Modifier.weight(1f)) {
+                    openPage("services")
                 }
+            }
+        }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                FeatureCard("Reviews", "Customer experiences", Icons.Default.Star, Modifier.weight(1f)) { openPage("reviews") }
+                FeatureCard("Our services", "Engineering & training", Icons.Default.Code, Modifier.weight(1f)) { openPage("services") }
             }
         }
         item {
