@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material.icons.filled.LocalShipping
 import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material3.Button
@@ -88,7 +89,7 @@ private fun EazyLifeApp() {
         AppTab("Shop", Icons.Default.ShoppingBag),
         AppTab("STEM", Icons.Default.Memory),
         AppTab("Projects", Icons.Default.Terminal),
-        AppTab("Account", Icons.Default.AccountCircle)
+        AppTab("Track", Icons.Default.LocalShipping)
     )
 
     MaterialTheme(
@@ -144,7 +145,7 @@ private fun EazyLifeApp() {
                 1 -> ShopScreen(padding)
                 2 -> DestinationScreen(padding, "STEM Lab", "Learn by building. Explore practical electronics, embedded systems and robotics.", "Explore the STEM Lab", "https://eazylife.ng/stem-lab.html", Icons.Default.Memory)
                 3 -> DestinationScreen(padding, "Projects", "See what we build, from embedded systems to robotics and custom prototypes.", "Explore projects", "https://eazylife.ng/projects.html", Icons.Default.Terminal)
-                else -> AccountScreen(padding)
+                else -> TrackingScreen(padding)
             }
         }
     }
