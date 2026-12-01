@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -599,7 +600,7 @@ private fun UltrasonicRadarSimulation(padding: androidx.compose.foundation.layou
                 Box(Modifier.size(150.dp).background(Color(0xFF28594F), CircleShape))
                 Box(Modifier.size(82.dp).background(Color(0xFF367866), CircleShape))
                 Text("📡", fontSize = 28.sp)
-                Text(if (hit) "🎯" else "•", modifier = Modifier.padding(start = ((bearing - 90) * 0.6f).dp, bottom = (distance * 0.25f).dp), color = if (hit) Color(0xFFFFC857) else Color.White, fontSize = 24.sp)
+                Text(if (hit) "🎯" else "•", modifier = Modifier.offset(x = ((bearing - 90) * 0.6f).dp, y = (-distance * 0.25f).dp), color = if (hit) Color(0xFFFFC857) else Color.White, fontSize = 24.sp)
             }
             Text("Servo · $angle°     Target · $bearing°     Range · $distance cm", color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 11.sp)
         }
