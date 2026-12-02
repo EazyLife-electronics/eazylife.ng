@@ -132,14 +132,21 @@ internal fun SchedulerSim() {
         }
         run.slices.forEach { sl ->
             val top = 18f + sl.task * 60f
-            drawRoundRect(TaskColors[sl.task], Offset((x0 + sl.start * perMs) * s, (top + 10f) * s), Size(((sl.end - sl.start) * perMs) * s, 32f * s), CornerRadius(3f * s))
+            drawRoundRect(
+                TaskColors[sl.task],
+                Offset(((x0 + sl.start * perMs) * s).toFloat(), ((top + 10f) * s)),
+                Size((((sl.end - sl.start) * perMs) * s).toFloat(), 32f * s),
+                CornerRadius(3f * s)
+            )
         }
         run.jobs.forEach { j ->
             val top = 18f + j.task * 60f
             val late = if (j.finish < 0) j.deadline <= 200.0 else j.finish > j.deadline + 1e-6
-            l(s, Grey, x0 + j.release * perMs, top + 4f, x0 + j.release * perMs, top + 44f, 1.5f)
-            if (j.deadline <= 200.0) l(s, if (late) Red else Color(0xFF9CA3AF), x0 + j.deadline * perMs, top + 4f, x0 + j.deadline * perMs, top + 44f, if (late) 3.5f else 1.2f)
-            if (late && j.deadline <= 200.0) lbl("MISS", (x0 + j.deadline * perMs) * s, (top + 2f) * s, 8f * s, Red)
+            val releaseX = (x0 + j.release * perMs).toFloat()
+            val deadlineX = (x0 + j.deadline * perMs).toFloat()
+            l(s, Grey, releaseX, top + 4f, releaseX, top + 44f, 1.5f)
+            if (j.deadline <= 200.0) l(s, if (late) Red else Color(0xFF9CA3AF), deadlineX, top + 4f, deadlineX, top + 44f, if (late) 3.5f else 1.2f)
+            if (late && j.deadline <= 200.0) lbl("MISS", deadlineX * s, (top + 2f) * s, 8f * s, Red)
         }
         lbl("milliseconds", 335f * s, 236f * s, 10f * s, ToolMuted)
         lbl("grey line = job released · red line = deadline missed", 335f * s, 247f * s, 9f * s, ToolMuted)
