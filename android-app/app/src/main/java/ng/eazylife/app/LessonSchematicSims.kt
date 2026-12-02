@@ -70,6 +70,12 @@ internal fun LessonVisualLab(module: Int) {
         15 -> SensorAdcSim()
         16 -> CommsSim()
         17 -> McuTimerSim()
+        18 -> SchedulerSim()
+        19 -> MotorControlSim()
+        20 -> DifferentialDriveSim()
+        21 -> FusionPlannerSim()
+        22 -> IotWirelessSim()
+        23 -> LogicGateSim()
         else -> GenericLessonLab(module)
     }
 }

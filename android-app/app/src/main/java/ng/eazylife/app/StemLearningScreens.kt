@@ -18,6 +18,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -110,6 +112,11 @@ fun StemHomeScreen(padding: PaddingValues, onShop: () -> Unit) {
     var selectedLesson by remember { mutableStateOf<StemLesson?>(null) }
     var search by remember { mutableStateOf("") }
     var category by remember { mutableStateOf("All") }
+    // Scroll positions live here, above the early return below, so they survive opening a lesson or sub-screen.
+    val homeListState = rememberLazyListState()
+    val lessonsListState = rememberLazyListState()
+    val toolsListState = rememberLazyListState()
+    val chipScroll = rememberScrollState()
 
     val categories = listOf("All") + stemLessons.map { it.category }.distinct()
     val filteredLessons = stemLessons.filter {
@@ -135,7 +142,7 @@ fun StemHomeScreen(padding: PaddingValues, onShop: () -> Unit) {
         "playground" -> StemProjectPlaygroundScreen(padding, onBack = { section = "home" }, onOpenLegacy = { url -> legacyProjectUrl = url; section = "legacy-project" })
         "legacy-project" -> StemWebPageScreen(padding, "Project Playground", legacyProjectUrl, onBack = { section = "playground" })
         "circuit-studio" -> StemWebPageScreen(padding, "Circuit Studio", "https://eazylife.ng/circuit-studio.html", onBack = { section = "home" })
-        "tools" -> EngineeringToolsScreen(padding, onBack = { section = "home" }, onOpenTool = { section = it })
+        "tools" -> EngineeringToolsScreen(padding, onBack = { section = "home" }, onOpenTool = { section = it }, listState = toolsListState)
         "tool:resistor-colour" -> ResistorColourCodeScreen(padding, onBack = { section = "tools" })
         "tool:resistor-practical" -> PracticalResistorToolsScreen(padding, onBack = { section = "tools" })
         "lessons" -> {
@@ -146,12 +153,12 @@ fun StemHomeScreen(padding: PaddingValues, onShop: () -> Unit) {
                 Text("Lesson library", color = StemInk, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
                 Text("29 independent modules. Choose a topic and learn at your own pace.", color = StemMuted, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp, bottom = 12.dp))
                 OutlinedTextField(value = search, onValueChange = { search = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("Search topics and skills") }, leadingIcon = { Icon(Icons.Default.Search, null) })
-                Row(horizontalArrangement = Arrangement.spacedBy(7.dp), modifier = Modifier.padding(vertical = 10.dp).horizontalScroll(rememberScrollState())) {
+                Row(horizontalArrangement = Arrangement.spacedBy(7.dp), modifier = Modifier.padding(vertical = 10.dp).horizontalScroll(chipScroll)) {
                     categories.forEach { item ->
                         FilterChip(selected = category == item, onClick = { category = item }, label = { Text(item, fontSize = 10.sp) })
                     }
                 }
-                LazyColumn(contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                LazyColumn(state = lessonsListState, contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     items(filteredLessons, key = { it.number }) { lesson ->
                         Card(modifier = Modifier.fillMaxWidth().clickable { selectedLesson = lesson }, shape = RoundedCornerShape(17.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                             Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -167,7 +174,7 @@ fun StemHomeScreen(padding: PaddingValues, onShop: () -> Unit) {
             }
         }
         else -> {
-            LazyColumn(modifier = Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+            LazyColumn(state = homeListState, modifier = Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
                 item {
                     Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = StemTeal)) {
                         Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -213,9 +220,11 @@ fun StemHomeScreen(padding: PaddingValues, onShop: () -> Unit) {
 private fun EngineeringToolsScreen(
     padding: PaddingValues,
     onBack: () -> Unit,
-    onOpenTool: (String) -> Unit
+    onOpenTool: (String) -> Unit,
+    listState: LazyListState
 ) {
     LazyColumn(
+        state = listState,
         modifier = Modifier.fillMaxSize().padding(padding),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)

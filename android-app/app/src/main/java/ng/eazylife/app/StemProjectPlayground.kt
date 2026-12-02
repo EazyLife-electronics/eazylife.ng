@@ -76,6 +76,7 @@ internal fun StemProjectPlaygroundScreen(
     onOpenLegacy: (String) -> Unit
 ) {
     var selected by remember { mutableIntStateOf(0) }
+    val hubScroll = rememberScrollState()
     if (selected in 1..20) {
         when (selected) {
             1 -> PirMotionSimulation(padding, { selected = 0 })
@@ -107,7 +108,8 @@ internal fun StemProjectPlaygroundScreen(
         title = "Arduino Project Playground",
         subtitle = "20 guided project models. Change an input, watch the visual response and connect it to the Arduino logic.",
         backLabel = "STEM learning",
-        onBack = onBack
+        onBack = onBack,
+        scrollState = hubScroll
     ) {
         ToolCard("Your virtual workbench", "All 20 Arduino projects are native, animated simulations. Change an input and watch the circuit respond. Each is a simplified teaching model, not an exact hardware emulator.") {
             Text("CHOOSE A PROJECT", color = ToolTeal, fontSize = 10.sp, fontWeight = FontWeight.Bold)
