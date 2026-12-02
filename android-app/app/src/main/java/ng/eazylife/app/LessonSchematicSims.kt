@@ -76,6 +76,12 @@ internal fun LessonVisualLab(module: Int) {
         21 -> FusionPlannerSim()
         22 -> IotWirelessSim()
         23 -> LogicGateSim()
+        24 -> CombinationalSim()
+        25 -> SequentialSim()
+        26 -> DisplaysSim()
+        27 -> DacSim()
+        28 -> ProductDesignSim()
+        29 -> ProjectPlannerSim()
         else -> GenericLessonLab(module)
     }
 }
