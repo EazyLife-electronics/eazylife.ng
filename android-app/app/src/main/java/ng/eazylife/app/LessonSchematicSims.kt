@@ -50,9 +50,10 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /*
- * Real circuit schematics (proper component symbols, animated current) and physically
- * correct simulations for the STEM lessons. One composable per lesson topic.
- * LessonVisualLab() is the single entry point used by every native lesson.
+ * Lesson-specific schematic views and interactive behavioural models for STEM modules 06–10.
+ * The models use stated simplifying assumptions; they are educational tools, not SPICE
+ * solvers or substitutes for datasheets and measured hardware behaviour.
+ * LessonVisualLab() is the single entry point used by the native lesson template.
  */
 
 @Composable
