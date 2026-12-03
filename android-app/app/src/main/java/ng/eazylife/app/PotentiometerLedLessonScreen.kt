@@ -254,8 +254,9 @@ private fun PotentiometerLedSchematic(fraction: Float) {
         line(166f, 120f, 225f, 120f)
         val wiperX = 70f + 96f * fraction
         line(wiperX, 120f, wiperX, 48f, active, 3f * s)
-        line(wiperX, 48f, 280f, 48f, active, 3f * s)
-        line(280f, 48f, 280f, 98f, active, 3f * s)
+        line(wiperX, 48f, 260f, 48f, active, 3f * s)
+        line(260f, 48f, 260f, 140f, active, 3f * s)
+        line(260f, 140f, 280f, 140f, active, 3f * s)
         drawCircle(active, 5f * s, p(wiperX, 120f))
         label("10 kΩ POT", 130f, 101f, 11f)
         label("5 V", 35f, 72f, 10f, signal)
@@ -265,16 +266,17 @@ private fun PotentiometerLedSchematic(fraction: Float) {
         // 5 V supply rail to the potentiometer.
         line(35f, 120f, 20f, 120f)
         line(20f, 120f, 20f, 24f)
-        line(20f, 24f, 280f, 24f)
-        line(280f, 24f, 280f, 98f)
+        line(20f, 24f, 350f, 24f)
+        line(350f, 24f, 350f, 78f)
         label("5 V", 145f, 17f, 10f, signal)
 
         // Arduino controller.
-        drawRoundRect(Color(0xFFE4F3EF), p(280f, 98f), Size(145f * s, 92f * s), CornerRadius(12f * s))
-        drawRoundRect(signal, p(280f, 98f), Size(145f * s, 92f * s), CornerRadius(12f * s), style = Stroke(2.5f * s))
-        label("ARDUINO UNO", 352f, 126f, 12f)
-        label("A0  INPUT", 352f, 148f, 10f, signal)
-        label("D9  PWM", 352f, 169f, 10f, signal)
+        drawRoundRect(Color(0xFFE4F3EF), p(280f, 78f), Size(145f * s, 112f * s), CornerRadius(12f * s))
+        drawRoundRect(signal, p(280f, 78f), Size(145f * s, 112f * s), CornerRadius(12f * s), style = Stroke(2.5f * s))
+        label("ARDUINO UNO", 352f, 105f, 12f)
+        label("5V  SUPPLY", 352f, 127f, 10f, signal)
+        label("A0  INPUT", 352f, 149f, 10f, active)
+        label("D9  PWM", 352f, 173f, 10f, signal)
 
         // PWM output, current-limiting resistor and LED.
         line(425f, 166f, 455f, 166f, active)
@@ -291,8 +293,9 @@ private fun PotentiometerLedSchematic(fraction: Float) {
         line(577f, 166f, 590f, 166f)
         line(590f, 166f, 590f, 215f)
         line(590f, 215f, 225f, 215f)
-        line(225f, 215f, 225f, 158f)
-        line(425f, 181f, 425f, 215f)
+        line(225f, 120f, 225f, 215f)
+        line(390f, 190f, 390f, 215f)
+        line(225f, 215f, 590f, 215f)
         label("220–330 Ω", 490f, 145f, 10f)
         label("LED", 565f, 194f, 10f)
         label("COMMON GND", 410f, 237f, 10f)
