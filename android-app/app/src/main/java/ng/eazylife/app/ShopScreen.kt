@@ -111,6 +111,17 @@ object GuestOrderStore {
     } catch (_: Exception) { emptyList() }
 }
 
+private object ShopDataCache {
+    data class Snapshot(
+        val products: List<ShopProduct>,
+        val deliveryFeePerItem: Double,
+        val deliveryDiscountRate: Double,
+        val savedAt: Long
+    )
+    @Volatile var snapshot: Snapshot? = null
+    const val FRESH_FOR_MS = 120_000L
+}
+
 private object ShopCartStore {
     private const val PREFS = "eazylife_guest_shop"
     private const val CART_KEY = "cart_v1"
@@ -245,12 +256,12 @@ private fun cascadingDeliveryFee(fees: List<Double>, rate: Double): Double {
 
 @Composable
 fun ShopScreen(padding: PaddingValues) {
-    var products by remember { mutableStateOf<List<ShopProduct>>(emptyList()) }
+    var products by remember { mutableStateOf(ShopDataCache.snapshot?.products ?: emptyList()) }
     var search by rememberSaveable { mutableStateOf("") }
     var selectedCategory by rememberSaveable { mutableStateOf("All") }
     var selectedProduct by remember { mutableStateOf<ShopProduct?>(null) }
     var showCart by rememberSaveable { mutableStateOf(false) }
-    var loading by remember { mutableStateOf(true) }
+    var loading by remember { mutableStateOf(ShopDataCache.snapshot == null) }
     var placingOrder by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var orderMessage by remember { mutableStateOf<String?>(null) }
@@ -258,8 +269,8 @@ fun ShopScreen(padding: PaddingValues) {
     var customerName by rememberSaveable { mutableStateOf("") }
     var customerPhone by rememberSaveable { mutableStateOf("") }
     var customerAddress by rememberSaveable { mutableStateOf("") }
-    var deliveryFeePerItem by remember { mutableStateOf(750.0) }
-    var deliveryDiscountRate by remember { mutableStateOf(0.10) }
+    var deliveryFeePerItem by remember { mutableStateOf(ShopDataCache.snapshot?.deliveryFeePerItem ?: 750.0) }
+    var deliveryDiscountRate by remember { mutableStateOf(ShopDataCache.snapshot?.deliveryDiscountRate ?: 0.10) }
     val cart = ShopCartStore.lines
     val context = androidx.compose.ui.platform.LocalContext.current
 
@@ -268,18 +279,38 @@ fun ShopScreen(padding: PaddingValues) {
     }
 
     LaunchedEffect(reload) {
-        FirebaseClient.initialize(context.applicationContext)
-        loading = true
+        val cached = ShopDataCache.snapshot
+        if (cached != null) {
+            products = cached.products
+            deliveryFeePerItem = cached.deliveryFeePerItem
+            deliveryDiscountRate = cached.deliveryDiscountRate
+        }
+        val cacheIsFresh = cached != null &&
+            System.currentTimeMillis() - cached.savedAt < ShopDataCache.FRESH_FOR_MS
+        if (cacheIsFresh && reload == 0) {
+            loading = false
+            error = null
+            return@LaunchedEffect
+        }
+        // Keep the last usable catalogue visible during refresh; show loading only on first load.
+        loading = products.isEmpty()
         error = null
         try {
+            FirebaseClient.initialize(context.applicationContext)
             val db = FirebaseClient.firestore()
             val snapshot = db.collection("products").get().await()
-            products = snapshot.documents.map { it.toShopProduct() }.sortedBy { it.name.lowercase() }
+            val freshProducts = snapshot.documents.map { it.toShopProduct() }.sortedBy { it.name.lowercase() }
             val settings = db.collection("settings").document("site").get().await()
-            deliveryFeePerItem = (settings.get("deliveryFeePerItem") as? Number)?.toDouble() ?: 750.0
-            deliveryDiscountRate = ((settings.get("deliveryDiscountPercent") as? Number)?.toDouble() ?: 10.0) / 100.0
+            val freshFee = (settings.get("deliveryFeePerItem") as? Number)?.toDouble() ?: 750.0
+            val freshDiscount = ((settings.get("deliveryDiscountPercent") as? Number)?.toDouble() ?: 10.0) / 100.0
+            if (freshProducts != products) products = freshProducts
+            if (freshFee != deliveryFeePerItem) deliveryFeePerItem = freshFee
+            if (freshDiscount != deliveryDiscountRate) deliveryDiscountRate = freshDiscount
+            ShopDataCache.snapshot = ShopDataCache.Snapshot(
+                freshProducts, freshFee, freshDiscount, System.currentTimeMillis()
+            )
         } catch (e: Exception) {
-            error = e.localizedMessage ?: "Unable to load the catalogue."
+            error = e.localizedMessage ?: "Unable to refresh the catalogue."
         } finally {
             loading = false
         }
