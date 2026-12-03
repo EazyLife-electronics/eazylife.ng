@@ -295,6 +295,13 @@ private class Project(val name: String, val inputs: List<String>, val brain: Str
 
 @Composable
 internal fun ProjectPlannerSim() {
+    ProjectSimPlayground()
+    HintText("Next, plan the build: estimate hours, calendar time and parts cost, then tick off the evidence you will collect.")
+    ProjectBuildPlanner()
+}
+
+@Composable
+private fun ProjectBuildPlanner() {
     val projects = listOf(
         Project(
             "Smart plant monitor", listOf("Soil moisture sensor", "Temperature sensor"), "Arduino / ESP32", listOf("Water pump", "Status LED"),

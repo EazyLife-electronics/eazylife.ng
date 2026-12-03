@@ -128,7 +128,7 @@ internal fun NativeLessonScreen(
 
         // Topic-specific native circuit diagram and interactive behavioural simulation.
         val visualModule = content.moduleLabel.filter { it.isDigit() }.toIntOrNull()
-        if (visualModule != null && visualModule in 6..28) {
+        if (visualModule != null && visualModule in 6..29) {
             ToolCard("Circuit diagram & interactive simulation", "Explore the signal path, change an input and observe the model respond.") {
                 LessonVisualLab(visualModule)
             }

@@ -300,7 +300,7 @@ void loop(){
  delay(2000);
 }""",
         """const int TRIG=9,ECHO=10,PUMP=6;
-const float DEPTH=100,LOW=25,HIGH=85;
+const float DEPTH=100,LEVEL_LOW=25,LEVEL_HIGH=85;
 bool pumpOn=false;
 void setup(){pinMode(TRIG,OUTPUT);pinMode(ECHO,INPUT);pinMode(PUMP,OUTPUT);Serial.begin(9600);}
 void loop(){
@@ -310,7 +310,7 @@ void loop(){
  if(!us){digitalWrite(PUMP,LOW);pumpOn=false;Serial.println("Echo fault - pump OFF");delay(500);return;}
  float cm=us*0.0343/2.0;
  float level=constrain((DEPTH-cm)/DEPTH*100.0,0,100);
- if(level<=LOW)pumpOn=true;if(level>=HIGH)pumpOn=false;
+ if(level<=LEVEL_LOW)pumpOn=true;if(level>=LEVEL_HIGH)pumpOn=false;
  digitalWrite(PUMP,pumpOn?HIGH:LOW);
  Serial.print("Level %: ");Serial.print(level);Serial.print(" Pump: ");Serial.println(pumpOn);delay(500);
 }""",
