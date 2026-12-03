@@ -36,6 +36,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -245,18 +246,18 @@ private fun cascadingDeliveryFee(fees: List<Double>, rate: Double): Double {
 @Composable
 fun ShopScreen(padding: PaddingValues) {
     var products by remember { mutableStateOf<List<ShopProduct>>(emptyList()) }
-    var search by remember { mutableStateOf("") }
-    var selectedCategory by remember { mutableStateOf("All") }
+    var search by rememberSaveable { mutableStateOf("") }
+    var selectedCategory by rememberSaveable { mutableStateOf("All") }
     var selectedProduct by remember { mutableStateOf<ShopProduct?>(null) }
-    var showCart by remember { mutableStateOf(false) }
+    var showCart by rememberSaveable { mutableStateOf(false) }
     var loading by remember { mutableStateOf(true) }
     var placingOrder by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var orderMessage by remember { mutableStateOf<String?>(null) }
     var reload by remember { mutableStateOf(0) }
-    var customerName by remember { mutableStateOf("") }
-    var customerPhone by remember { mutableStateOf("") }
-    var customerAddress by remember { mutableStateOf("") }
+    var customerName by rememberSaveable { mutableStateOf("") }
+    var customerPhone by rememberSaveable { mutableStateOf("") }
+    var customerAddress by rememberSaveable { mutableStateOf("") }
     var deliveryFeePerItem by remember { mutableStateOf(750.0) }
     var deliveryDiscountRate by remember { mutableStateOf(0.10) }
     val cart = ShopCartStore.lines
