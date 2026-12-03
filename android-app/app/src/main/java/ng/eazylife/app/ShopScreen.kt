@@ -255,6 +255,26 @@ private fun cascadingDeliveryFee(fees: List<Double>, rate: Double): Double {
 }
 
 @Composable
+private fun ShopSkeletonList() {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+        repeat(4) {
+            Column(
+                modifier = Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(16.dp)).padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(9.dp)
+            ) {
+                Box(Modifier.fillMaxWidth().height(142.dp).background(Color(0xFFE8EFED), RoundedCornerShape(12.dp)))
+                Box(Modifier.fillMaxWidth(0.42f).height(11.dp).background(Color(0xFFE8EFED), RoundedCornerShape(8.dp)))
+                Box(Modifier.fillMaxWidth(0.76f).height(17.dp).background(Color(0xFFE8EFED), RoundedCornerShape(8.dp)))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(Modifier.weight(1f).height(13.dp).background(Color(0xFFE8EFED), RoundedCornerShape(8.dp)))
+                    Box(Modifier.weight(0.55f).height(13.dp).background(Color(0xFFE8EFED), RoundedCornerShape(8.dp)))
+                }
+            }
+        }
+    }
+}
+
+@Composable
 fun ShopScreen(padding: PaddingValues) {
     var products by remember { mutableStateOf(ShopDataCache.snapshot?.products ?: emptyList()) }
     var search by rememberSaveable { mutableStateOf("") }
@@ -376,9 +396,7 @@ fun ShopScreen(padding: PaddingValues) {
             }
         }
         when {
-            loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
-            }
+            loading -> ShopSkeletonList()
             error != null -> Column(
                 modifier = Modifier.fillMaxWidth().padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
