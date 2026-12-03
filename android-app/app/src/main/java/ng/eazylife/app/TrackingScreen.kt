@@ -1,5 +1,6 @@
 package ng.eazylife.app
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,6 +19,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -56,6 +58,25 @@ private data class TrackedDelivery(
 
 private fun moneyNaira(value: Double): String =
     "₦" + NumberFormat.getNumberInstance(Locale("en", "NG")).format(value)
+
+@Composable
+private fun TrackingOrderSkeleton() {
+    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Spacer(Modifier.fillMaxWidth(0.42f).height(18.dp).background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp)))
+            Spacer(Modifier.fillMaxWidth(0.28f).height(12.dp).background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp)))
+            Spacer(Modifier.fillMaxWidth().height(12.dp).background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp)))
+            Spacer(Modifier.fillMaxWidth(0.68f).height(12.dp).background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp)))
+        }
+    }
+}
+
+@Composable
+private fun TrackingSavedOrdersSkeleton() {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+        repeat(2) { TrackingOrderSkeleton() }
+    }
+}
 
 @Composable
 fun TrackingScreen(padding: androidx.compose.foundation.layout.PaddingValues) {
@@ -161,11 +182,11 @@ fun TrackingScreen(padding: androidx.compose.foundation.layout.PaddingValues) {
         Button(onClick = { scope.launch { lookupOrder() } }, enabled = !loading && code.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
             Text(if (loading) "Looking up…" else "Track order")
         }
-        if (loading) CircularProgressIndicator()
+        if (loading) TrackingOrderSkeleton()
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
 
         Text("Your orders on this device", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-        if (loadingSaved) CircularProgressIndicator()
+        if (loadingSaved) TrackingSavedOrdersSkeleton()
         else if (savedOrders.isEmpty()) Text("Orders placed on this device will appear here automatically.")
         else savedOrders.forEach { saved ->
             Card(modifier = Modifier.fillMaxWidth().clickable { code = saved.code; scope.launch { lookupOrder(saved.code, true) } }, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
