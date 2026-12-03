@@ -23,6 +23,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -60,13 +61,13 @@ private fun moneyNaira(value: Double): String =
 fun TrackingScreen(padding: androidx.compose.foundation.layout.PaddingValues) {
     val context = LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
-    var code by remember { mutableStateOf("") }
-    var phoneConfirmation by remember { mutableStateOf("") }
+    var code by rememberSaveable { mutableStateOf("") }
+    var phoneConfirmation by rememberSaveable { mutableStateOf("") }
     var order by remember { mutableStateOf<TrackedOrder?>(null) }
     var delivery by remember { mutableStateOf<TrackedDelivery?>(null) }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
-    var searched by remember { mutableStateOf(false) }
+    var searched by rememberSaveable { mutableStateOf(false) }
     var savedOrders by remember { mutableStateOf<List<TrackedOrder>>(emptyList()) }
     var loadingSaved by remember { mutableStateOf(false) }
 
