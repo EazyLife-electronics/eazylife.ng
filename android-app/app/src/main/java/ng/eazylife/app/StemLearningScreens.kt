@@ -42,11 +42,13 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -107,7 +109,7 @@ private val stemLessons = listOf(
 
 @Composable
 fun StemHomeScreen(padding: PaddingValues, onShop: () -> Unit) {
-    var section by remember { mutableStateOf("home") }
+    var section by rememberSaveable { mutableStateOf("home") }
     var legacyProjectUrl by remember { mutableStateOf("https://eazylife.ng/stem-projects.html") }
     var selectedLesson by remember { mutableStateOf<StemLesson?>(null) }
     var search by remember { mutableStateOf("") }
@@ -117,6 +119,15 @@ fun StemHomeScreen(padding: PaddingValues, onShop: () -> Unit) {
     val lessonsListState = rememberLazyListState()
     val toolsListState = rememberLazyListState()
     val chipScroll = rememberScrollState()
+
+    BackHandler(enabled = selectedLesson != null || section != "home") {
+        when {
+            selectedLesson != null -> selectedLesson = null
+            section == "legacy-project" -> section = "playground"
+            section == "tool:resistor-colour" || section == "tool:resistor-practical" -> section = "tools"
+            else -> section = "home"
+        }
+    }
 
     val categories = listOf("All") + stemLessons.map { it.category }.distinct()
     val filteredLessons = stemLessons.filter {
