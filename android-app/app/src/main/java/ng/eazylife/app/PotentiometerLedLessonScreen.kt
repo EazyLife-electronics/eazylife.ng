@@ -21,10 +21,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
+import android.graphics.Paint
+import android.graphics.Typeface
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.util.Locale
@@ -172,6 +180,8 @@ private fun ColumnScope.PotentiometerExperiment() {
         Text("$pos%", color = ToolTeal, fontSize = 13.sp, fontWeight = FontWeight.Bold)
     }
     Slider(value = position, onValueChange = { position = it.roundToInt().toFloat() }, valueRange = 0f..100f)
+    Text("Circuit schematic · Arduino Uno", color = ToolInk, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+    PotentiometerLedSchematic(pos / 100f)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         HintText("0% · GND")
         HintText("100% · 5 V")
@@ -199,6 +209,95 @@ private fun ColumnScope.PotentiometerExperiment() {
             "The 10-bit ADC produces $adc and the mapped 8-bit PWM command is $pwm."
     )
     TextButton(onClick = { position = 50f }) { Text("Reset experiment") }
+}
+
+@Composable
+private fun PotentiometerLedSchematic(fraction: Float) {
+    Canvas(
+        Modifier.fillMaxWidth()
+            .aspectRatio(620f / 250f)
+            .background(Color(0xFFF7FAF9), RoundedCornerShape(14.dp))
+    ) {
+        val s = size.width / 620f
+        val ink = ToolInk
+        val wire = Color(0xFF6B8580)
+        val signal = ToolTeal
+        val active = Color(0xFFF59E0B)
+        val sw = 3.5f * s
+        fun p(x: Float, y: Float) = Offset(x * s, y * s)
+        fun line(x1: Float, y1: Float, x2: Float, y2: Float, color: Color = wire, width: Float = sw) {
+            drawLine(color, p(x1, y1), p(x2, y2), strokeWidth = width, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+        }
+        fun label(value: String, x: Float, y: Float, px: Float = 11f, color: Color = ink) {
+            val paint = Paint().apply {
+                isAntiAlias = true
+                textAlign = Paint.Align.CENTER
+                textSize = px * s
+                this.color = color.toArgb()
+                typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            }
+            drawContext.canvas.nativeCanvas.drawText(value, x * s, y * s, paint)
+        }
+
+        // Potentiometer outer terminals and resistive track.
+        drawRoundRect(Color.White, p(35f, 82f), Size(190f * s, 76f * s), CornerRadius(12f * s))
+        drawRoundRect(signal, p(35f, 82f), Size(190f * s, 76f * s), CornerRadius(12f * s), style = Stroke(2f * s))
+        val zig = Path().apply {
+            moveTo(70f * s, 120f * s)
+            lineTo(82f * s, 108f * s); lineTo(94f * s, 132f * s)
+            lineTo(106f * s, 108f * s); lineTo(118f * s, 132f * s)
+            lineTo(130f * s, 108f * s); lineTo(142f * s, 132f * s)
+            lineTo(154f * s, 108f * s); lineTo(166f * s, 120f * s)
+        }
+        drawPath(zig, ink, style = Stroke(2.5f * s))
+        line(35f, 120f, 70f, 120f)
+        line(166f, 120f, 225f, 120f)
+        val wiperX = 70f + 96f * fraction
+        line(wiperX, 120f, wiperX, 48f, active, 3f * s)
+        line(wiperX, 48f, 280f, 48f, active, 3f * s)
+        line(280f, 48f, 280f, 98f, active, 3f * s)
+        drawCircle(active, 5f * s, p(wiperX, 120f))
+        label("10 kΩ POT", 130f, 101f, 11f)
+        label("5 V", 35f, 72f, 10f, signal)
+        label("GND", 225f, 143f, 10f)
+        label("WIPER → A0", 260f, 34f, 10f, active)
+
+        // 5 V supply rail to the potentiometer.
+        line(35f, 120f, 20f, 120f)
+        line(20f, 120f, 20f, 24f)
+        line(20f, 24f, 280f, 24f)
+        line(280f, 24f, 280f, 98f)
+        label("5 V", 145f, 17f, 10f, signal)
+
+        // Arduino controller.
+        drawRoundRect(Color(0xFFE4F3EF), p(280f, 98f), Size(145f * s, 92f * s), CornerRadius(12f * s))
+        drawRoundRect(signal, p(280f, 98f), Size(145f * s, 92f * s), CornerRadius(12f * s), style = Stroke(2.5f * s))
+        label("ARDUINO UNO", 352f, 126f, 12f)
+        label("A0  INPUT", 352f, 148f, 10f, signal)
+        label("D9  PWM", 352f, 169f, 10f, signal)
+
+        // PWM output, current-limiting resistor and LED.
+        line(425f, 166f, 455f, 166f, active)
+        val resistor = Path().apply {
+            moveTo(455f * s, 166f * s)
+            lineTo(465f * s, 155f * s); lineTo(477f * s, 177f * s)
+            lineTo(489f * s, 155f * s); lineTo(501f * s, 177f * s)
+            lineTo(513f * s, 155f * s); lineTo(525f * s, 166f * s)
+        }
+        drawPath(resistor, ink, style = Stroke(2.5f * s))
+        line(525f, 166f, 548f, 166f, active)
+        drawCircle(Color(0xFFFFD166).copy(alpha = 0.15f + fraction * 0.65f), (17f + fraction * 10f) * s, p(565f, 166f))
+        drawCircle(if (fraction > 0.02f) Color(0xFFFACC15) else Color(0xFF647873), 12f * s, p(565f, 166f))
+        line(577f, 166f, 590f, 166f)
+        line(590f, 166f, 590f, 215f)
+        line(590f, 215f, 225f, 215f)
+        line(225f, 215f, 225f, 158f)
+        line(425f, 181f, 425f, 215f)
+        label("220–330 Ω", 490f, 145f, 10f)
+        label("LED", 565f, 194f, 10f)
+        label("COMMON GND", 410f, 237f, 10f)
+        label("PWM brightness follows the wiper position", 365f, 80f, 10f, signal)
+    }
 }
 
 @Composable
