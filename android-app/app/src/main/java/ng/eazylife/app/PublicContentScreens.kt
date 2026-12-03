@@ -133,6 +133,51 @@ private object PublicContentCache {
 }
 
 @Composable
+private fun PublicCardSkeleton() {
+    Column(
+        modifier = Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(18.dp)).padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(9.dp)
+    ) {
+        Box(Modifier.fillMaxWidth().height(155.dp).background(Color(0xFFE8EFED), RoundedCornerShape(13.dp)))
+        Box(Modifier.fillMaxWidth(0.36f).height(10.dp).background(Color(0xFFE8EFED), RoundedCornerShape(8.dp)))
+        Box(Modifier.fillMaxWidth(0.78f).height(17.dp).background(Color(0xFFE8EFED), RoundedCornerShape(8.dp)))
+        Box(Modifier.fillMaxWidth().height(12.dp).background(Color(0xFFE8EFED), RoundedCornerShape(8.dp)))
+        Box(Modifier.fillMaxWidth(0.62f).height(12.dp).background(Color(0xFFE8EFED), RoundedCornerShape(8.dp)))
+    }
+}
+
+@Composable
+private fun PublicListSkeleton() {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        repeat(3) { PublicCardSkeleton() }
+    }
+}
+
+@Composable
+private fun ReviewCardSkeleton() {
+    Column(
+        modifier = Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(18.dp)).padding(15.dp),
+        verticalArrangement = Arrangement.spacedBy(9.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(Modifier.size(34.dp).background(Color(0xFFE8EFED), RoundedCornerShape(17.dp)))
+            Box(Modifier.fillMaxWidth(0.42f).height(13.dp).background(Color(0xFFE8EFED), RoundedCornerShape(8.dp)))
+        }
+        Box(Modifier.fillMaxWidth(0.32f).height(10.dp).background(Color(0xFFE8EFED), RoundedCornerShape(8.dp)))
+        repeat(3) {
+            Box(Modifier.fillMaxWidth(if (it == 2) 0.68f else 1f).height(12.dp).background(Color(0xFFE8EFED), RoundedCornerShape(8.dp)))
+        }
+    }
+}
+
+@Composable
+private fun ReviewListSkeleton() {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        repeat(4) { ReviewCardSkeleton() }
+    }
+}
+
+@Composable
 fun ProjectsScreen(padding: PaddingValues) {
     var projects by remember { mutableStateOf(PublicContentCache.projects?.items ?: emptyList()) }
     var selected by remember { mutableStateOf<PublicProject?>(null) }
@@ -211,7 +256,7 @@ fun ProjectsScreen(padding: PaddingValues) {
                 items(categories) { item -> FilterChip(selected = category == item, onClick = { category = item }, label = { Text(item) }) }
             }
             when {
-                loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                loading -> PublicListSkeleton()
                 error != null -> EmptyContent("Projects couldn't be loaded", error.orEmpty(), "Try again") { reload++ }
                 filtered.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(if (projects.isEmpty()) "Published projects will appear here." else "No projects match your search.", color = ContentMuted) }
                 else -> LazyColumn(contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -302,7 +347,7 @@ fun ReviewsScreen(padding: PaddingValues) {
                 items(categories) { item -> FilterChip(selected = category == item, onClick = { category = item }, label = { Text(item) }) }
             }
             when {
-                loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                loading -> ReviewListSkeleton()
                 error != null -> EmptyContent("Reviews couldn't be loaded", error.orEmpty(), "Try again") { reload++ }
                 filtered.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("Approved reviews will appear here.", color = ContentMuted) }
                 else -> LazyColumn(contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
