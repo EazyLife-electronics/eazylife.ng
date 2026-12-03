@@ -1,14 +1,18 @@
 package ng.eazylife.app
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Slider
@@ -20,10 +24,20 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import android.graphics.Paint
+import android.graphics.Typeface
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
@@ -256,11 +270,172 @@ private fun ProductPractice() {
     Text("A requirement is stronger when its target, operating conditions and pass/fail method are all explicit.",color=ToolMuted,fontSize=12.sp)
 }
 @Composable
-private fun ProjectPractice() {
-    var project by remember { mutableStateOf("Room monitor") }; var stage by remember { mutableStateOf("Define") }
-    Row(horizontalArrangement=Arrangement.spacedBy(5.dp)) { listOf("Room monitor","Tank monitor","Rover","Motor controller","IoT dashboard").forEach { FilterChip(selected=project==it,onClick={project=it},label={Text(it)}) } }
-    Row(horizontalArrangement=Arrangement.spacedBy(5.dp)) { listOf("Define","Design","Build","Verify","Document").forEach { FilterChip(selected=stage==it,onClick={stage=it},label={Text(it)}) } }
-    val task=when(stage) { "Define"->"Write the user need and measurable acceptance criteria."; "Design"->"Draw the block diagram and check interfaces and ratings."; "Build"->"Prove each risky subsystem independently."; "Verify"->"Test normal, edge and fault conditions and record results."; else->"Save wiring, firmware, BOM, test evidence and limitations." }
-    CResult("Selected project",project); CResult("Current stage",stage)
-    Text(task,color=ToolInk,fontSize=13.sp)
+private fun ProjectPractice() { Lesson29ProjectWorkbench() }
+
+@Composable
+private fun Lesson29ProjectWorkbench() {
+    val names=listOf("Room monitor","Tank controller","Obstacle rover","Motor speed control","ESP32 dashboard")
+    val sensors=listOf("DHT11 + LDR","HC-SR04","HC-SR04 + IR","Encoder","DHT22")
+    val brains=listOf("Arduino Uno","Arduino Uno","Arduino Uno","Arduino Uno","ESP32")
+    val outputs=listOf("Fan + LED","Pump driver","Dual H-bridge","PWM motor driver","Local web page")
+    val wiring=listOf(
+        "DHT11 DATA→D2; LDR divider midpoint→A0; D9 PWM→100Ω→MOSFET gate; fan on separate rated supply with flyback diode. Common low-voltage ground.",
+        "HC-SR04 TRIG→D9, ECHO→D10; driver input→D6; pump uses a separate protected supply through a correctly rated relay/MOSFET driver.",
+        "HC-SR04 TRIG→D2, ECHO→D3; TB6612 PWMA→D5, PWMB→D6, AIN1/2→D7/D8, BIN1/2→D11/D12, STBY→D4; VM uses motor battery.",
+        "Encoder A→D2 interrupt; driver PWM→D5, direction→D7/D8; motor supply connects to rated driver VM; keep encoder signals away from motor wiring.",
+        "DHT22 VCC→3V3, GND→GND, DATA→GPIO4; use 3.3V-safe signals; ESP32 joins local Wi-Fi and serves a browser dashboard."
+    )
+    val sketches=listOf(
+        """#include <DHT.h>
+#define DHTPIN 2
+#define FAN 9
+DHT dht(DHTPIN,DHT11);
+void setup(){pinMode(FAN,OUTPUT);Serial.begin(9600);dht.begin();}
+void loop(){
+ float t=dht.readTemperature();
+ if(isnan(t)){analogWrite(FAN,0);Serial.println("DHT error");delay(2000);return;}
+ int pwm=constrain((int)((t-29.0)*35),0,255);
+ analogWrite(FAN,pwm);
+ Serial.print("Temp C: ");Serial.print(t);Serial.print(" Fan PWM: ");Serial.println(pwm);
+ delay(2000);
+}""",
+        """const int TRIG=9,ECHO=10,PUMP=6;
+const float DEPTH=100,LOW=25,HIGH=85;
+bool pumpOn=false;
+void setup(){pinMode(TRIG,OUTPUT);pinMode(ECHO,INPUT);pinMode(PUMP,OUTPUT);Serial.begin(9600);}
+void loop(){
+ digitalWrite(TRIG,LOW);delayMicroseconds(2);digitalWrite(TRIG,HIGH);
+ delayMicroseconds(10);digitalWrite(TRIG,LOW);
+ unsigned long us=pulseIn(ECHO,HIGH,30000UL);
+ if(!us){digitalWrite(PUMP,LOW);pumpOn=false;Serial.println("Echo fault - pump OFF");delay(500);return;}
+ float cm=us*0.0343/2.0;
+ float level=constrain((DEPTH-cm)/DEPTH*100.0,0,100);
+ if(level<=LOW)pumpOn=true;if(level>=HIGH)pumpOn=false;
+ digitalWrite(PUMP,pumpOn?HIGH:LOW);
+ Serial.print("Level %: ");Serial.print(level);Serial.print(" Pump: ");Serial.println(pumpOn);delay(500);
+}""",
+        """const int TRIG=2,ECHO=3,STBY=4,PWMA=5,PWMB=6;
+const int AIN1=7,AIN2=8,BIN1=11,BIN2=12;
+long rangeCm(){
+ digitalWrite(TRIG,LOW);delayMicroseconds(2);digitalWrite(TRIG,HIGH);
+ delayMicroseconds(10);digitalWrite(TRIG,LOW);
+ long us=pulseIn(ECHO,HIGH,25000UL);return us?us*0.0343/2:999;
+}
+void drive(int l,int r){
+ digitalWrite(AIN1,l>=0);digitalWrite(AIN2,l<0);
+ digitalWrite(BIN1,r>=0);digitalWrite(BIN2,r<0);
+ analogWrite(PWMA,abs(l));analogWrite(PWMB,abs(r));
+}
+void setup(){
+ pinMode(TRIG,OUTPUT);pinMode(ECHO,INPUT);pinMode(STBY,OUTPUT);
+ pinMode(AIN1,OUTPUT);pinMode(AIN2,OUTPUT);pinMode(BIN1,OUTPUT);pinMode(BIN2,OUTPUT);
+ digitalWrite(STBY,HIGH);
+}
+void loop(){if(rangeCm()<=25){drive(-110,110);delay(250);}else drive(130,130);delay(40);}""",
+        """const int ENC=2,PWM=5,IN1=7,IN2=8;
+volatile long pulses=0;
+const float PPR=360.0;
+void encoderISR(){pulses++;}
+void setup(){
+ pinMode(ENC,INPUT_PULLUP);pinMode(PWM,OUTPUT);pinMode(IN1,OUTPUT);pinMode(IN2,OUTPUT);
+ attachInterrupt(digitalPinToInterrupt(ENC),encoderISR,RISING);
+ digitalWrite(IN1,HIGH);digitalWrite(IN2,LOW);Serial.begin(9600);
+}
+void loop(){
+ static unsigned long last=millis();static long prev=0;
+ if(millis()-last>=200){
+  noInterrupts();long count=pulses;interrupts();
+  long delta=count-prev;prev=count;
+  float rpm=delta*300.0/PPR;
+  int pwm=constrain((int)(1200.0*255/3000+(1200-rpm)*0.25),0,255);
+  analogWrite(PWM,pwm);Serial.print("RPM ");Serial.print(rpm);
+  Serial.print(" PWM ");Serial.println(pwm);last=millis();
+ }
+}""",
+        """#include <WiFi.h>
+#include <WebServer.h>
+#include <DHT.h>
+#define DHTPIN 4
+DHT dht(DHTPIN,DHT22);
+WebServer server(80);
+const char* ssid="YOUR_WIFI_NAME";
+const char* password="YOUR_WIFI_PASSWORD";
+void page(){
+ float t=dht.readTemperature(),h=dht.readHumidity();
+ if(isnan(t)||isnan(h)){server.send(503,"text/plain","Sensor unavailable");return;}
+ String html="<h1>Local Environment Monitor</h1><p>Temperature: ";
+ html+=String(t,1)+" C</p><p>Humidity: "+String(h,1)+" %</p>";
+ server.send(200,"text/html",html);
+}
+void setup(){
+ Serial.begin(115200);dht.begin();WiFi.begin(ssid,password);
+ while(WiFi.status()!=WL_CONNECTED)delay(300);
+ server.on("/",page);server.begin();Serial.println(WiFi.localIP());
+}
+void loop(){server.handleClient();}"""
+    )
+    var selected by remember{mutableStateOf(0)}
+    var stage by remember{mutableStateOf("Define")}
+    var value by remember{mutableStateOf(32f)}
+    var setpoint by remember{mutableStateOf(29f)}
+    var low by remember{mutableStateOf(25f)}
+    var high by remember{mutableStateOf(85f)}
+    var published by remember{mutableStateOf(false)}
+    val clipboard=LocalClipboardManager.current
+    val response=when(selected){
+        0->"Fan PWM ${((value-setpoint)*35).coerceIn(0f,255f).roundToInt()}/255"
+        1->when{value<=low->"PUMP ON · REFILL";value>=high->"PUMP OFF · HIGH LEVEL";else->"HOLD · LEVEL IN BAND"}
+        2->if(value<=low)"OBSTACLE · TURN / AVOID" else "PATH CLEAR · DRIVE"
+        3->"PWM ${((setpoint/3000f*255f)+(setpoint-value)*0.12f).coerceIn(0f,255f).roundToInt()}/255"
+        else->if(published)"DATA SERVED · LOCAL DASHBOARD" else "READY · WAITING FOR REQUEST"
+    }
+    Text("Choose a project pathway",color=ToolInk,fontWeight=FontWeight.Bold,fontSize=14.sp)
+    Text("Each pathway has its own connection map, interactive controls, behaviour model and starter firmware.",color=ToolMuted,fontSize=12.sp,lineHeight=17.sp)
+    Column(verticalArrangement=Arrangement.spacedBy(5.dp)){
+        names.forEachIndexed{i,n->FilterChip(selected==i,{selected=i;published=false},label={Text(n)})}
+    }
+    CResult("System architecture","${sensors[selected]} → ${brains[selected]} → ${outputs[selected]}")
+    Text("Circuit / system connection diagram",color=ToolInk,fontWeight=FontWeight.Bold,fontSize=13.sp)
+    Canvas(Modifier.fillMaxWidth().aspectRatio(620f/190f).background(Color(0xFFF3F8F6),RoundedCornerShape(12.dp)).padding(5.dp)){
+        val s=size.width/620f
+        fun block(x:Float,y:Float,w:Float,h:Float,t:String,fill:Color){
+            drawRoundRect(fill,Offset(x*s,y*s),Size(w*s,h*s),CornerRadius(9f*s))
+            drawRoundRect(ToolTeal,Offset(x*s,y*s),Size(w*s,h*s),CornerRadius(9f*s),style=Stroke(2f*s))
+            val p=Paint().apply{isAntiAlias=true;textAlign=Paint.Align.CENTER;textSize=12f*s;color=ToolInk.toArgb();typeface=Typeface.create(Typeface.DEFAULT,Typeface.BOLD)}
+            drawContext.canvas.nativeCanvas.drawText(t.take(19),(x+w/2)*s,(y+h/2+4)*s,p)
+        }
+        fun wire(x:Float,y:Float,x2:Float,y2:Float){drawLine(ToolTeal,Offset(x*s,y*s),Offset(x2*s,y2*s),strokeWidth=3f*s);drawCircle(ToolTeal,4f*s,Offset(x2*s,y2*s))}
+        block(12f,50f,160f,70f,sensors[selected],Color(0xFFFFF1C7))
+        block(230f,50f,160f,70f,brains[selected],Color(0xFFDDF1EA))
+        block(448f,50f,160f,70f,outputs[selected],Color(0xFFE2EAFE))
+        wire(172f,85f,230f,85f);wire(390f,85f,448f,85f)
+        val p=Paint().apply{isAntiAlias=true;textAlign=Paint.Align.CENTER;textSize=10f*s;color=ToolMuted.toArgb();typeface=Typeface.DEFAULT_BOLD}
+        drawContext.canvas.nativeCanvas.drawText("SENSOR INPUT",92f*s,35f*s,p)
+        drawContext.canvas.nativeCanvas.drawText("CONTROL LOGIC",310f*s,35f*s,p)
+        drawContext.canvas.nativeCanvas.drawText("DRIVER / OUTPUT",528f*s,35f*s,p)
+        drawContext.canvas.nativeCanvas.drawText("POWER RAILS + COMMON GROUND",310f*s,160f*s,p)
+    }
+    Text("Live simulation controls",color=ToolInk,fontWeight=FontWeight.Bold,fontSize=13.sp)
+    when(selected){
+        0->{CSlider("Room temperature",value,15f..45f," °C"){value=it};CSlider("Fan setpoint",setpoint,18f..35f," °C"){setpoint=it};CResult("Controller output",response);LinearProgressIndicator(progress={((value-setpoint)*35).coerceIn(0f,255f)/255f},modifier=Modifier.fillMaxWidth(),color=ToolTeal)}
+        1->{CSlider("Tank fill level",value,0f..100f," %"){value=it};CSlider("Start pump below",low,5f..50f," %"){low=it.coerceAtMost(high-5f)};CSlider("Stop pump at",high,55f..100f," %"){high=it.coerceAtLeast(low+5f)};CResult("Pump control",response);LinearProgressIndicator(progress={value/100f},modifier=Modifier.fillMaxWidth(),color=ToolTeal)}
+        2->{CSlider("Obstacle distance",value,5f..150f," cm"){value=it};CSlider("Avoidance threshold",low,10f..60f," cm"){low=it};CResult("Motor action",if(value<=low)"Left reverse · right forward" else "Both motors forward");CResult("Controller state",response)}
+        3->{CSlider("Measured motor speed",value,0f..3000f," RPM"){value=it};CSlider("Target speed",setpoint,0f..3000f," RPM"){setpoint=it};CResult("Feedback controller",response);CResult("Speed error","${(setpoint-value).roundToInt()} RPM");LinearProgressIndicator(progress={(value/3000f).coerceIn(0f,1f)},modifier=Modifier.fillMaxWidth(),color=ToolTeal)}
+        else->{CSlider("Temperature",value,15f..45f," °C"){value=it;published=false};CSlider("Wi-Fi signal quality",low,0f..5f," / 5"){low=it;published=false};CResult("Network quality",if(low>=4)"GOOD" else if(low>=2)"WEAK" else "VERY WEAK");Button(onClick={published=true},modifier=Modifier.fillMaxWidth()){Text("Publish reading to dashboard")};CResult("Dashboard",response)}
+    }
+    TextButton(onClick={value=32f;setpoint=29f;low=25f;high=85f;published=false}){Text("Reset simulation")}
+    HintText("Simplified behavioural models, not SPICE or hardware emulators. They do not calculate sensor noise, transistor losses, motor inertia, acoustic reflections or Wi-Fi propagation. Validate the physical circuit and component ratings before building.")
+    Text("Wiring connections",color=ToolInk,fontWeight=FontWeight.Bold,fontSize=13.sp)
+    Text(wiring[selected],color=ToolInk,fontSize=12.sp,lineHeight=18.sp)
+    Text("Starter firmware · ${brains[selected]}",color=ToolInk,fontWeight=FontWeight.Bold,fontSize=13.sp)
+    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
+        Text("Copy and adapt pins / libraries before uploading.",color=ToolMuted,fontSize=10.sp)
+        TextButton(onClick={clipboard.setText(AnnotatedString(sketches[selected]))}){Text("Copy code")}
+    }
+    Box(Modifier.fillMaxWidth().background(Color(0xFF172B36),RoundedCornerShape(10.dp)).padding(12.dp)){Text(sketches[selected],color=Color(0xFFE5F2EF),fontSize=10.sp,lineHeight=14.sp)}
+    Text("Project workflow",color=ToolInk,fontWeight=FontWeight.Bold,fontSize=13.sp)
+    Row(horizontalArrangement=Arrangement.spacedBy(3.dp)){listOf("Define","Design","Build","Verify","Document").forEach{FilterChip(stage==it,{stage=it},label={Text(it)})}}
+    CResult("Current milestone",stage)
+    Text(when(stage){"Define"->"Write the user need and measurable acceptance criteria.";"Design"->"Check the schematic, pin map, supply rails, driver ratings and fault responses.";"Build"->"Wire one subsystem at a time. Check polarity and continuity before applying power.";"Verify"->"Test thresholds, sensor failure, startup and power interruption; record results.";else->"Save the schematic, parts list, firmware version, measurements, photos and known limitations."},color=ToolInk,fontSize=12.sp,lineHeight=18.sp)
+    HintText("Safety: use current-limited low-voltage supplies. Motors and pumps need correctly rated drivers and separate power paths. Add flyback / transient protection where required. Never connect these projects directly to mains or use them as life-safety controllers.")
 }
