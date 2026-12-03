@@ -58,6 +58,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -94,6 +95,7 @@ private fun EazyLifeApp() {
     var lastBackPress by remember { mutableStateOf(0L) }
     val context = LocalContext.current
     val activity = context as? ComponentActivity
+    val screenStateHolder = rememberSaveableStateHolder()
     val tabs = listOf(
         AppTab("Home", Icons.Default.Home),
         AppTab("Shop", Icons.Default.ShoppingBag),
@@ -165,15 +167,18 @@ private fun EazyLifeApp() {
                 }
             }
         ) { padding ->
-            when (selectedExtra) {
-                "reviews" -> ReviewsScreen(padding)
-                "services" -> ServicesScreen(padding) { selectedExtra = null; selectedTab = 1 }
-                else -> when (selectedTab) {
-                    0 -> HomeScreen(padding, selectTab = { selectedExtra = null; selectedTab = it }, openPage = { selectedExtra = it })
-                    1 -> ShopScreen(padding)
-                    2 -> StemHomeScreen(padding, onShop = { selectedExtra = null; selectedTab = 1 })
-                    3 -> ProjectsScreen(padding)
-                    else -> TrackingScreen(padding)
+            val destinationKey = selectedExtra ?: "tab-$selectedTab"
+            screenStateHolder.SaveableStateProvider(destinationKey) {
+                when (selectedExtra) {
+                    "reviews" -> ReviewsScreen(padding)
+                    "services" -> ServicesScreen(padding) { selectedExtra = null; selectedTab = 1 }
+                    else -> when (selectedTab) {
+                        0 -> HomeScreen(padding, selectTab = { selectedExtra = null; selectedTab = it }, openPage = { selectedExtra = it })
+                        1 -> ShopScreen(padding)
+                        2 -> StemHomeScreen(padding, onShop = { selectedExtra = null; selectedTab = 1 })
+                        3 -> ProjectsScreen(padding)
+                        else -> TrackingScreen(padding)
+                    }
                 }
             }
         }
