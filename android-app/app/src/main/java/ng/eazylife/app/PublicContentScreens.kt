@@ -124,29 +124,50 @@ private fun DocumentSnapshot.toPublicReview(): PublicReview {
     )
 }
 
+private object PublicContentCache {
+    data class ProjectsSnapshot(val items: List<PublicProject>, val savedAt: Long)
+    data class ReviewsSnapshot(val items: List<PublicReview>, val savedAt: Long)
+    @Volatile var projects: ProjectsSnapshot? = null
+    @Volatile var reviews: ReviewsSnapshot? = null
+    const val FRESH_FOR_MS = 120_000L
+}
+
 @Composable
 fun ProjectsScreen(padding: PaddingValues) {
-    var projects by remember { mutableStateOf<List<PublicProject>>(emptyList()) }
+    var projects by remember { mutableStateOf(PublicContentCache.projects?.items ?: emptyList()) }
     var selected by remember { mutableStateOf<PublicProject?>(null) }
     var search by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf("All") }
-    var loading by remember { mutableStateOf(true) }
+    var loading by remember { mutableStateOf(PublicContentCache.projects == null) }
     var error by remember { mutableStateOf<String?>(null) }
     var reload by remember { mutableStateOf(0) }
     val context = LocalContext.current
 
     LaunchedEffect(reload) {
-        FirebaseClient.initialize(context.applicationContext)
-        loading = true
+        val cached = PublicContentCache.projects
+        if (cached != null) projects = cached.items
+        val freshCache = cached != null &&
+            System.currentTimeMillis() - cached.savedAt < PublicContentCache.FRESH_FOR_MS
+        if (freshCache && reload == 0) {
+            loading = false
+            error = null
+            return@LaunchedEffect
+        }
+        loading = projects.isEmpty()
         error = null
         try {
+            FirebaseClient.initialize(context.applicationContext)
             val snapshot = FirebaseClient.firestore().collection("projects")
                 .whereEqualTo("status", "published")
                 .get().await()
-            projects = snapshot.documents.map { it.toPublicProject() }
+            val freshProjects = snapshot.documents.map { it.toPublicProject() }
                 .sortedByDescending { it.title.lowercase() }
+            if (freshProjects != projects) projects = freshProjects
+            PublicContentCache.projects = PublicContentCache.ProjectsSnapshot(
+                freshProjects, System.currentTimeMillis()
+            )
         } catch (e: Exception) {
-            error = e.localizedMessage ?: "Unable to load published projects."
+            error = e.localizedMessage ?: "Unable to refresh published projects."
         } finally { loading = false }
     }
 
@@ -214,26 +235,39 @@ fun ProjectsScreen(padding: PaddingValues) {
 
 @Composable
 fun ReviewsScreen(padding: PaddingValues) {
-    var reviews by remember { mutableStateOf<List<PublicReview>>(emptyList()) }
+    var reviews by remember { mutableStateOf(PublicContentCache.reviews?.items ?: emptyList()) }
     var selected by remember { mutableStateOf<PublicReview?>(null) }
     var search by remember { mutableStateOf("") }
     var category by remember { mutableStateOf("All") }
-    var loading by remember { mutableStateOf(true) }
+    var loading by remember { mutableStateOf(PublicContentCache.reviews == null) }
     var error by remember { mutableStateOf<String?>(null) }
     var reload by remember { mutableStateOf(0) }
     val context = LocalContext.current
 
     LaunchedEffect(reload) {
-        FirebaseClient.initialize(context.applicationContext)
-        loading = true
+        val cached = PublicContentCache.reviews
+        if (cached != null) reviews = cached.items
+        val freshCache = cached != null &&
+            System.currentTimeMillis() - cached.savedAt < PublicContentCache.FRESH_FOR_MS
+        if (freshCache && reload == 0) {
+            loading = false
+            error = null
+            return@LaunchedEffect
+        }
+        loading = reviews.isEmpty()
         error = null
         try {
+            FirebaseClient.initialize(context.applicationContext)
             val snapshot = FirebaseClient.firestore().collection("reviews")
                 .whereEqualTo("approved", true)
                 .get().await()
-            reviews = snapshot.documents.map { it.toPublicReview() }
+            val freshReviews = snapshot.documents.map { it.toPublicReview() }
+            if (freshReviews != reviews) reviews = freshReviews
+            PublicContentCache.reviews = PublicContentCache.ReviewsSnapshot(
+                freshReviews, System.currentTimeMillis()
+            )
         } catch (e: Exception) {
-            error = e.localizedMessage ?: "Unable to load approved reviews."
+            error = e.localizedMessage ?: "Unable to refresh approved reviews."
         } finally { loading = false }
     }
 
