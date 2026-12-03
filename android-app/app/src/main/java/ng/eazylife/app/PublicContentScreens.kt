@@ -39,6 +39,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -127,8 +128,8 @@ private fun DocumentSnapshot.toPublicReview(): PublicReview {
 fun ProjectsScreen(padding: PaddingValues) {
     var projects by remember { mutableStateOf<List<PublicProject>>(emptyList()) }
     var selected by remember { mutableStateOf<PublicProject?>(null) }
-    var search by remember { mutableStateOf("") }
-    var category by remember { mutableStateOf("All") }
+    var search by rememberSaveable { mutableStateOf("") }
+    var category by rememberSaveable { mutableStateOf("All") }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     var reload by remember { mutableStateOf(0) }
