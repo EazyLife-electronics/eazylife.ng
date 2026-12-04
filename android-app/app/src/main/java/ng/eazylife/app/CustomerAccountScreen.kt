@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import com.google.firebase.auth.FirebaseAuth
@@ -134,7 +135,7 @@ fun CustomerAccountScreen(padding: androidx.compose.foundation.layout.PaddingVal
             if (!resetMode) {
                 OutlinedTextField(
                     value = password, onValueChange = { password = it }, modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Password") }, singleLine = true
+                    label = { Text("Password") }, singleLine = true, visualTransformation = PasswordVisualTransformation()
                 )
             }
             Button(
