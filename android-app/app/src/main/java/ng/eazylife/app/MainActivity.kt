@@ -44,6 +44,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -151,6 +152,11 @@ private fun EazyLifeApp() {
                             }
                         }
                     },
+                    actions = {
+                        IconButton(onClick = { selectedExtra = "account" }) {
+                            Icon(Icons.Default.AccountCircle, contentDescription = "Your account", tint = TealDark, modifier = Modifier.size(28.dp))
+                        }
+                    },
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = Canvas)
                 )
             },
@@ -172,6 +178,7 @@ private fun EazyLifeApp() {
                 when (selectedExtra) {
                     "reviews" -> ReviewsScreen(padding)
                     "services" -> ServicesScreen(padding) { selectedExtra = null; selectedTab = 1 }
+                    "account" -> CustomerAccountScreen(padding)
                     else -> when (selectedTab) {
                         0 -> HomeScreen(padding, selectTab = { selectedExtra = null; selectedTab = it }, openPage = { selectedExtra = it })
                         1 -> ShopScreen(padding)
