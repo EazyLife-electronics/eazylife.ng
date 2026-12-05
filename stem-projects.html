@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#00B09B">
   <title>Arduino Projects Playground | EazyLife STEM Lab</title>
-  <meta name="description" content="Explore 32 interactive Arduino projects covering sensors, alarms, robotics, feedback control, motors, displays and automation.">
+  <meta name="description" content="Explore 36 interactive Arduino projects covering sensors, alarms, robotics, feedback control, motors, displays and automation.">
   <link rel="canonical" href="https://eazylife.ng/stem-projects.html">
   <link rel="icon" type="image/png" href="assets/pictures/icon_dark.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -32,7 +32,7 @@
   </div></header>
 
   <main class="sp-wrap">
-    <section class="sp-intro"><div><div class="sp-eyebrow">YOUR VIRTUAL WORKBENCH</div><h2>Choose a project to run</h2><p>These are simplified educational models, not safety-certified alarm systems or exact hardware emulators. Each project explains what its sensor, controller and output are doing.</p></div><div class="sp-count"><strong>32</strong><span>interactive projects</span></div></section>
+    <section class="sp-intro"><div><div class="sp-eyebrow">YOUR VIRTUAL WORKBENCH</div><h2>Choose a project to run</h2><p>These are simplified educational models, not safety-certified alarm systems or exact hardware emulators. Each project explains what its sensor, controller and output are doing.</p></div><div class="sp-count"><strong>36</strong><span>interactive projects</span></div></section>
 
     <div class="sp-filter" role="group" aria-label="Filter projects">
       <button class="filter active" data-filter="all">All projects</button><button class="filter" data-filter="basics">Arduino basics</button><button class="filter" data-filter="sensors">Sensors & alarms</button><button class="filter" data-filter="automation">Automation</button><button class="filter" data-filter="display">Displays</button><button class="filter" data-filter="robotics">Robotics</button><button class="filter" data-filter="control">Control systems</button>
@@ -337,9 +337,56 @@ integral += error * dt;
 derivative = (error - previous) / dt;
 output = kp*error + ki*integral + kd*derivative;</code></pre><small>Clamp output and use anti-windup when implementing a real controller.</small></details>
       </article>
+
+      <article class="sp-project" data-category="basics" id="i2c-scan-project">
+        <div class="sp-project-head"><span class="sp-icon cyan"><i class="fas fa-network-wired"></i></span><span class="sp-tag">33 · I²C BUS</span></div><h3>I²C address scanner</h3><p>Choose which virtual devices are connected, then scan the shared SDA/SCL bus to discover their 7-bit addresses and identify missing devices.</p>
+        <div class="sim-scene i2c-scene"><div class="i2c-bus"><span>SDA</span><i></i><span>SCL</span><i></i></div><div class="i2c-devices"><b id="i2c-dev-68">0x68 · IMU</b><b id="i2c-dev-3c">0x3C · OLED</b><b id="i2c-dev-27">0x27 · LCD</b><b id="i2c-dev-76">0x76 · BARO</b></div><div class="scene-status" id="i2c-status">READY TO SCAN BUS</div></div>
+        <div class="sp-controls"><div class="control-row"><span>Connected devices</span><strong id="i2c-count">3</strong></div><div class="i2c-toggles"><label><input type="checkbox" id="i2c-imu" checked> IMU 0x68</label><label><input type="checkbox" id="i2c-oled" checked> OLED 0x3C</label><label><input type="checkbox" id="i2c-lcd"> LCD 0x27</label><label><input type="checkbox" id="i2c-baro" checked> Barometer 0x76</label></div><button class="sp-btn primary" id="i2c-scan">Scan I²C bus</button><div class="control-row"><span>Found addresses</span><strong id="i2c-found">0x68, 0x3C, 0x76</strong></div></div>
+        <div class="sp-explain"><b>What to notice</b><p id="i2c-explain">I²C devices share SDA and SCL but must have unique addresses on the same bus. A scan helps locate responding devices.</p><small>Virtual scan only. Real devices can use address variants, clock stretching and bus speeds; wiring faults may also cause a device to disappear.</small></div><details class="sp-guide"><summary>Components, wiring & Arduino example</summary><ul><li>Arduino, I²C sensor/display modules and suitable pull-up resistors</li><li>Connect SDA to SDA and SCL to SCL; Uno/Nano ATmega328P commonly use A4/A5</li><li>Connect common ground and check module voltage compatibility</li></ul><pre><code>#include &lt;Wire.h&gt;
+void setup() {
+  Wire.begin(); Serial.begin(9600);
+  for (byte a=1; a&lt;127; a++) {
+    Wire.beginTransmission(a);
+    if (Wire.endTransmission()==0) {
+      Serial.println(a, HEX);
+    }
+  }
+}
+void loop() {}</code></pre></details>
+      </article>
+      <article class="sp-project" data-category="sensors" id="coulomb-project">
+        <div class="sp-project-head"><span class="sp-icon green"><i class="fas fa-battery-half"></i></span><span class="sp-tag">34 · COULOMB COUNTING</span></div><h3>Battery charge counter</h3><p>Integrate current over a simulated time interval to estimate charge used. Reverse current to model charging and compare coulomb counting with a voltage-only estimate.</p>
+        <div class="sim-scene coulomb-scene"><div class="coulomb-battery"><div id="coulomb-fill"></div><b id="coulomb-percent">80%</b></div><div class="coulomb-readout"><small>REMAINING CAPACITY</small><strong id="coulomb-remaining">4,000 mAh</strong><span id="coulomb-state">DISCHARGING</span></div><div class="scene-status" id="coulomb-status">COUNTER READY</div></div>
+        <div class="sp-controls"><div class="control-row"><label for="coulomb-current">Current (+ discharge / − charge)</label><output id="coulomb-current-value">1.0 A</output></div><input id="coulomb-current" type="range" min="-3" max="5" step=".1" value="1"><div class="control-row"><label for="coulomb-capacity">Battery capacity</label><output id="coulomb-capacity-value">5,000 mAh</output></div><input id="coulomb-capacity" type="range" min="500" max="12000" step="100" value="5000"><div class="control-row"><label for="coulomb-time">Simulated interval</label><output id="coulomb-time-value">10 min</output></div><input id="coulomb-time" type="range" min="1" max="120" value="10"><div class="button-row"><button class="sp-btn primary" id="coulomb-step">Integrate interval</button><button class="sp-btn soft" id="coulomb-reset">Reset counter</button></div><div class="metric-pair"><div><small>Charge change</small><strong id="coulomb-used">−166.7 mAh</strong></div><div><small>Current total</small><strong id="coulomb-net">1.0 A</strong></div><div><small>Elapsed</small><strong id="coulomb-elapsed">0 min</strong></div></div></div>
+        <div class="sp-explain"><b>What to notice</b><p id="coulomb-explain">Charge change equals current multiplied by elapsed time. Positive current removes charge; negative current adds charge, bounded by the selected capacity.</p><small>Illustrative ideal counter. Real battery gauges need calibrated current sensing, offset correction, efficiency modelling and periodic state-of-charge correction.</small></div><details class="sp-guide"><summary>Components, wiring & Arduino example</summary><ul><li>Bidirectional current-sense monitor, Arduino and battery with protected test load</li><li>Use a suitable monitor module such as INA219/INA226; observe its voltage/current limits</li><li>Integrate measured current using elapsed milliseconds, not a guessed loop delay</li></ul><pre><code>float delta_mAh = current_mA * dt_ms
+                  / 3600000.0;
+remaining_mAh -= delta_mAh;
+remaining_mAh = constrain(
+  remaining_mAh, 0, capacity_mAh);</code></pre></details>
+      </article>
+      <article class="sp-project" data-category="sensors" id="power-monitor-project">
+        <div class="sp-project-head"><span class="sp-icon amber"><i class="fas fa-bolt"></i></span><span class="sp-tag">35 · POWER MONITOR</span></div><h3>Current, voltage & power monitor</h3><p>Adjust a DC supply and load current. Explore shunt voltage, electrical power and energy consumption, including a current-limit warning.</p>
+        <div class="sim-scene power-scene"><div class="power-meter"><small>DC POWER</small><strong id="power-watts">12.0 W</strong><span id="power-state">LOAD NORMAL</span></div><div class="power-gauge"><i class="fas fa-bolt"></i><b id="power-flow">12 V × 1 A</b></div><div class="scene-status" id="power-status">MONITOR ACTIVE</div></div>
+        <div class="sp-controls"><div class="control-row"><label for="power-voltage">Supply voltage</label><output id="power-voltage-value">12.0 V</output></div><input id="power-voltage" type="range" min="3" max="24" step=".5" value="12"><div class="control-row"><label for="power-current">Load current</label><output id="power-current-value">1.0 A</output></div><input id="power-current" type="range" min="0" max="5" step=".1" value="1"><div class="control-row"><label for="power-shunt">Shunt resistance</label><output id="power-shunt-value">0.10 Ω</output></div><input id="power-shunt" type="range" min=".01" max=".2" step=".01" value=".1"><div class="metric-pair"><div><small>Shunt drop</small><strong id="power-drop">0.10 V</strong></div><div><small>Load power</small><strong id="power-load">12.0 W</strong></div><div><small>Shunt loss</small><strong id="power-loss">0.10 W</strong></div></div></div>
+        <div class="sp-explain"><b>What to notice</b><p id="power-explain">Power is voltage multiplied by current. A shunt resistor creates a small measurable voltage drop proportional to current.</p><small>Educational DC model. Real shunt selection must consider dissipation, accuracy, common-mode voltage and safe wiring.</small></div><details class="sp-guide"><summary>Components, wiring & Arduino example</summary><ul><li>Current-sense amplifier or monitored shunt module, Arduino and protected DC load</li><li>Measure the small differential voltage across a correctly rated shunt</li><li>Keep high-current paths short and do not route motor current through an Arduino pin</li></ul><pre><code>float current = shunt_mV
+                / shunt_milliohms;
+float power_W = busVoltage * current;
+Serial.println(power_W);</code></pre></details>
+      </article>
+      <article class="sp-project" data-category="control" id="ramp-project">
+        <div class="sp-project-head"><span class="sp-icon blue"><i class="fas fa-gauge-high"></i></span><span class="sp-tag">36 · MOTION PROFILE</span></div><h3>Motor acceleration ramp</h3><p>Command a motor speed without jumping instantly to full PWM. Adjust the target and slew rate to see a controlled acceleration and deceleration profile.</p>
+        <div class="sim-scene ramp-scene"><div class="ramp-motor" id="ramp-motor"><i class="fas fa-fan"></i></div><div class="ramp-readout"><small>APPLIED PWM</small><strong id="ramp-pwm">0 / 255</strong><span id="ramp-state">STOPPED</span></div><div class="scene-status" id="ramp-status">READY · MOTOR STOPPED</div></div>
+        <div class="sp-controls"><div class="control-row"><label for="ramp-target">Target PWM</label><output id="ramp-target-value">180 / 255</output></div><input id="ramp-target" type="range" min="0" max="255" value="180"><div class="control-row"><label for="ramp-rate">Slew rate</label><output id="ramp-rate-value">60 PWM/s</output></div><input id="ramp-rate" type="range" min="10" max="255" value="60"><div class="button-row"><button class="sp-btn primary" id="ramp-start">Start ramp</button><button class="sp-btn soft" id="ramp-stop">Stop motor</button></div><div class="metric-pair"><div><small>Applied PWM</small><strong id="ramp-applied">0</strong></div><div><small>Target error</small><strong id="ramp-error">180</strong></div><div><small>Ramp time</small><strong id="ramp-time">0.0 s</strong></div></div></div>
+        <div class="sp-explain"><b>What to notice</b><p id="ramp-explain">A slew limiter changes the command by a bounded amount each time step. It reduces abrupt command changes but does not itself regulate motor speed.</p><small>Illustrative command ramp. Real acceleration depends on load, supply, motor characteristics and closed-loop feedback.</small></div><details class="sp-guide"><summary>Components, wiring & Arduino example</summary><ul><li>DC motor, suitable H-bridge, external motor supply and Arduino PWM output</li><li>Share signal ground; verify driver current rating and flyback protection</li><li>Apply the ramp to the magnitude of a signed motor command, then set direction safely</li></ul><pre><code>float step = slewRate * dt;
+if (command &lt; target) command =
+  min(command + step, target);
+else command = max(command - step, target);
+analogWrite(PWM_PIN, (int)command);</code></pre></details>
+      </article>
+
     </section>
 
-    <section class="sp-roadmap"><div><div class="sp-eyebrow">MORE IDEAS FOR THE WORKBENCH</div><h2>This is only the beginning.</h2><p>We can keep expanding into robotics, control systems, power electronics and practical home automation.</p></div><div class="idea-tags"><span>Mecanum wheel drive</span><span>Quadrature encoder direction</span><span>Battery coulomb counter</span><span>Current sensing and power monitoring</span><span>I²C bus scanner</span><span>Wireless robot control</span><span>Servo PID position control</span><span>Relay sequencing</span><span>IMU heading control</span><span>Wheel odometry</span><span>Mecanum drive</span><span>Servo position PID</span></div></section>
+    <section class="sp-roadmap"><div><div class="sp-eyebrow">MORE IDEAS FOR THE WORKBENCH</div><h2>This is only the beginning.</h2><p>We can keep expanding into robotics, control systems, power electronics and practical home automation.</p></div><div class="idea-tags"><span>Mecanum wheel drive</span><span>Quadrature encoder direction</span><span>Battery coulomb counter</span><span>Current sensing and power monitoring</span><span>I²C bus scanner</span><span>Wireless robot control</span><span>Servo PID position control</span><span>Relay sequencing</span><span>IMU heading control</span><span>Wheel odometry</span><span>Mecanum drive</span><span>Servo position PID</span><span>I²C bus scanner</span><span>Battery charge counter</span><span>DC power monitor</span><span>Motor acceleration ramp</span></div></section>
   </main>
   <footer class="sp-footer"><div class="sp-wrap"><a href="index.html">EazyLife <span>Robotics & Electronics Solutions</span></a><p>Explore boldly. Build thoughtfully. Make useful things.</p><small>© <span id="sp-year"></span> EazyLife Robotics & Electronics Solutions · Ibadan, Nigeria</small></div></footer>
   <script src="js/site-theme.js"></script><script src="js/stem-projects.js"></script>
