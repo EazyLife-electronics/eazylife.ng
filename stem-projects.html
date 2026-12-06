@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#00B09B">
   <title>Arduino Projects Playground | EazyLife STEM Lab</title>
-  <meta name="description" content="Explore 48 interactive Arduino projects covering sensors, alarms, robotics, feedback control, motors, displays and automation.">
+  <meta name="description" content="Explore 49 interactive Arduino projects covering sensors, alarms, robotics, feedback control, motors, displays and automation.">
   <link rel="canonical" href="https://eazylife.ng/stem-projects.html">
   <link rel="icon" type="image/png" href="assets/pictures/icon_dark.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -37,7 +37,7 @@
   </div></header>
 
   <main class="sp-wrap">
-    <section class="sp-intro"><div><div class="sp-eyebrow">YOUR VIRTUAL WORKBENCH</div><h2>Choose a project to run</h2><p>These are simplified educational models, not safety-certified alarm systems or exact hardware emulators. Each project explains what its sensor, controller and output are doing.</p></div><div class="sp-count"><strong>48</strong><span>interactive projects</span></div></section>
+    <section class="sp-intro"><div><div class="sp-eyebrow">YOUR VIRTUAL WORKBENCH</div><h2>Choose a project to run</h2><p>These are simplified educational models, not safety-certified alarm systems or exact hardware emulators. Each project explains what its sensor, controller and output are doing.</p></div><div class="sp-count"><strong>49</strong><span>interactive projects</span></div></section>
 
     <div class="sp-filter" role="group" aria-label="Filter projects">
       <button class="filter active" data-filter="all">All projects</button><button class="filter" data-filter="basics">Arduino basics</button><button class="filter" data-filter="sensors">Sensors & alarms</button><button class="filter" data-filter="automation">Automation</button><button class="filter" data-filter="display">Displays</button><button class="filter" data-filter="robotics">Robotics</button><button class="filter" data-filter="control">Control systems</button>
@@ -474,6 +474,21 @@ float theta1 = atan2(y, x) -
         <details class="sp-guide"><summary>Components, wiring & Arduino example</summary><ul><li>Voltage divider, current sensor and appropriately rated fuse/protection</li><li>Measure voltage and current safely; never connect a battery directly to an Arduino analog input</li></ul><pre><code>float batteryV = analogRead(A0) * ADC_SCALE;
 float currentA = readCurrentSensor();
 float powerW = batteryV * currentA;</code></pre></details>
+      </article>
+
+      <article class="sp-project" data-category="robotics" id="arm-workspace-project">
+        <div class="sp-project-head"><span class="sp-icon purple"><i class="fas fa-draw-polygon"></i></span><span class="sp-tag">49 · ROBOT ARM PLANNING</span></div>
+        <h3>Robot arm workspace & trajectory planner</h3>
+        <p>Explore the reachable workspace of a two-link arm, choose an elbow configuration and animate a smooth end-effector move while the joint angles update.</p>
+        <div class="sim-scene comm-scene"><div class="arm-workspace-scene"><svg id="arm-workspace-svg" viewBox="0 0 340 250" role="img" aria-label="Planar two-link robot arm with reachable workspace, target and traced trajectory"><defs><pattern id="arm-grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" class="arm-grid-line" fill="none"/></pattern></defs><rect x="0" y="0" width="340" height="250" fill="url(#arm-grid)"/><circle id="arm-outer-zone" cx="170" cy="205" r="105" class="arm-zone outer"/><circle id="arm-inner-zone" cx="170" cy="205" r="0" class="arm-zone inner"/><line x1="12" y1="205" x2="328" y2="205" class="arm-axis"/><line x1="170" y1="12" x2="170" y2="240" class="arm-axis"/><polyline id="arm-trail" points="" class="arm-trail"/><line id="arm-link-a" x1="170" y1="205" x2="240" y2="140" class="arm-link-a"/><line id="arm-link-b" x1="240" y1="140" x2="270" y2="80" class="arm-link-b"/><circle cx="170" cy="205" r="8" class="arm-base"/><circle id="arm-elbow-joint" cx="240" cy="140" r="6" class="arm-joint"/><circle id="arm-tool-point" cx="270" cy="80" r="5" class="arm-tool"/><circle id="arm-target-point" cx="270" cy="80" r="8" class="arm-target"/><text x="178" y="222" class="arm-svg-label">BASE</text></svg></div><div class="scene-status" id="arm-plan-status">WORKSPACE READY · SELECT A TARGET</div></div>
+        <div class="sp-controls"><div class="control-row"><label for="arm-target-x">Target X</label><output id="arm-target-x-value">100 mm</output></div><input id="arm-target-x" type="range" min="-180" max="180" value="100"><div class="control-row"><label for="arm-target-y">Target Y</label><output id="arm-target-y-value">100 mm</output></div><input id="arm-target-y" type="range" min="10" max="180" value="100"><div class="control-row"><label for="arm-link1-length">Shoulder link</label><output id="arm-link1-length-value">100 mm</output></div><input id="arm-link1-length" type="range" min="60" max="140" value="100"><div class="control-row"><label for="arm-link2-length">Elbow link</label><output id="arm-link2-length-value">100 mm</output></div><input id="arm-link2-length" type="range" min="60" max="140" value="100"><div class="control-row"><label for="arm-move-duration">Move duration</label><output id="arm-move-duration-value">2.0 s</output></div><input id="arm-move-duration" type="range" min="5" max="60" value="20"><div class="control-row"><label for="arm-elbow-mode">Elbow solution</label><output id="arm-elbow-mode-value">Elbow up</output></div><select id="arm-elbow-mode" class="sp-select"><option value="up">Elbow up</option><option value="down">Elbow down</option></select><div class="button-row"><button class="sp-btn primary" id="arm-plan-run">Plan & move</button><button class="sp-btn soft" id="arm-plan-reset">Reset pose</button></div><div class="metric-pair"><div><small>Shoulder angle</small><strong id="arm-angle-shoulder">—</strong></div><div><small>Elbow angle</small><strong id="arm-angle-elbow">—</strong></div><div><small>Workspace</small><strong id="arm-reach-status">—</strong></div></div></div>
+        <div class="sp-explain"><b>What to notice</b><p id="arm-plan-explain">The reachable region is bounded by the sum and difference of link lengths. The smooth quintic time scaling starts and ends with zero velocity and acceleration; joint motion is still constrained by the selected inverse-kinematics branch.</p><small>Planar two-link educational model with ideal joints and no collision, torque, speed-limit or singularity avoidance checks. Verify real robot limits and emergency-stop behavior before movement.</small></div>
+        <details class="sp-guide"><summary>Components, wiring & Arduino example</summary><ul><li>Two calibrated rotary actuators, known link lengths, rigid frame and a controller with a safe homing procedure</li><li>For real motion, validate joint limits, velocity, acceleration, torque, collisions and end-effector clearance before executing a path</li><li>Use a fixed-period control loop and do not run long blocking delays during trajectory execution</li></ul><pre><code>// Quintic time scaling: s = 10u³ - 15u⁴ + 6u⁵
+float u = constrain(elapsed / duration, 0.0f, 1.0f);
+float s = 10*pow(u,3) - 15*pow(u,4) + 6*pow(u,5);
+float x = startX + s*(targetX-startX);
+float y = startY + s*(targetY-startY);
+// Solve inverse kinematics for each setpoint.</code></pre></details>
       </article>
     </section>
 
