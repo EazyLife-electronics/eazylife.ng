@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#00B09B">
   <title>Arduino Projects Playground | EazyLife STEM Lab</title>
-  <meta name="description" content="Explore 49 interactive Arduino projects covering sensors, alarms, robotics, feedback control, motors, displays and automation.">
+  <meta name="description" content="Explore 50 interactive Arduino projects covering sensors, alarms, robotics, feedback control, motors, displays and automation.">
   <link rel="canonical" href="https://eazylife.ng/stem-projects.html">
   <link rel="icon" type="image/png" href="assets/pictures/icon_dark.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="assets/css/stem-projects-advanced.css">
   <link rel="stylesheet" href="assets/css/stem-projects-motion.css">
   <link rel="stylesheet" href="assets/css/stem-projects-arm.css">
+  <link rel="stylesheet" href="assets/css/stem-projects-delta.css">
   
   
 </head>
@@ -38,7 +39,7 @@
   </div></header>
 
   <main class="sp-wrap">
-    <section class="sp-intro"><div><div class="sp-eyebrow">YOUR VIRTUAL WORKBENCH</div><h2>Choose a project to run</h2><p>These are simplified educational models, not safety-certified alarm systems or exact hardware emulators. Each project explains what its sensor, controller and output are doing.</p></div><div class="sp-count"><strong>49</strong><span>interactive projects</span></div></section>
+    <section class="sp-intro"><div><div class="sp-eyebrow">YOUR VIRTUAL WORKBENCH</div><h2>Choose a project to run</h2><p>These are simplified educational models, not safety-certified alarm systems or exact hardware emulators. Each project explains what its sensor, controller and output are doing.</p></div><div class="sp-count"><strong>50</strong><span>interactive projects</span></div></section>
 
     <div class="sp-filter" role="group" aria-label="Filter projects">
       <button class="filter active" data-filter="all">All projects</button><button class="filter" data-filter="basics">Arduino basics</button><button class="filter" data-filter="sensors">Sensors & alarms</button><button class="filter" data-filter="automation">Automation</button><button class="filter" data-filter="display">Displays</button><button class="filter" data-filter="robotics">Robotics</button><button class="filter" data-filter="control">Control systems</button>
@@ -490,6 +491,39 @@ float s = 10*pow(u,3) - 15*pow(u,4) + 6*pow(u,5);
 float x = startX + s*(targetX-startX);
 float y = startY + s*(targetY-startY);
 // Solve inverse kinematics for each setpoint.</code></pre></details>
+      </article>
+
+      <article class="sp-project" data-category="robotics" id="delta-cell-project">
+        <div class="sp-project-head"><span class="sp-icon cyan"><i class="fas fa-robot"></i></span><span class="sp-tag">50 · PARALLEL ROBOTICS</span></div>
+        <h3>Five-servo delta pick-and-place cell</h3>
+        <p>Coordinate a three-axis delta platform through XYZ space, then control two auxiliary tool servos for wrist rotation and gripper opening. Watch the inverse-kinematics angles update together.</p>
+        <div class="sim-scene comm-scene"><div class="delta-cell-scene">
+          <svg id="delta-cell-svg" viewBox="0 0 340 260" role="img" aria-label="Top view of a three-arm delta robot workspace with triangular moving platform">
+            <defs><pattern id="delta-grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" class="delta-grid-line" fill="none"/></pattern></defs><rect width="340" height="260" fill="url(#delta-grid)"/>
+            <circle cx="170" cy="128" r="104" class="delta-reach"/><path d="M170 31 L254 176 L86 176 Z" class="delta-base-triangle"/>
+            <path id="delta-arm-a" d="M170 31 L170 112" class="delta-arm"/><path id="delta-arm-b" d="M254 176 L170 112" class="delta-arm"/><path id="delta-arm-c" d="M86 176 L170 112" class="delta-arm"/>
+            <path id="delta-platform" d="M170 101 L194 142 L146 142 Z" class="delta-platform"/><circle id="delta-tool" cx="170" cy="128" r="5" class="delta-tool"/><circle id="delta-target" cx="170" cy="128" r="9" class="delta-target"/>
+            <text x="170" y="17" text-anchor="middle" class="delta-svg-label">ARM 1</text><text x="274" y="190" class="delta-svg-label">ARM 2</text><text x="42" y="190" class="delta-svg-label">ARM 3</text><text x="170" y="247" text-anchor="middle" class="delta-svg-label">TOP VIEW · ILLUSTRATIVE GEOMETRY</text>
+          </svg><div class="delta-z-indicator"><span>PLATFORM HEIGHT</span><strong id="delta-z-live">Z −220 mm</strong><div><i id="delta-z-fill"></i></div></div>
+        </div><div class="scene-status" id="delta-status">READY · CHECKING WORKSPACE</div></div>
+        <div class="sp-controls"><div class="delta-control-grid">
+          <div><div class="control-row"><label for="delta-x">Target X</label><output id="delta-x-value">0 mm</output></div><input id="delta-x" type="range" min="-60" max="60" value="0"></div>
+          <div><div class="control-row"><label for="delta-y">Target Y</label><output id="delta-y-value">0 mm</output></div><input id="delta-y" type="range" min="-60" max="60" value="0"></div>
+          <div><div class="control-row"><label for="delta-z">Target Z</label><output id="delta-z-value">−220 mm</output></div><input id="delta-z" type="range" min="-270" max="-170" value="-220"></div>
+          <div><div class="control-row"><label for="delta-wrist">Wrist rotation · servo 4</label><output id="delta-wrist-value">90°</output></div><input id="delta-wrist" type="range" min="0" max="180" value="90"></div>
+          <div><div class="control-row"><label for="delta-grip">Gripper opening · servo 5</label><output id="delta-grip-value">70%</output></div><input id="delta-grip" type="range" min="0" max="100" value="70"></div>
+          <div><div class="control-row"><label for="delta-duration">Move duration</label><output id="delta-duration-value">2.0 s</output></div><input id="delta-duration" type="range" min="5" max="60" value="20"></div>
+        </div>
+        <div class="button-row"><button class="sp-btn primary" id="delta-run">Plan & move</button><button class="sp-btn soft" id="delta-home">Home position</button><button class="sp-btn soft" id="delta-pick">Pick / release</button></div>
+        <div class="metric-pair"><div><small>Servo 1 · base</small><strong id="delta-angle-1">—</strong></div><div><small>Servo 2 · base</small><strong id="delta-angle-2">—</strong></div><div><small>Servo 3 · base</small><strong id="delta-angle-3">—</strong></div></div>
+        <div class="metric-pair"><div><small>Servo 4 · wrist</small><strong id="delta-angle-4">90°</strong></div><div><small>Servo 5 · gripper</small><strong id="delta-angle-5">126°</strong></div><div><small>Path check</small><strong id="delta-path-state">—</strong></div></div></div>
+        <div class="sp-explain"><b>What to notice</b><p id="delta-explain">A delta robot uses three coordinated actuators to position one moving platform. Each XYZ setpoint is converted into three joint angles by inverse kinematics; the two auxiliary servos operate the end effector.</p><small>This is a standard 3-axis delta teaching model plus wrist and gripper channels. Geometry, servo zero offsets, horn directions and angle limits are illustrative, not calibrated to the EazyLife five-servo mechanism. It omits collision, singularity, torque and dynamic-limit checks.</small></div>
+        <details class="sp-guide"><summary>Components, wiring & Arduino example</summary><ul><li>Three matched delta drive servos or actuators, rigid base/platform, paired parallelogram links and a calibrated tool centre point</li><li>Two auxiliary servos may drive tool rotation and a gripper; use a suitable external servo supply with a shared signal ground</li><li>Measure base/platform geometry and each actuator's zero offset/direction before mapping simulated angles to real hardware</li><li>Validate the entire workspace, mechanical stops, current draw and emergency stop before enabling motion</li></ul><pre><code>// Conceptual five-channel setpoint update after IK and calibration
+servo1.write(constrain(theta1 + offset1, min1, max1));
+servo2.write(constrain(theta2 + offset2, min2, max2));
+servo3.write(constrain(theta3 + offset3, min3, max3));
+servo4.write(wristAngle);
+servo5.write(gripperAngle);</code></pre></details>
       </article>
     </section>
 
