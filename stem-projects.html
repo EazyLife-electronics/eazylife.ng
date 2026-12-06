@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#00B09B">
   <title>Arduino Projects Playground | EazyLife STEM Lab</title>
-  <meta name="description" content="Explore 44 interactive Arduino projects covering sensors, alarms, robotics, feedback control, motors, displays and automation.">
+  <meta name="description" content="Explore 48 interactive Arduino projects covering sensors, alarms, robotics, feedback control, motors, displays and automation.">
   <link rel="canonical" href="https://eazylife.ng/stem-projects.html">
   <link rel="icon" type="image/png" href="assets/pictures/icon_dark.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="assets/css/stem-projects.css">
   <link rel="stylesheet" href="assets/css/stem-projects-comms.css">
   <link rel="stylesheet" href="assets/css/stem-projects-advanced.css">
+  <link rel="stylesheet" href="assets/css/stem-projects-motion.css">
   
   
 </head>
@@ -36,7 +37,7 @@
   </div></header>
 
   <main class="sp-wrap">
-    <section class="sp-intro"><div><div class="sp-eyebrow">YOUR VIRTUAL WORKBENCH</div><h2>Choose a project to run</h2><p>These are simplified educational models, not safety-certified alarm systems or exact hardware emulators. Each project explains what its sensor, controller and output are doing.</p></div><div class="sp-count"><strong>44</strong><span>interactive projects</span></div></section>
+    <section class="sp-intro"><div><div class="sp-eyebrow">YOUR VIRTUAL WORKBENCH</div><h2>Choose a project to run</h2><p>These are simplified educational models, not safety-certified alarm systems or exact hardware emulators. Each project explains what its sensor, controller and output are doing.</p></div><div class="sp-count"><strong>48</strong><span>interactive projects</span></div></section>
 
     <div class="sp-filter" role="group" aria-label="Filter projects">
       <button class="filter active" data-filter="all">All projects</button><button class="filter" data-filter="basics">Arduino basics</button><button class="filter" data-filter="sensors">Sensors & alarms</button><button class="filter" data-filter="automation">Automation</button><button class="filter" data-filter="display">Displays</button><button class="filter" data-filter="robotics">Robotics</button><button class="filter" data-filter="control">Control systems</button>
@@ -430,11 +431,55 @@ y += ds * sin(theta + dTheta*0.5);
 theta += dTheta;</code></pre></details></article>
 
 
+
+      <article class="sp-project" data-category="control" id="scurve-project">
+        <div class="sp-project-head"><span class="sp-icon purple"><i class="fas fa-wave-square"></i></span><span class="sp-tag">45 · TRAJECTORY PLANNING</span></div>
+        <h3>Jerk-limited S-curve motion</h3><p>Compare an abrupt speed command with a smooth seven-segment S-curve profile. Adjust travel distance, peak speed and acceleration/jerk limits.</p>
+        <div class="sim-scene comm-scene"><div class="trajectory-plot"><div class="trajectory-axis"><span id="scurve-position"></span></div><div class="trajectory-car" id="scurve-car">●</div></div><div class="scene-status" id="scurve-status">PROFILE READY</div></div>
+        <div class="sp-controls"><div class="control-row"><label for="scurve-distance">Travel distance</label><output id="scurve-distance-value">300 mm</output></div><input id="scurve-distance" type="range" min="100" max="1000" value="300"><div class="control-row"><label for="scurve-speed">Maximum speed</label><output id="scurve-speed-value">150 mm/s</output></div><input id="scurve-speed" type="range" min="50" max="500" value="150"><div class="control-row"><label for="scurve-accel">Acceleration limit</label><output id="scurve-accel-value">300 mm/s²</output></div><input id="scurve-accel" type="range" min="100" max="1000" value="300"><div class="control-row"><label for="scurve-jerk">Jerk limit</label><output id="scurve-jerk-value">1200 mm/s³</output></div><input id="scurve-jerk" type="range" min="300" max="4000" step="100" value="1200"><div class="button-row"><button class="sp-btn primary" id="scurve-run">Run S-curve</button><button class="sp-btn soft" id="scurve-reset">Reset</button></div><div class="metric-pair"><div><small>Position</small><strong id="scurve-live-position">0 mm</strong></div><div><small>Velocity</small><strong id="scurve-live-velocity">0 mm/s</strong></div><div><small>Acceleration</small><strong id="scurve-live-accel">0 mm/s²</strong></div></div></div>
+        <div class="sp-explain"><b>What to notice</b><p id="scurve-explain">The jerk-limited profile ramps acceleration smoothly, reducing abrupt changes in force. The planner must respect all motion limits and available travel.</p><small>Educational symmetric seven-segment profile generator; the displayed profile is simplified and is not a certified machine motion controller.</small></div>
+        <details class="sp-guide"><summary>Components, wiring & Arduino example</summary><ul><li>Stepper/servo drive, position feedback where needed, and a controller with deterministic timing</li><li>Generate setpoints at a fixed interval and verify limits, homing, emergency stop and mechanical clearances</li></ul><pre><code>// Update trajectory state at fixed dt:
+position += velocity * dt;
+velocity += acceleration * dt;
+// A jerk-limited planner also limits
+// the rate of change of acceleration.</code></pre></details>
+      </article>
+      <article class="sp-project" data-category="robotics" id="ik-project">
+        <div class="sp-project-head"><span class="sp-icon blue"><i class="fas fa-robot"></i></span><span class="sp-tag">46 · ROBOT ARM</span></div>
+        <h3>Two-link arm inverse kinematics</h3><p>Move a target point and calculate the joint angles for a planar two-link robot arm. Explore reachable and unreachable positions.</p>
+        <div class="sim-scene comm-scene"><div class="ik-stage"><svg viewBox="0 0 320 190" role="img" aria-label="Two-link robot arm diagram"><line x1="20" y1="165" x2="300" y2="165" class="ik-ground"/><line id="ik-link1" x1="160" y1="145" x2="160" y2="85" class="ik-link"/><line id="ik-link2" x1="160" y1="85" x2="210" y2="45" class="ik-link second"/><circle cx="160" cy="145" r="7" class="ik-joint"/><circle id="ik-elbow" cx="160" cy="85" r="6" class="ik-joint"/><circle id="ik-end" cx="210" cy="45" r="6" class="ik-end"/><circle id="ik-target" cx="210" cy="45" r="5" class="ik-target"/></svg></div><div class="scene-status" id="ik-status">TARGET REACHABLE</div></div>
+        <div class="sp-controls"><div class="control-row"><label for="ik-x">Target X</label><output id="ik-x-value">120 mm</output></div><input id="ik-x" type="range" min="-180" max="180" value="120"><div class="control-row"><label for="ik-y">Target Y</label><output id="ik-y-value">120 mm</output></div><input id="ik-y" type="range" min="0" max="180" value="120"><div class="control-row"><label for="ik-l1">Link 1 length</label><output id="ik-l1-value">100 mm</output></div><input id="ik-l1" type="range" min="60" max="140" value="100"><div class="control-row"><label for="ik-l2">Link 2 length</label><output id="ik-l2-value">100 mm</output></div><input id="ik-l2" type="range" min="60" max="140" value="100"><div class="metric-pair"><div><small>Shoulder</small><strong id="ik-theta1">—</strong></div><div><small>Elbow</small><strong id="ik-theta2">—</strong></div><div><small>Reach</small><strong id="ik-reach">—</strong></div></div></div>
+        <div class="sp-explain"><b>What to notice</b><p id="ik-explain">Inverse kinematics maps a desired end-effector position to joint angles. A target outside the arm's workspace has no real solution.</p><small>Planar two-link geometry with one elbow configuration. Real robots also need joint limits, collision checks and calibrated link dimensions.</small></div>
+        <details class="sp-guide"><summary>Components, wiring & Arduino example</summary><ul><li>Two rotary joints with known link lengths and servo/stepper actuators</li><li>Convert solved angles to calibrated joint commands and check mechanical limits before motion</li></ul><pre><code>float c2 = (x*x + y*y - l1*l1 - l2*l2) / (2*l1*l2);
+float theta2 = acos(constrain(c2, -1, 1));
+float theta1 = atan2(y, x) -
+  atan2(l2*sin(theta2), l1+l2*cos(theta2));</code></pre></details>
+      </article>
+      <article class="sp-project" data-category="sensors" id="ultrasonic-project">
+        <div class="sp-project-head"><span class="sp-icon cyan"><i class="fas fa-ruler-horizontal"></i></span><span class="sp-tag">47 · SENSOR FILTERING</span></div>
+        <h3>Ultrasonic distance filtering</h3><p>Introduce noisy distance samples and compare a raw reading with a moving-average filter. Adjust noise and window size.</p>
+        <div class="sim-scene comm-scene"><div class="ultra-scene"><div class="ultra-sensor"><span></span><span></span></div><div class="ultra-object" id="ultra-object"></div><div class="ultra-wave" id="ultra-wave"></div></div><div class="scene-status" id="ultra-status">DISTANCE SENSOR READY</div></div>
+        <div class="sp-controls"><div class="control-row"><label for="ultra-distance">True distance</label><output id="ultra-distance-value">80 cm</output></div><input id="ultra-distance" type="range" min="5" max="200" value="80"><div class="control-row"><label for="ultra-noise">Noise amplitude</label><output id="ultra-noise-value">8 cm</output></div><input id="ultra-noise" type="range" min="0" max="40" value="8"><div class="control-row"><label for="ultra-window">Moving-average samples</label><output id="ultra-window-value">5</output></div><input id="ultra-window" type="range" min="1" max="15" value="5"><div class="button-row"><button class="sp-btn primary" id="ultra-sample">Take sample</button><button class="sp-btn soft" id="ultra-reset">Clear samples</button></div><div class="metric-pair"><div><small>Raw sample</small><strong id="ultra-raw">—</strong></div><div><small>Filtered</small><strong id="ultra-filtered">—</strong></div><div><small>Samples</small><strong id="ultra-count">0</strong></div></div></div>
+        <div class="sp-explain"><b>What to notice</b><p id="ultra-explain">A moving average smooths random variation but adds lag. A median filter can reject isolated spikes more effectively.</p><small>Synthetic noise model. Real HC-SR04 readings depend on target angle, surface, temperature, timing and sensor blind zones.</small></div>
+        <details class="sp-guide"><summary>Components, wiring & Arduino example</summary><ul><li>HC-SR04 ultrasonic module; use a voltage divider on Echo when connecting to a 3.3 V input</li><li>Use a timeout and avoid blocking pulseIn calls in time-critical control loops</li></ul><pre><code>float cm = pulseIn(ECHO_PIN, HIGH, 25000UL) * 0.0343f / 2.0f;
+// Push cm into a fixed-size ring buffer
+// and average only valid measurements.</code></pre></details>
+      </article>
+      <article class="sp-project" data-category="sensors" id="battery-sag-project">
+        <div class="sp-project-head"><span class="sp-icon amber"><i class="fas fa-battery-half"></i></span><span class="sp-tag">48 · POWER SYSTEMS</span></div>
+        <h3>Battery voltage sag under load</h3><p>Change battery state of charge and load current to see how internal resistance causes terminal voltage to drop under load.</p>
+        <div class="sim-scene comm-scene"><div class="battery-visual"><div class="battery-case"><span id="battery-fill"></span></div><div class="battery-terminal"></div></div><div class="scene-status" id="battery-sag-status">BATTERY READY</div></div>
+        <div class="sp-controls"><div class="control-row"><label for="sag-soc">State of charge</label><output id="sag-soc-value">80%</output></div><input id="sag-soc" type="range" min="0" max="100" value="80"><div class="control-row"><label for="sag-current">Load current</label><output id="sag-current-value">2 A</output></div><input id="sag-current" type="range" min="0" max="20" value="2"><div class="control-row"><label for="sag-resistance">Internal resistance</label><output id="sag-resistance-value">0.08 Ω</output></div><input id="sag-resistance" type="range" min="1" max="50" value="8"><div class="metric-pair"><div><small>Open-circuit V</small><strong id="sag-open-v">12.4 V</strong></div><div><small>Loaded V</small><strong id="sag-load-v">12.2 V</strong></div><div><small>Voltage drop</small><strong id="sag-drop">0.16 V</strong></div></div></div>
+        <div class="sp-explain"><b>What to notice</b><p id="sag-explain">Terminal voltage is approximately open-circuit voltage minus load current multiplied by internal resistance. Higher current or resistance increases sag.</p><small>Simple illustrative 12 V battery curve; real chemistry, temperature, age and discharge rate change the relationship. Not a battery safety or runtime estimator.</small></div>
+        <details class="sp-guide"><summary>Components, wiring & Arduino example</summary><ul><li>Voltage divider, current sensor and appropriately rated fuse/protection</li><li>Measure voltage and current safely; never connect a battery directly to an Arduino analog input</li></ul><pre><code>float batteryV = analogRead(A0) * ADC_SCALE;
+float currentA = readCurrentSensor();
+float powerW = batteryV * currentA;</code></pre></details>
+      </article>
     </section>
 
     <section class="sp-roadmap"><div><div class="sp-eyebrow">MORE IDEAS FOR THE WORKBENCH</div><h2>This is only the beginning.</h2><p>We can keep expanding into robotics, control systems, power electronics and practical home automation.</p></div><div class="idea-tags"><span>Mecanum wheel drive</span><span>Quadrature encoder direction</span><span>Battery coulomb counter</span><span>Current sensing and power monitoring</span><span>I²C bus scanner</span><span>Wireless robot control</span><span>Servo PID position control</span><span>Relay sequencing</span><span>IMU heading control</span><span>Wheel odometry</span><span>Mecanum drive</span><span>Servo position PID</span><span>Battery charge counter</span><span>DC power monitor</span><span>Motor acceleration ramp</span><span>UART serial monitor</span><span>Bluetooth robot commands</span><span>CAN bus messaging</span><span>IMU complementary filter</span></div></section>
   </main>
   <footer class="sp-footer"><div class="sp-wrap"><a href="index.html">EazyLife <span>Robotics & Electronics Solutions</span></a><p>Explore boldly. Build thoughtfully. Make useful things.</p><small>© <span id="sp-year"></span> EazyLife Robotics & Electronics Solutions · Ibadan, Nigeria</small></div></footer>
-<script src="js/site-theme.js"></script><script src="js/stem-projects.js"></script><script src="js/stem-projects-comms.js"></script><script src="js/stem-projects-advanced.js"></script>
+<script src="js/site-theme.js"></script><script src="js/stem-projects.js"></script><script src="js/stem-projects-comms.js"></script><script src="js/stem-projects-advanced.js"></script><script src="js/stem-projects-motion.js"></script>
 </body>
 </html>
