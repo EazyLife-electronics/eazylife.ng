@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#00B09B">
   <title>Arduino Projects Playground | EazyLife STEM Lab</title>
-  <meta name="description" content="Explore 50 interactive Arduino projects covering sensors, alarms, robotics, feedback control, motors, displays and automation.">
+  <meta name="description" content="Explore 52 interactive Arduino projects covering sensors, alarms, robotics, feedback control, motors, displays and automation.">
   <link rel="canonical" href="https://eazylife.ng/stem-projects.html">
   <link rel="icon" type="image/png" href="assets/pictures/icon_dark.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="assets/css/stem-projects-motion.css">
   <link rel="stylesheet" href="assets/css/stem-projects-arm.css">
   <link rel="stylesheet" href="assets/css/stem-projects-delta.css">
+  <link rel="stylesheet" href="assets/css/stem-projects-sensors.css">
   
   
 </head>
@@ -39,7 +40,7 @@
   </div></header>
 
   <main class="sp-wrap">
-    <section class="sp-intro"><div><div class="sp-eyebrow">YOUR VIRTUAL WORKBENCH</div><h2>Choose a project to run</h2><p>These are simplified educational models, not safety-certified alarm systems or exact hardware emulators. Each project explains what its sensor, controller and output are doing.</p></div><div class="sp-count"><strong>50</strong><span>interactive projects</span></div></section>
+    <section class="sp-intro"><div><div class="sp-eyebrow">YOUR VIRTUAL WORKBENCH</div><h2>Choose a project to run</h2><p>These are simplified educational models, not safety-certified alarm systems or exact hardware emulators. Each project explains what its sensor, controller and output are doing.</p></div><div class="sp-count"><strong>52</strong><span>interactive projects</span></div></section>
 
     <div class="sp-filter" role="group" aria-label="Filter projects">
       <button class="filter active" data-filter="all">All projects</button><button class="filter" data-filter="basics">Arduino basics</button><button class="filter" data-filter="sensors">Sensors & alarms</button><button class="filter" data-filter="automation">Automation</button><button class="filter" data-filter="display">Displays</button><button class="filter" data-filter="robotics">Robotics</button><button class="filter" data-filter="control">Control systems</button>
@@ -525,6 +526,26 @@ servo3.write(constrain(theta3 + offset3, min3, max3));
 servo4.write(wristAngle);
 servo5.write(gripperAngle);</code></pre></details>
       </article>
+
+<article class="sp-project" data-category="robotics" id="parking-assist-project">
+<div class="sp-project-head"><span class="sp-icon cyan"><i class="fas fa-car-side"></i></span><span class="sp-tag">51 · ULTRASONIC</span></div><h3>Ultrasonic parking assistant</h3><p>Move an obstacle toward an HC-SR04 sensor and observe echo timing, distance conversion and warning zones.</p>
+<div class="sim-scene"><div class="park-scene"><div class="park-car"><i class="fas fa-car-side"></i></div><div class="park-waves" id="park-waves">)))</div><div class="park-sensor">HC-SR04</div><div class="park-obstacle" id="park-obstacle"></div><b id="park-distance-visual">100 cm</b></div><div class="scene-status" id="park-status">CLEAR</div></div>
+<div class="sp-controls"><div class="control-row"><label for="park-distance">Obstacle distance</label><output id="park-distance-value">100 cm</output></div><input id="park-distance" type="range" min="2" max="150" value="100"><div class="control-row"><label for="park-limit">Stop threshold</label><output id="park-limit-value">15 cm</output></div><input id="park-limit" type="range" min="5" max="40" value="15"><div class="metric-pair"><div><small>Echo time</small><strong id="park-echo">5831 µs</strong></div><div><small>Distance</small><strong id="park-reading">100 cm</strong></div><div><small>Buzzer</small><strong id="park-buzzer">OFF</strong></div></div></div>
+<div class="sp-explain"><b>What to notice</b><p id="park-explain">Distance = round-trip echo time × speed of sound ÷ 2. Warning zones use distance thresholds.</p><small>Idealized model. Real HC-SR04 results depend on temperature, target angle, surface and sensor dead zone. Not a certified vehicle safety aid.</small></div>
+<details class="sp-guide"><summary>Components, wiring & Arduino example</summary><ul><li>HC-SR04: VCC 5 V, GND, TRIG D9, ECHO D10; piezo buzzer D3 through suitable driver.</li></ul><pre><code>digitalWrite(9, LOW); delayMicroseconds(2);
+digitalWrite(9, HIGH); delayMicroseconds(10);
+digitalWrite(9, LOW);
+unsigned long us = pulseIn(10, HIGH, 25000);
+float cm = us * 0.0343f / 2.0f;</code></pre></details></article>
+<article class="sp-project" data-category="control" id="fan-control-project">
+<div class="sp-project-head"><span class="sp-icon orange"><i class="fas fa-fan"></i></span><span class="sp-tag">52 · TEMPERATURE CONTROL</span></div><h3>Temperature-controlled fan</h3><p>Adjust temperature, setpoint and deadband. A proportional controller raises fan command as temperature exceeds the target.</p>
+<div class="sim-scene"><div class="fan-scene"><div class="fan-blades" id="fan-blades"><i></i><i></i><i></i><i></i></div><div class="fan-thermo"><strong id="fan-temp-visual">28°C</strong><small>SIMULATED SENSOR</small></div><strong id="fan-rpm">0 RPM</strong></div><div class="scene-status" id="fan-status">FAN IDLE</div></div>
+<div class="sp-controls"><div class="control-row"><label for="fan-temp">Temperature</label><output id="fan-temp-value">28°C</output></div><input id="fan-temp" type="range" min="15" max="50" value="28"><div class="control-row"><label for="fan-setpoint">Setpoint</label><output id="fan-setpoint-value">30°C</output></div><input id="fan-setpoint" type="range" min="18" max="40" value="30"><div class="control-row"><label for="fan-band">Deadband</label><output id="fan-band-value">1°C</output></div><input id="fan-band" type="range" min="0" max="5" value="1"><div class="metric-pair"><div><small>PWM</small><strong id="fan-pwm">0 / 255</strong></div><div><small>Speed model</small><strong id="fan-speed">0%</strong></div><div><small>Error</small><strong id="fan-error">−2°C</strong></div></div></div>
+<div class="sp-explain"><b>What to notice</b><p id="fan-explain">Below the deadband the fan is off. Above target, proportional control increases PWM and saturates at full output.</p><small>Static teaching model, not a thermal or RPM-feedback simulation. Use a rated MOSFET driver and suitable protection; never drive a fan directly from an Arduino pin.</small></div>
+<details class="sp-guide"><summary>Components, wiring & Arduino example</summary><ul><li>DS18B20 sensor on D2, MOSFET gate on PWM D5, external fan supply and common ground.</li></ul><pre><code>float error = temperatureC - setpointC;
+int pwm = constrain((int)(error * 18), 0, 255);
+if (error &lt;= deadbandC) pwm = 0;
+analogWrite(5, pwm);</code></pre></details></article>
     </section>
 
     <section class="sp-roadmap"><div><div class="sp-eyebrow">MORE IDEAS FOR THE WORKBENCH</div><h2>This is only the beginning.</h2><p>We can keep expanding into robotics, control systems, power electronics and practical home automation.</p></div><div class="idea-tags"><span>Mecanum wheel drive</span><span>Quadrature encoder direction</span><span>Battery coulomb counter</span><span>Current sensing and power monitoring</span><span>I²C bus scanner</span><span>Wireless robot control</span><span>Servo PID position control</span><span>Relay sequencing</span><span>IMU heading control</span><span>Wheel odometry</span><span>Mecanum drive</span><span>Servo position PID</span><span>Battery charge counter</span><span>DC power monitor</span><span>Motor acceleration ramp</span><span>UART serial monitor</span><span>Bluetooth robot commands</span><span>CAN bus messaging</span><span>IMU complementary filter</span></div></section>
