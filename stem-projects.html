@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#00B09B">
   <title>Arduino Projects Playground | EazyLife STEM Lab</title>
-  <meta name="description" content="Explore 52 interactive Arduino projects covering sensors, alarms, robotics, feedback control, motors, displays and automation.">
+  <meta name="description" content="Explore 54 interactive Arduino projects covering sensors, alarms, robotics, feedback control, motors, displays and automation.">
   <link rel="canonical" href="https://eazylife.ng/stem-projects.html">
   <link rel="icon" type="image/png" href="assets/pictures/icon_dark.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -40,7 +40,7 @@
   </div></header>
 
   <main class="sp-wrap">
-    <section class="sp-intro"><div><div class="sp-eyebrow">YOUR VIRTUAL WORKBENCH</div><h2>Choose a project to run</h2><p>These are simplified educational models, not safety-certified alarm systems or exact hardware emulators. Each project explains what its sensor, controller and output are doing.</p></div><div class="sp-count"><strong>52</strong><span>interactive projects</span></div></section>
+    <section class="sp-intro"><div><div class="sp-eyebrow">YOUR VIRTUAL WORKBENCH</div><h2>Choose a project to run</h2><p>These are simplified educational models, not safety-certified alarm systems or exact hardware emulators. Each project explains what its sensor, controller and output are doing.</p></div><div class="sp-count"><strong>54</strong><span>interactive projects</span></div></section>
 
     <div class="sp-filter" role="group" aria-label="Filter projects">
       <button class="filter active" data-filter="all">All projects</button><button class="filter" data-filter="basics">Arduino basics</button><button class="filter" data-filter="sensors">Sensors & alarms</button><button class="filter" data-filter="automation">Automation</button><button class="filter" data-filter="display">Displays</button><button class="filter" data-filter="robotics">Robotics</button><button class="filter" data-filter="control">Control systems</button>
@@ -546,6 +546,33 @@ float cm = us * 0.0343f / 2.0f;</code></pre></details></article>
 int pwm = constrain((int)(error * 18), 0, 255);
 if (error &lt;= deadbandC) pwm = 0;
 analogWrite(5, pwm);</code></pre></details></article>
+
+<article class="sp-project" data-category="robotics" id="radar-scan-project">
+<div class="sp-project-head"><span class="sp-icon cyan"><i class="fas fa-satellite-dish"></i></span><span class="sp-tag">53 · ROBOT SENSING</span></div>
+<h3>Servo radar scanner</h3><p>Sweep an ultrasonic sensor across an angular field. Adjust obstacle bearing and range to see how scan angle, echo detection and a polar display work together.</p>
+<div class="sim-scene"><div class="radar-scene"><svg viewBox="0 0 320 190" role="img" aria-label="Radar sweep display"><path d="M30 160 A130 130 0 0 1 290 160 M62 160 A98 98 0 0 1 258 160 M94 160 A66 66 0 0 1 226 160 M126 160 A34 34 0 0 1 194 160 M160 160V30 M30 160H290" class="radar-grid"/><path id="radar-beam" d="M160 160L160 35" class="radar-beam"/><circle id="radar-echo" cx="160" cy="160" r="5" class="radar-echo"/><path d="M160 160L160 30" class="radar-axis"/><circle cx="160" cy="160" r="4" class="radar-origin"/></svg><div class="radar-readout"><b id="radar-angle-live">90°</b><span id="radar-range-live">No echo</span></div></div><div class="scene-status" id="radar-status">SCANNER READY</div></div>
+<div class="sp-controls"><div class="control-row"><label for="radar-bearing">Obstacle bearing</label><output id="radar-bearing-value">35°</output></div><input id="radar-bearing" type="range" min="0" max="180" value="35"><div class="control-row"><label for="radar-distance">Obstacle distance</label><output id="radar-distance-value">85 cm</output></div><input id="radar-distance" type="range" min="10" max="180" value="85"><div class="control-row"><label for="radar-width">Detection window</label><output id="radar-width-value">8°</output></div><input id="radar-width" type="range" min="2" max="20" value="8"><div class="button-row"><button class="sp-btn primary" id="radar-toggle">Pause sweep</button><button class="sp-btn soft" id="radar-reset">Reset</button></div><div class="metric-pair"><div><small>Servo angle</small><strong id="radar-angle">90°</strong></div><div><small>Echo distance</small><strong id="radar-distance-live">—</strong></div><div><small>Detections</small><strong id="radar-count">0</strong></div></div></div>
+<div class="sp-explain"><b>What to notice</b><p id="radar-explain">A servo points the ultrasonic sensor at each angle. A detection is recorded when the beam crosses the obstacle bearing within the selected angular window.</p><small>Illustrative 2D scan with idealized range readings. Real sensor beam width, servo backlash, timing and acoustic reflections affect results. Not a certified security or collision-avoidance system.</small></div>
+<details class="sp-guide"><summary>Components, wiring & Arduino example</summary><ul><li>Micro servo signal D9, HC-SR04 TRIG D7 and ECHO D8; provide a suitable servo supply and common ground.</li></ul><pre><code>for (int a = 0; a &lt;= 180; a += 2) {
+  scanner.write(a);
+  delay(20);
+  digitalWrite(TRIG, HIGH); delayMicroseconds(10);
+  digitalWrite(TRIG, LOW);
+  long us = pulseIn(ECHO, HIGH, 25000);
+  float cm = us ? us * 0.0343 / 2.0 : -1;
+  // Send angle and distance to Serial for plotting.
+}</code></pre></details></article>
+<article class="sp-project" data-category="robotics" id="line-follow-project">
+<div class="sp-project-head"><span class="sp-icon orange"><i class="fas fa-route"></i></span><span class="sp-tag">54 · AUTONOMOUS ROBOTICS</span></div>
+<h3>Line-following robot logic</h3><p>Move a three-sensor robot over a track and observe how left, centre and right IR readings drive differential motor commands.</p>
+<div class="sim-scene"><div class="linebot-scene"><div class="linebot-track"><div class="linebot-line" id="linebot-line"></div><div class="linebot-chassis" id="linebot-chassis"><i class="linebot-wheel left"></i><i class="linebot-wheel right"></i><span class="linebot-sensor s-left" id="linebot-s-left"></span><span class="linebot-sensor s-centre" id="linebot-s-centre"></span><span class="linebot-sensor s-right" id="linebot-s-right"></span></div></div><div class="linebot-readings"><span id="linebot-state">LINE CENTRED</span><b id="linebot-steer">STRAIGHT</b></div></div><div class="scene-status" id="linebot-status">FOLLOWER READY</div></div>
+<div class="sp-controls"><div class="control-row"><label for="linebot-offset">Line position</label><output id="linebot-offset-value">0</output></div><input id="linebot-offset" type="range" min="-100" max="100" value="0"><div class="control-row"><label for="linebot-speed">Base speed</label><output id="linebot-speed-value">150 / 255</output></div><input id="linebot-speed" type="range" min="70" max="220" value="150"><div class="control-row"><label for="linebot-gain">Steering gain</label><output id="linebot-gain-value">1.2</output></div><input id="linebot-gain" type="range" min="2" max="30" value="12"><div class="metric-pair"><div><small>Left IR</small><strong id="linebot-ir-left">0 · WHITE</strong></div><div><small>Centre IR</small><strong id="linebot-ir-centre">1 · BLACK</strong></div><div><small>Right IR</small><strong id="linebot-ir-right">0 · WHITE</strong></div></div><div class="metric-pair"><div><small>Left motor PWM</small><strong id="linebot-motor-left">150</strong></div><div><small>Right motor PWM</small><strong id="linebot-motor-right">150</strong></div><div><small>Line error</small><strong id="linebot-error">0</strong></div></div></div>
+<div class="sp-explain"><b>What to notice</b><p id="linebot-explain">The controller estimates line position from three reflectance sensors. A steering correction speeds one wheel and slows the other to turn back toward the line.</p><small>Three discrete sensors and proportional steering are a teaching model. Real floor reflectivity, sensor height, ambient light, motor mismatch and track geometry require calibration.</small></div>
+<details class="sp-guide"><summary>Components, wiring & Arduino example</summary><ul><li>Three digital IR line sensors on D2, D3 and D4; TB6612FNG or suitable dual motor driver with PWM inputs D5 and D6.</li><li>Confirm sensor polarity: this example assumes LOW means black line. Use a separate motor supply and common ground.</li></ul><pre><code>int error = (rightOnLine ? 1 : 0) - (leftOnLine ? 1 : 0);
+int correction = Kp * error;
+int leftPWM  = constrain(basePWM + correction, 0, 255);
+int rightPWM = constrain(basePWM - correction, 0, 255);
+// Add a defined lost-line recovery state in a real robot.</code></pre></details></article>
     </section>
 
     <section class="sp-roadmap"><div><div class="sp-eyebrow">MORE IDEAS FOR THE WORKBENCH</div><h2>This is only the beginning.</h2><p>We can keep expanding into robotics, control systems, power electronics and practical home automation.</p></div><div class="idea-tags"><span>Mecanum wheel drive</span><span>Quadrature encoder direction</span><span>Battery coulomb counter</span><span>Current sensing and power monitoring</span><span>I²C bus scanner</span><span>Wireless robot control</span><span>Servo PID position control</span><span>Relay sequencing</span><span>IMU heading control</span><span>Wheel odometry</span><span>Mecanum drive</span><span>Servo position PID</span><span>Battery charge counter</span><span>DC power monitor</span><span>Motor acceleration ramp</span><span>UART serial monitor</span><span>Bluetooth robot commands</span><span>CAN bus messaging</span><span>IMU complementary filter</span></div></section>
