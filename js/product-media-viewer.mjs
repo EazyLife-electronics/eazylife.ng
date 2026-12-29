@@ -1,6 +1,7 @@
 // Public product-media renderer shared by the web shop.
 const MODEL_VIEWER_URL = 'https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js';
-const safeImageUrl = value => typeof value === 'string' && value.trim() && !/^javascript:/i.test(value);\nconst safeRemoteUrl = value => typeof value === 'string' && /^https:\/\//i.test(value);
+const safeImageUrl = value => typeof value === 'string' && value.trim() && !/^javascript:/i.test(value);
+const safeRemoteUrl = value => typeof value === 'string' && /^https:\/\//i.test(value);
 const unique = values => [...new Set((values || []).filter(Boolean))];
 function makePhotoViewer(stage, url) {
   const img = document.createElement('img');
