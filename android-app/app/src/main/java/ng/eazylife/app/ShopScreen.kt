@@ -1,5 +1,19 @@
 package ng.eazylife.app
 
+import android.content.Intent
+import android.net.Uri
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -274,6 +288,7 @@ private fun ShopSkeletonList() {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ShopScreen(padding: PaddingValues) {
     var products by remember { mutableStateOf(ShopDataCache.snapshot?.products ?: emptyList()) }
@@ -284,8 +299,11 @@ fun ShopScreen(padding: PaddingValues) {
     var loading by remember { mutableStateOf(ShopDataCache.snapshot == null) }
     var placingOrder by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
-    var orderMessage by remember { mutableStateOf<String?>(null) }
     var reload by remember { mutableStateOf(0) }
+    var orderError by remember { mutableStateOf<String?>(null) }
+    var trackingSent by remember { mutableStateOf<String?>(null) }
+    var sort by rememberSaveable { mutableStateOf("Name") }
+    val clipboard = LocalClipboardManager.current
     var customerName by rememberSaveable { mutableStateOf("") }
     var customerPhone by rememberSaveable { mutableStateOf("") }
     var customerAddress by rememberSaveable { mutableStateOf("") }
@@ -326,6 +344,14 @@ fun ShopScreen(padding: PaddingValues) {
             if (freshProducts != products) products = freshProducts
             if (freshFee != deliveryFeePerItem) deliveryFeePerItem = freshFee
             if (freshDiscount != deliveryDiscountRate) deliveryDiscountRate = freshDiscount
+            // Bring saved cart lines up to today's prices.
+            cart.indices.forEach { i ->
+                val line = cart[i]
+                val product = freshProducts.firstOrNull { it.id == line.product.id }
+                val variant = product?.variants?.firstOrNull { it.id == line.variant.id }
+                if (product != null && variant != null) cart[i] = ShopCartLine(product, variant, line.quantity)
+            }
+            ShopCartStore.save(context.applicationContext)
             ShopDataCache.snapshot = ShopDataCache.Snapshot(
                 freshProducts, freshFee, freshDiscount, System.currentTimeMillis()
             )
@@ -341,7 +367,15 @@ fun ShopScreen(padding: PaddingValues) {
         val term = search.trim().lowercase()
         (selectedCategory == "All" || product.category == selectedCategory) &&
             (term.isBlank() || product.name.lowercase().contains(term) ||
-                product.brand.lowercase().contains(term) || product.category.lowercase().contains(term))
+                product.brand.lowercase().contains(term) || product.category.lowercase().contains(term) ||
+                product.description.lowercase().contains(term))
+    }.let { list ->
+        // Products without a price go last when sorting by price.
+        when (sort) {
+            "Price: low" -> list.sortedBy { if (it.startingPrice > 0) it.startingPrice else Double.MAX_VALUE }
+            "Price: high" -> list.sortedByDescending { it.startingPrice }
+            else -> list
+        }
     }
     val subtotal = cart.sumOf { it.lineTotal }
     val generalFees = mutableListOf<Double>()
@@ -360,7 +394,74 @@ fun ShopScreen(padding: PaddingValues) {
         separateFees.values.sumOf { cascadingDeliveryFee(it, deliveryDiscountRate) }
     val total = subtotal + deliveryFee
 
-    Column(
+    fun changeQuantity(product: ShopProduct, variant: ShopVariant, delta: Int) {
+        val index = cart.indexOfFirst { it.product.id == product.id && it.variant.id == variant.id }
+        if (index < 0) {
+            if (delta > 0) cart.add(ShopCartLine(product, variant, delta))
+        } else {
+            val quantity = cart[index].quantity + delta
+            if (quantity > 0) cart[index] = cart[index].copy(quantity = quantity) else cart.removeAt(index)
+        }
+        ShopCartStore.save(context.applicationContext)
+    }
+
+    BackHandler(enabled = showCart) { if (!placingOrder) showCart = false }
+
+    if (showCart) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(padding).imePadding(),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            item {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Your order request", Modifier.weight(1f), color = Brand.ink, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                    TextButton(enabled = !placingOrder, onClick = { showCart = false }) { Text("Back to shop") }
+                }
+            }
+            if (cart.isEmpty()) {
+                item { Text("Your request list is empty. Choose products from the shop to add them.", color = Brand.muted) }
+            } else {
+                items(cart, key = { it.key }) { line ->
+                    Card(colors = CardDefaults.cardColors(containerColor = Brand.surface)) {
+                        Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(line.product.name, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                Text(line.variant.label, color = Brand.muted, fontSize = 12.sp)
+                                Text(naira(line.lineTotal), color = Brand.teal, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            }
+                            QuantityStepper(line.quantity, !placingOrder) { changeQuantity(line.product, line.variant, it) }
+                        }
+                    }
+                }
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("Subtotal: ${naira(subtotal)}", fontSize = 13.sp)
+                        Text("Estimated delivery: ${naira(deliveryFee)}", fontSize = 13.sp)
+                        Text("Estimated total: ${naira(total)}", fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+                        OutlinedTextField(customerName, { customerName = it }, Modifier.fillMaxWidth(), enabled = !placingOrder, label = { Text("Full name") }, singleLine = true)
+                        OutlinedTextField(customerPhone, { customerPhone = it }, Modifier.fillMaxWidth(), enabled = !placingOrder, label = { Text("Phone number") }, singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone))
+                        OutlinedTextField(customerAddress, { customerAddress = it }, Modifier.fillMaxWidth(), enabled = !placingOrder, label = { Text("Delivery address") }, minLines = 2)
+                        Text("Submitting sends a request to EazyLife for admin review. It does not reserve stock or confirm fulfilment.", fontSize = 12.sp, color = Brand.muted)
+                        orderError?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
+                        Button(
+                            modifier = Modifier.fillMaxWidth(),
+                            enabled = !placingOrder,
+                            onClick = {
+                                if (customerName.isBlank() || customerPhone.trim().length < 6 || customerAddress.isBlank()) {
+                                    orderError = "Please enter your name, phone number and delivery address."
+                                } else {
+                                    orderError = null
+                                    placingOrder = true
+                                }
+                            }
+                        ) { Text(if (placingOrder) "Submitting…" else "Submit request") }
+                    }
+                }
+            }
+        }
+    } else Column(
         modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -395,9 +496,18 @@ fun ShopScreen(padding: PaddingValues) {
                 )
             }
         }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Sort", color = Brand.muted, fontSize = 12.sp)
+            listOf("Name", "Price: low", "Price: high").forEach { option ->
+                FilterChip(selected = sort == option, onClick = { sort = option }, label = { Text(option, fontSize = 12.sp) })
+            }
+        }
+        if (error != null && products.isNotEmpty()) {
+            TextButton(onClick = { reload++ }) { Text("Showing saved products. Tap to refresh.") }
+        }
         when {
             loading -> ShopSkeletonList()
-            error != null -> Column(
+            error != null && products.isEmpty() -> Column(
                 modifier = Modifier.fillMaxWidth().padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -428,106 +538,50 @@ fun ShopScreen(padding: PaddingValues) {
     }
 
     selectedProduct?.let { product ->
-        AlertDialog(
-            onDismissRequest = { selectedProduct = null },
-            title = { Text(product.name, fontWeight = FontWeight.Bold) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    val image = product.image
-                    if (image.isNotBlank()) {
-                        AsyncImage(model = image, contentDescription = product.name, modifier = Modifier.fillMaxWidth().height(140.dp))
-                    }
-                    Text(listOf(product.brand, product.category).filter { it.isNotBlank() }.joinToString(" • "), color = Brand.teal, fontSize = 12.sp)
-                    if (product.description.isNotBlank()) Text(product.description, fontSize = 13.sp)
-                    Text("Choose an option to add to your request", fontWeight = FontWeight.Bold)
-                    product.variants.forEach { variant ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Column(Modifier.weight(1f)) {
-                                Text(variant.label, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
-                                Text(naira(variant.sellingPrice), color = Brand.teal, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                            }
-                            TextButton(onClick = {
-                                val existing = cart.firstOrNull { it.product.id == product.id && it.variant.id == variant.id }
-                                if (existing != null) {
-                                    val index = cart.indexOf(existing)
-                                    cart[index] = existing.copy(quantity = existing.quantity + 1)
-                                }
-                                else cart.add(ShopCartLine(product, variant, 1))
-                                ShopCartStore.save(context.applicationContext)
-                                selectedProduct = null
-                            }) { Text("Add") }
+        ModalBottomSheet(onDismissRequest = { selectedProduct = null }, containerColor = Brand.surface) {
+            Column(
+                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                if (product.image.isNotBlank()) {
+                    AsyncImage(model = product.image, contentDescription = product.name, modifier = Modifier.fillMaxWidth().height(200.dp))
+                }
+                Text(product.name, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
+                Text(listOf(product.brand, product.category).filter { it.isNotBlank() }.joinToString(" • "), color = Brand.teal, fontSize = 12.sp)
+                if (product.description.isNotBlank()) Text(product.description, fontSize = 14.sp)
+                product.variants.forEach { variant ->
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(variant.label, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                            Text(if (variant.sellingPrice > 0) naira(variant.sellingPrice) else "Contact for price", color = Brand.teal, fontWeight = FontWeight.Bold)
+                        }
+                        val quantity = cart.firstOrNull { it.product.id == product.id && it.variant.id == variant.id }?.quantity ?: 0
+                        when {
+                            variant.sellingPrice <= 0 -> TextButton(onClick = {
+                                val message = "Hello EazyLife, what is the price of ${product.name} (${variant.label})?"
+                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/2347051548082?text=" + Uri.encode(message))))
+                            }) { Text("Ask price") }
+                            quantity == 0 -> Button(onClick = { changeQuantity(product, variant, 1) }) { Text("Add") }
+                            else -> QuantityStepper(quantity, true) { changeQuantity(product, variant, it) }
                         }
                     }
                 }
-            },
-            confirmButton = { TextButton(onClick = { selectedProduct = null }) { Text("Close") } }
-        )
+                if (cart.isNotEmpty()) {
+                    Button(modifier = Modifier.fillMaxWidth(), onClick = { selectedProduct = null; showCart = true }) {
+                        Text("View request (${cart.sumOf { it.quantity }})")
+                    }
+                }
+            }
+        }
     }
 
-    if (showCart) {
+    trackingSent?.let { code ->
         AlertDialog(
-            onDismissRequest = { if (!placingOrder) showCart = false },
-            title = { Text("Your order request", fontWeight = FontWeight.Bold) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    if (cart.isEmpty()) {
-                        Text("Your request list is empty. Choose products from the shop to add them.")
-                    } else {
-                        LazyColumn(modifier = Modifier.height(190.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            items(cart, key = { it.key }) { line ->
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Column(Modifier.weight(1f)) {
-                                        Text(line.product.name, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                        Text("${line.variant.label} · ${naira(line.variant.sellingPrice)}", fontSize = 11.sp)
-                                        Text("Line total: ${naira(line.lineTotal)}", color = Brand.teal, fontSize = 11.sp)
-                                    }
-                                    TextButton(onClick = {
-                                        if (line.quantity > 1) {
-                                            val index = cart.indexOf(line)
-                                            cart[index] = line.copy(quantity = line.quantity - 1)
-                                        } else cart.remove(line)
-                                        ShopCartStore.save(context.applicationContext)
-                                    }) { Text("−") }
-                                    Text(line.quantity.toString(), fontWeight = FontWeight.Bold)
-                                    TextButton(onClick = {
-                                        val index = cart.indexOf(line)
-                                        cart[index] = line.copy(quantity = line.quantity + 1)
-                                        ShopCartStore.save(context.applicationContext)
-                                    }) { Text("+") }
-                                }
-                            }
-                        }
-                        Text("Subtotal: ${naira(subtotal)}", fontSize = 12.sp)
-                        Text("Estimated delivery: ${naira(deliveryFee)}", fontSize = 12.sp)
-                        Text("Estimated total: ${naira(total)}", fontWeight = FontWeight.ExtraBold)
-                        OutlinedTextField(customerName, { customerName = it }, label = { Text("Full name") }, singleLine = true)
-                        OutlinedTextField(customerPhone, { customerPhone = it }, label = { Text("Phone number") }, singleLine = true)
-                        OutlinedTextField(customerAddress, { customerAddress = it }, label = { Text("Delivery address") }, minLines = 2)
-                        Text("Submitting sends a request to EazyLife for admin review. It does not reserve stock or confirm fulfilment.", fontSize = 11.sp, color = Brand.muted)
-                        if (error != null) Text(error.orEmpty(), color = MaterialTheme.colorScheme.error, fontSize = 11.sp)
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    enabled = cart.isNotEmpty() && !placingOrder,
-                    onClick = {
-                        if (customerName.isBlank() || customerPhone.length < 6 || customerAddress.isBlank()) {
-                            error = "Please enter your name, phone number and delivery address."
-                        } else {
-                            placingOrder = true
-                            error = null
-                        }
-                    }
-                ) { Text(if (placingOrder) "Submitting…" else "Submit request") }
-            },
-            dismissButton = {
-                TextButton(enabled = !placingOrder, onClick = { showCart = false }) { Text("Continue shopping") }
-            }
+            onDismissRequest = { trackingSent = null },
+            title = { Text("Request submitted") },
+            text = { Text("Your tracking code is $code. It is also saved for the Track tab.") },
+            confirmButton = { TextButton(onClick = { trackingSent = null }) { Text("Done") } },
+            dismissButton = { TextButton(onClick = { clipboard.setText(AnnotatedString(code)) }) { Text("Copy code") } }
         )
     }
 
@@ -565,9 +619,9 @@ fun ShopScreen(padding: PaddingValues) {
             GuestOrderStore.add(context.applicationContext, trackingCode)
             ShopCartStore.clear(context.applicationContext)
             showCart = false
-            orderMessage = "Your request has been sent. Tracking code: $trackingCode"
+            trackingSent = trackingCode
         } catch (e: Exception) {
-            error = e.localizedMessage ?: "We couldn't submit your request. Please try again."
+            orderError = e.localizedMessage ?: "We couldn't submit your request. Please try again."
         } finally {
             placingOrder = false
         }
@@ -606,5 +660,14 @@ private fun ShopProductCard(product: ShopProduct, quantityInCart: Int, onClick: 
                 Text(if (quantityInCart > 0) "In your request: $quantityInCart" else "Tap to view options and request", color = Brand.muted, fontSize = 11.sp)
             }
         }
+    }
+}
+
+@Composable
+private fun QuantityStepper(quantity: Int, enabled: Boolean, onChange: (Int) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        TextButton(enabled = enabled, onClick = { onChange(-1) }) { Text("−", fontSize = 20.sp) }
+        Text(quantity.toString(), fontWeight = FontWeight.Bold)
+        TextButton(enabled = enabled, onClick = { onChange(1) }) { Text("+", fontSize = 20.sp) }
     }
 }
