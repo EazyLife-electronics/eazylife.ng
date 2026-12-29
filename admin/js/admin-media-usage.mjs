@@ -75,6 +75,8 @@ function probe(url, timeoutMs = 15000) {
 export async function findBrokenReferences(index, onProgress) {
   const byUrl = new Map();
   for (const uses of index.values()) for (const u of uses) {
+    // Image probing is only valid for image formats, not GLB models or spin JSON.
+    if (/\.(?:glb|spin\.json)(?:[?#]|$)/i.test(u.url)) continue;
     if (!byUrl.has(u.url)) byUrl.set(u.url, []);
     byUrl.get(u.url).push(u);
   }
