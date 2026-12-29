@@ -1,0 +1,29 @@
+name: Media Usage Core Tests
+
+on:
+  push:
+    branches:
+      - recovery/media-usage-protection
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "admin/js/admin-media.mjs"
+      - "admin/js/admin-media-usage.mjs"
+      - "admin/js/image-usage-core.mjs"
+      - "tests/image-usage-core.test.mjs"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test ImageKit usage indexing and unlink planning
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Run image usage core tests
+        run: node tests/image-usage-core.test.mjs
