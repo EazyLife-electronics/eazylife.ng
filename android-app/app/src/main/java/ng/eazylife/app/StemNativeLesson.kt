@@ -218,7 +218,7 @@ private fun CodeBlock(title: String, code: String, note: String?) {
         lineHeight = 16.sp,
         modifier = Modifier
             .fillMaxWidth()
-            .background(Color(0xFF19332F), RoundedCornerShape(12.dp))
+            .background(Color(0xFF1A2E2B), RoundedCornerShape(12.dp))
             .horizontalScroll(rememberScrollState())
             .padding(12.dp)
     )

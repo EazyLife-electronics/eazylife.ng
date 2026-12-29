@@ -25,7 +25,7 @@
 .seq-leds{display:flex;justify-content:center;gap:38px;padding:16px 0}
 .seq-leds>div{display:grid;justify-items:center;gap:8px;font-size:.8rem}
 .seq-led{width:32px;height:32px;border-radius:50%;border:2px solid var(--el-muted);background:var(--el-soft);display:block}
-.seq-led.on{background:#21c77a;border-color:#159b83;box-shadow:0 0 16px #21c77a99}
+.seq-led.on{background:#21c77a;border-color:#007A6B;box-shadow:0 0 16px #21c77a99}
 .seq-counter #seq-count-feedback{text-align:center;font-size:.86rem}
 :root[data-theme="dark"] .seq-grid svg [fill="#dff3eb"]{fill:#21463e}
 :root[data-theme="dark"] .seq-grid svg [fill="#e9e4fa"]{fill:#3a3152}

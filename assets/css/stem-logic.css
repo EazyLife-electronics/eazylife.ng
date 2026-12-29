@@ -15,7 +15,7 @@
 .logic-switches>div{display:grid;gap:8px;min-width:110px}
 .logic-switches span{font-size:.72rem;font-weight:800;letter-spacing:.08em;color:var(--el-muted)}
 .logic-toggle{padding:12px 16px;border:1px solid var(--el-border);border-radius:9px;background:var(--el-soft);color:var(--el-text);font-weight:800;cursor:pointer}
-.logic-toggle[aria-pressed="true"]{background:#159b83;color:#fff;border-color:#159b83}
+.logic-toggle[aria-pressed="true"]{background:#007A6B;color:#fff;border-color:#007A6B}
 .logic-output{padding:16px;border-radius:11px;background:var(--el-soft);margin-top:12px}
 .logic-output small{display:block;color:var(--el-muted);font-weight:800;letter-spacing:.1em}
 .logic-output strong{display:block;font:800 1.7rem Poppins,sans-serif;color:var(--el-teal);margin:5px 0}

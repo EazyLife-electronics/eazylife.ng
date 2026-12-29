@@ -137,7 +137,7 @@ internal fun CombinationalSim() {
         else -> cover.joinToString(" + ") { termText(it) }
     }
     val gray = intArrayOf(0, 1, 3, 2)
-    val colors = listOf(Color(0xFF087F72), Color(0xFFF59E0B), Color(0xFF2563EB), Color(0xFFDC2626))
+    val colors = listOf(Color(0xFF007A6B), Color(0xFFF59E0B), Color(0xFF2563EB), Color(0xFFDC2626))
 
     Text("Tap a cell in the K-map to flip an output, then watch the expression simplify.", color = ToolMuted, fontSize = 12.sp)
     Canvas(

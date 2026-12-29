@@ -79,7 +79,7 @@ async function removeHero(id) {
 function renderHeroList() {
   document.getElementById('heroList').innerHTML = allHeroes.map(h => `
     <div class="bg-white p-4 rounded-2xl border border-gray-100 flex items-center gap-4 shadow-sm">
-      <img src="${h.image ? escapeHtml(h.image) : 'assets/pictures/placeholder.svg'}" class="w-16 h-10 rounded-lg object-cover bg-gray-100 flex-shrink-0">
+      <img src="${h.image ? escapeHtml(h.image) : 'assets/brand/placeholder.svg'}" class="w-16 h-10 rounded-lg object-cover bg-gray-100 flex-shrink-0">
       <div class="flex-grow min-w-0">
         <h4 class="font-bold text-xs text-gray-800 leading-tight truncate">${escapeHtml(h.title)}</h4>
         <p class="text-[10px] text-gray-400 font-bold uppercase">Order ${h.order ?? 0} · ${escapeHtml(h.linkType)} → ${escapeHtml(h.linkValue)}</p>

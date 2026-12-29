@@ -22,7 +22,7 @@
   <meta property="og:description" content="Electronics components, developer-ready laptops, robotics, custom prototyping and hands-on STEM education in Ibadan, Nigeria. Request components and delivery." />
   <meta property="og:url" content="https://eazylife.ng" />
   <meta property="og:type" content="website" />
-  <meta property="og:image" content="https://eazylife.ng/assets/pictures/og-image.png" />
+  <meta property="og:image" content="https://eazylife.ng/og-image.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:locale" content="en_NG" />
@@ -31,12 +31,10 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="EazyLife | Electronics, Robotics & STEM in Ibadan" />
   <meta name="twitter:description" content="Electronics components, developer-ready laptops, robotics, custom prototyping and hands-on STEM education in Ibadan, Nigeria. Request components and delivery." />
-  <meta name="twitter:image" content="https://eazylife.ng/assets/pictures/og-image.png" />
+  <meta name="twitter:image" content="https://eazylife.ng/og-image.jpg" />
   <!-- Canonical -->
   <link rel="canonical" href="https://eazylife.ng/" />
   <!-- Favicon -->
-  <link rel="icon" type="image/png" href="https://eazylife.ng/assets/pictures/icon_dark.png" />
-  <link rel="apple-touch-icon" href="https://eazylife.ng/assets/pictures/icon_dark.png" />
   <!-- Schema.org LocalBusiness structured data -->
   <script type="application/ld+json">
 {
@@ -45,8 +43,8 @@
   "@id": "https://eazylife.ng/#organization",
   "name": "EazyLife Robotics & Electronics Solutions",
   "url": "https://eazylife.ng/",
-  "logo": "https://eazylife.ng/assets/pictures/logo_white.png",
-  "image": "https://eazylife.ng/assets/pictures/og-image.png",
+  "logo": "https://eazylife.ng/assets/brand/horizontal-dark.png",
+  "image": "https://eazylife.ng/og-image.jpg",
   "description": "Electronics components, developer-ready laptops, custom prototyping, embedded systems, robotics and practical STEM education in Ibadan, Nigeria. Customer visits and in-person meetings are arranged by appointment.",
   "telephone": "+2347051548082",
   "email": "damzyeazy@gmail.com",
@@ -229,7 +227,7 @@
     .hero-ctas { display: flex; flex-wrap: wrap; gap: 10px; }
     .hero-ctas { justify-content: center; }
     .hero-ctas .btn-stem-hero {
-      color: #087f72;
+      color: #007A6B;
       background: linear-gradient(135deg, rgba(0,176,155,0.13), rgba(141,198,63,0.17));
       border: 1.5px solid rgba(0,176,155,0.42);
       box-shadow: 0 5px 18px rgba(0,176,155,0.12);
@@ -783,13 +781,14 @@
       }
     }
   </style>
+<link rel="icon" href="favicon.ico" sizes="32x32"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="site.webmanifest"><style>img[src*="brand/horizontal"]{height:30px!important;width:auto!important;max-width:min(170px,36vw)!important;object-fit:contain}</style>
 </head>
 <body>
 
   <!-- NAV -->
   <nav class="nav">
     <div class="nav-inner">
-      <a href="index.html" class="nav-logo"><img id="navLogo" src="assets/pictures/logo_black_transparent.png" alt="EazyLife" style="height:34px;width:auto;display:block;"></a>
+      <a href="index.html" class="nav-logo"><img id="navLogo" src="assets/brand/horizontal-light.svg" alt="EazyLife" style="height:34px;width:auto;display:block;"></a>
         <div class="nav-actions">
         <button id="themeToggle" class="theme-toggle" aria-label="Toggle dark mode" type="button"><i class="fas fa-moon"></i></button>
         
@@ -1144,10 +1143,10 @@
       var logo = document.getElementById('navLogo');
       var toggleIcon = document.querySelector('#themeToggle i');
       if (theme === 'dark') {
-        logo.src = 'assets/pictures/logo_white_transparent.png';
+        logo.src = 'assets/brand/horizontal-dark.svg';
         if (toggleIcon) { toggleIcon.className = 'fas fa-sun'; }
       } else {
-        logo.src = 'assets/pictures/logo_black_transparent.png';
+        logo.src = 'assets/brand/horizontal-light.svg';
         if (toggleIcon) { toggleIcon.className = 'fas fa-moon'; }
       }
     }
@@ -1263,7 +1262,7 @@
         }
         const featured = shuffled.slice(0, 3);
         grid.innerHTML = featured.length ? featured.map(p => {
-          const image = p.coverImage || (Array.isArray(p.images) ? p.images[0] : '') || 'assets/pictures/placeholder.svg';
+          const image = p.coverImage || (Array.isArray(p.images) ? p.images[0] : '') || 'assets/brand/placeholder.svg';
           return `<article class="project-gallery-card">
             <a href="projects.html?id=${encodeURIComponent(p.id)}" aria-label="View ${escapeHtml(p.title || 'engineering project')} details">
               <img src="${escapeHtml(optimizedImageUrl(image,640))}" ${responsiveImageAttrs(image,[320,480,640,960],"(max-width: 720px) 100vw, 33vw")} alt="${escapeHtml(p.title || 'EazyLife engineering project')}" loading="lazy" decoding="async" width="640" height="420">
@@ -1329,7 +1328,7 @@
     function heroSlideHTML(h, decorative) {
       return `
         <a href="${escapeHtml(linkFor(h))}" class="hero-slide"${decorative ? ' aria-hidden="true" tabindex="-1"' : ''}>
-          <img src="${h.image ? escapeHtml(optimizedImageUrl(h.image,960)) : 'assets/pictures/placeholder.svg'}" ${responsiveImageAttrs(h.image,[480,720,960,1200],"(max-width: 720px) 100vw, 280px")} alt="${decorative ? '' : escapeHtml(h.title || '')}" loading="lazy" width="280" height="160">
+          <img src="${h.image ? escapeHtml(optimizedImageUrl(h.image,960)) : 'assets/brand/placeholder.svg'}" ${responsiveImageAttrs(h.image,[480,720,960,1200],"(max-width: 720px) 100vw, 280px")} alt="${decorative ? '' : escapeHtml(h.title || '')}" loading="lazy" width="280" height="160">
           <div class="slide-body">
             <h4>${escapeHtml(h.title || '')}</h4>
             <p>${escapeHtml(h.subtitle || '')}</p>
@@ -1427,7 +1426,7 @@
           return `
             <a href="shop.html?product=${encodeURIComponent(p.id)}" class="product-card">
               <div class="thumb">
-                <img src="${thumb ? escapeHtml(optimizedImageUrl(thumb,320)) : 'assets/pictures/placeholder.svg'}" ${responsiveImageAttrs(thumb,[160,320,480],"(max-width: 720px) 50vw, 25vw")} alt="${escapeHtml(p.name)}" loading="lazy" width="150" height="110">
+                <img src="${thumb ? escapeHtml(optimizedImageUrl(thumb,320)) : 'assets/brand/placeholder.svg'}" ${responsiveImageAttrs(thumb,[160,320,480],"(max-width: 720px) 50vw, 25vw")} alt="${escapeHtml(p.name)}" loading="lazy" width="150" height="110">
                 ${promo ? `<span class="badge-promo">-${Math.round(maxDiscountPercent)}%</span>` : ''}
               </div>
               <div class="cat">${escapeHtml(p.category || '')}</div>

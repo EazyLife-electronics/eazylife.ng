@@ -1,8 +1,8 @@
 /* Module 06: capacitors and energy storage */
 .cel-hero{padding:62px 0 54px;background:linear-gradient(125deg,#e8faf3,#f4fbe9 58%,#eef8f7);color:#183b31;overflow:hidden}
 .cel-hero-inner{display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:40px}
-.cel-hero h1{font:800 clamp(2.7rem,5vw,4.5rem)/1.08 Poppins,sans-serif;letter-spacing:-.055em;margin:17px 0;color:#17382f}
-.cel-hero h1 em{font-style:normal;color:#00a990}.cel-hero p{max-width:650px;color:#59736a;line-height:1.85;margin:0 0 22px}
+.cel-hero h1{font:800 clamp(2.7rem,5vw,4.5rem)/1.08 Poppins,sans-serif;letter-spacing:-.055em;margin:17px 0;color:#1A2E2B}
+.cel-hero h1 em{font-style:normal;color:#00B09B}.cel-hero p{max-width:650px;color:#59736a;line-height:1.85;margin:0 0 22px}
 .cel-hero-art{height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
 .cel-hero-art strong{font:800 .7rem Poppins,sans-serif;letter-spacing:.14em;color:#008d79}.cel-hero-art small{font-size:.6rem;letter-spacing:.12em;color:#70958a}
 .cel-cap-symbol{height:100px;width:180px;display:flex;align-items:center;justify-content:center;gap:12px;position:relative}
@@ -43,7 +43,7 @@
 .cel-readings span,.cel-energy-grid small{display:block;color:var(--el-muted);font-size:.62rem;line-height:1.4}
 .cel-readings strong,.cel-energy-grid b{display:block;font:800 .9rem Poppins,sans-serif;color:var(--el-text);margin-top:5px;overflow-wrap:anywhere}
 .cel-progress-label{display:flex;justify-content:space-between;gap:8px;font-size:.68rem;color:var(--el-muted);margin-bottom:6px}.cel-progress-label b{color:var(--el-teal)}
-.cel-progress{height:9px;border-radius:99px;background:var(--el-soft);overflow:hidden}.cel-progress span{display:block;width:63.2%;height:100%;background:linear-gradient(90deg,#00a990,#9bc64a);border-radius:99px;transition:width .2s}
+.cel-progress{height:9px;border-radius:99px;background:var(--el-soft);overflow:hidden}.cel-progress span{display:block;width:63.2%;height:100%;background:linear-gradient(90deg,#00B09B,#9bc64a);border-radius:99px;transition:width .2s}
 .cel-chart-wrap{margin-top:15px;padding:12px;border:1px solid var(--el-border);border-radius:11px}
 .cel-chart-title{display:flex;justify-content:space-between;gap:10px;align-items:center}.cel-chart-title b{font:700 .75rem Poppins,sans-serif}.cel-chart-title small{font-size:.62rem;color:var(--el-muted)}
 .cel-chart-wrap svg{width:100%;height:auto;display:block;margin-top:8px}

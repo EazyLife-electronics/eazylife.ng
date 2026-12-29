@@ -61,6 +61,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -72,10 +74,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val Teal = Color(0xFF00A991)
-private val TealDark = Color(0xFF087F72)
+private val Teal = Color(0xFF00B09B)
+private val TealDark = Color(0xFF007A6B)
 private val Lime = Color(0xFF8DC63F)
-private val Ink = Color(0xFF19332F)
+private val Ink = Color(0xFF1A2E2B)
 private val Muted = Color(0xFF647873)
 private val Canvas = Color(0xFFF5FBF9)
 
@@ -136,22 +138,11 @@ private fun EazyLifeApp() {
             topBar = {
                 TopAppBar(
                     title = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(
-                                modifier = Modifier
-                                    .size(36.dp)
-                                    .clip(RoundedCornerShape(11.dp))
-                                    .background(Brush.linearGradient(listOf(Teal, Lime))),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(Icons.Default.Bolt, contentDescription = null, tint = Color.White)
-                            }
-                            Spacer(Modifier.width(10.dp))
-                            Column {
-                                Text("EazyLife", fontWeight = FontWeight.ExtraBold, color = Ink, fontSize = 19.sp)
-                                Text("ROBOTS • ELECTRONICS • STEM", fontSize = 8.sp, color = Muted, letterSpacing = 1.sp)
-                            }
-                        }
+                        Image(
+                            painter = painterResource(R.drawable.brand_horizontal),
+                            contentDescription = "EazyLife",
+                            modifier = Modifier.height(32.dp)
+                        )
                     },
                     actions = {
                         IconButton(onClick = { selectedExtra = "account" }) {
@@ -209,7 +200,7 @@ private fun HomeScreen(padding: PaddingValues, selectTab: (Int) -> Unit, openPag
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Brush.linearGradient(listOf(Color(0xFF087F72), Color(0xFF00B09B), Color(0xFF5DAB53))))
+                        .background(Brush.linearGradient(listOf(Color(0xFF007A6B), Color(0xFF00B09B), Color(0xFF5DAB53))))
                         .padding(22.dp)
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {

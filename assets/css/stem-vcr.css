@@ -1,5 +1,5 @@
 /* Voltage, current and resistance module, scoped to this lesson. */
-.vcr-hero{padding:60px 0;background:linear-gradient(125deg,#e8faf4,#f2f9e8 60%,#eaf5f4);color:#17382f}
+.vcr-hero{padding:60px 0;background:linear-gradient(125deg,#e8faf4,#f2f9e8 60%,#eaf5f4);color:#1A2E2B}
 .vcr-hero-inner{display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:35px}
 .vcr-hero h1{font:800 clamp(2.5rem,5.5vw,4.4rem)/1.05 Poppins,sans-serif;letter-spacing:-.045em;margin:14px 0}
 .vcr-hero h1 em{font-style:normal;color:#009d88}.vcr-hero p{max-width:690px;color:#587168;line-height:1.8;font-size:.94rem}

@@ -14,7 +14,7 @@
 .combo-inputs>div{display:grid;gap:8px;min-width:130px;flex:1}
 .combo-inputs span,.combo-result small{font-size:.72rem;font-weight:800;letter-spacing:.08em;color:var(--el-muted)}
 .combo-inputs button{padding:12px;border:1px solid var(--el-border);border-radius:9px;background:var(--el-soft);color:var(--el-text);font-weight:800;cursor:pointer}
-.combo-inputs button[aria-pressed="true"]{background:#159b83;color:#fff;border-color:#159b83}
+.combo-inputs button[aria-pressed="true"]{background:#007A6B;color:#fff;border-color:#007A6B}
 .combo-result{padding:16px;border-radius:11px;background:var(--el-soft);margin-top:12px}
 .combo-result small{display:block}
 .combo-result strong{display:block;font:800 1.7rem Poppins,sans-serif;color:var(--el-teal);margin:5px 0}

@@ -54,9 +54,9 @@ import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.Query
 import kotlinx.coroutines.tasks.await
 
-private val ContentInk = Color(0xFF19332F)
+private val ContentInk = Color(0xFF1A2E2B)
 private val ContentMuted = Color(0xFF647873)
-private val ContentTeal = Color(0xFF087F72)
+private val ContentTeal = Color(0xFF007A6B)
 private val ContentPale = Color(0xFFE5F7F2)
 
 private data class PublicProject(

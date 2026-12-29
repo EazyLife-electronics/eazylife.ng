@@ -1,5 +1,5 @@
 /* Component identification and polarity lesson, scoped to this page. */
-.ci-hero{padding:54px 0;background:linear-gradient(125deg,#e8faf3,#f4fbe9 58%,#eef8f7);color:#17382f}
+.ci-hero{padding:54px 0;background:linear-gradient(125deg,#e8faf3,#f4fbe9 58%,#eef8f7);color:#1A2E2B}
 .ci-hero h1{font:800 clamp(2.3rem,5vw,4rem)/1.1 Poppins,sans-serif;margin:12px 0;letter-spacing:-.04em}
 .ci-hero p{max-width:720px;color:#587168;line-height:1.8}
 .ci-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}

@@ -50,7 +50,7 @@ private val WaterBlue = Color(0xFF69BDE5)
 private val WireGrey = Color(0xFFB8C4C1)
 private val Orange = Color(0xFFF59E0B)
 private val Green = Color(0xFF36A76C)
-private val Dark = Color(0xFF19332F)
+private val Dark = Color(0xFF1A2E2B)
 private val Slate = Color(0xFF475569)
 
 // ---------------------------------------------------------------- infrastructure
@@ -660,7 +660,7 @@ internal fun RadarScene(angle: Int, bearing: Int, distance: Int, hit: Boolean) {
         fun o(x: Float, y: Float) = Offset(x * s, y * s)
         val c = o(310f, 270f)
         val R = 240f * s
-        drawArc(Color(0xFF19332F), 180f, 180f, true, Offset(c.x - R, c.y - R), Size(2 * R, 2 * R))
+        drawArc(Color(0xFF1A2E2B), 180f, 180f, true, Offset(c.x - R, c.y - R), Size(2 * R, 2 * R))
         for (i in 1..4) {
             val r = R * i / 4f
             drawArc(Color(0xFF3F8F7C).copy(alpha = 0.7f), 180f, 180f, false, Offset(c.x - r, c.y - r), Size(2 * r, 2 * r), style = Stroke(1.5f * s))

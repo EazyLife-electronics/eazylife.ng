@@ -1,12 +1,12 @@
 /* Module 05: Diodes and LED Circuits */
-.dle-hero{padding:56px 0;background:linear-gradient(125deg,#e8faf4,#f4f9e9 60%,#eaf5f4);color:#17382f}
+.dle-hero{padding:56px 0;background:linear-gradient(125deg,#e8faf4,#f4f9e9 60%,#eaf5f4);color:#1A2E2B}
 .dle-hero-inner{display:grid;grid-template-columns:1.2fr .8fr;align-items:center;gap:32px}
 .dle-hero h1{font:800 clamp(2.5rem,5.4vw,4.3rem)/1.05 Poppins,sans-serif;letter-spacing:-.045em;margin:14px 0}
 .dle-hero h1 em{font-style:normal;color:#009d88}.dle-hero p{max-width:700px;color:#587168;line-height:1.8;font-size:.94rem}
 .dle-hero-art{height:245px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;color:#31594e;font:800 .72rem Poppins,sans-serif;letter-spacing:.12em}
 .dle-diode-symbol{width:210px;height:65px;position:relative;display:flex;align-items:center;justify-content:center}
 .dle-diode-symbol:before,.dle-diode-symbol:after{content:"";height:4px;width:65px;background:#8c9a91}
-.dle-diode-symbol span{width:0;height:0;border-top:31px solid transparent;border-bottom:31px solid transparent;border-left:70px solid #0a9b86}
+.dle-diode-symbol span{width:0;height:0;border-top:31px solid transparent;border-bottom:31px solid transparent;border-left:70px solid #007A6B}
 .dle-diode-symbol b{height:70px;width:6px;background:#31594e}
 .dle-diode-symbol:after{margin-left:0}
 .dle-soft{background:var(--el-soft)}

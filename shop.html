@@ -6,8 +6,6 @@
     <title>Electronics Components &amp; Laptops in Nigeria | EazyLife</title>
     <meta name="description" content="Shop Arduino boards, sensors, modules and electronics components, plus developer-ready laptops from EazyLife in Ibadan, Nigeria. Request items not listed.">
     <link rel="canonical" href="https://eazylife.ng/shop.html">
-    <link rel="icon" type="image/png" href="assets/pictures/icon_dark.png" />
-    <link rel="apple-touch-icon" href="assets/pictures/icon_dark.png" />
     <script>
         (function () {
             var saved = localStorage.getItem('eazylife-theme');
@@ -17,6 +15,7 @@
     </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>tailwind.config = { darkMode: 'class' }</script>
+<script>tailwind.config=Object.assign(window.tailwind.config||{},{theme:{extend:{colors:{teal:{50:'#E6F7F5',100:'#CCEFEB',200:'#99DFD7',300:'#66D0C3',400:'#33C0AF',500:'#00B09B',600:'#007A6B',700:'#00695C',800:'#0B4A42',900:'#1A2E2B'}}}}})</script>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <style>
@@ -52,12 +51,12 @@
   <meta property="og:description" content="Shop Arduino boards, sensors, modules and electronics components, plus developer-ready laptops from EazyLife in Ibadan, Nigeria. Request items not listed.">
   <meta property="og:url" content="https://eazylife.ng/shop.html">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="https://eazylife.ng/assets/pictures/og-image.png">
+  <meta property="og:image" content="https://eazylife.ng/og-image.jpg">
   <meta property="og:site_name" content="EazyLife Robotics &amp; Electronics Solutions">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Electronics Components & Laptops in Nigeria | EazyLife">
   <meta name="twitter:description" content="Shop Arduino boards, sensors, modules and electronics components, plus developer-ready laptops from EazyLife in Ibadan, Nigeria. Request items not listed.">
-  <meta name="twitter:image" content="https://eazylife.ng/assets/pictures/og-image.png">
+  <meta name="twitter:image" content="https://eazylife.ng/og-image.jpg">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -89,13 +88,14 @@
   ]
 }
 </script>
+<link rel="icon" href="favicon.ico" sizes="32x32"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="site.webmanifest"><style>img[src*="brand/horizontal"]{height:30px!important;width:auto!important;max-width:min(170px,36vw)!important;object-fit:contain}</style>
 </head>
 <body class="bg-gray-50 dark:bg-[#0f1715] pb-24">
 
 <header class="bg-white/90 dark:bg-[#0f1715]/90 backdrop-blur-md border-b dark:border-[#2a3835] sticky top-0 z-50 p-4 shadow-sm">
     <div class="max-w-6xl mx-auto flex justify-between items-center">
         <a href="index.html" class="flex items-center gap-2">
-            <img id="navLogo" src="assets/pictures/logo_black_transparent.png" class="h-9" alt="EazyLife">
+            <img id="navLogo" src="assets/brand/horizontal-light.svg" class="h-9" alt="EazyLife">
         </a>
         <div class="flex items-center gap-2">
             <button id="themeToggle" type="button" aria-label="Toggle dark mode" class="w-10 h-10 rounded-full border border-gray-200 dark:border-[#2a3835] dark:bg-[#182420] flex items-center justify-center text-gray-700 dark:text-gray-200">
@@ -136,7 +136,7 @@
         var isDark = document.documentElement.classList.contains('dark');
         var logo = document.getElementById('navLogo');
         var icon = document.querySelector('#themeToggle i');
-        logo.src = isDark ? 'assets/pictures/logo_white_transparent.png' : 'assets/pictures/logo_black_transparent.png';
+        logo.src = isDark ? 'assets/brand/horizontal-dark.svg' : 'assets/brand/horizontal-light.svg';
         if (icon) icon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
     }
     applyShopThemeVisuals();
@@ -1029,7 +1029,7 @@
             grid.innerHTML += `
                 <div class="product-card bg-white dark:bg-[#182420] dark:border-[#2a3835] p-3 rounded-[24px] shadow-sm flex flex-col">
                     <div class="relative mb-3">
-                        <img src="${thumb ? escapeHtml(optimizedImageUrl(thumb,480)) : 'assets/pictures/placeholder.svg'}" ${responsiveImageAttrs(thumb,[240,360,480,640],"(max-width: 700px) 50vw, 25vw")} alt="Electronics product image" loading="lazy" decoding="async" width="300" height="220" class="h-32 md:h-40 w-full object-contain rounded-xl bg-gray-50 dark:bg-[#1c2925]">
+                        <img src="${thumb ? escapeHtml(optimizedImageUrl(thumb,480)) : 'assets/brand/placeholder.svg'}" ${responsiveImageAttrs(thumb,[240,360,480,640],"(max-width: 700px) 50vw, 25vw")} alt="Electronics product image" loading="lazy" decoding="async" width="300" height="220" class="h-32 md:h-40 w-full object-contain rounded-xl bg-gray-50 dark:bg-[#1c2925]">
                         ${promo ? `<span class="absolute top-1.5 left-1.5 bg-[#00B09B] text-white text-[9px] font-black px-1.5 py-0.5 rounded-md shadow">-${Math.round(maxDiscountPercent)}%</span>` : ''}
                     </div>
                     <span class="text-[9px] font-black uppercase text-teal tracking-wider mb-1">${p.brand ? escapeHtml(p.brand) + ' · ' : ''}${escapeHtml(p.category || '')}</span>
@@ -1146,7 +1146,7 @@
     function updateProductModalPrice() {
         const v = getSelectedVariant();
         const img = document.getElementById('pmImage');
-        const selectedImage = (v && v.image) || (pmProduct.variants[0] && pmProduct.variants[0].image) || 'assets/pictures/placeholder.svg';
+        const selectedImage = (v && v.image) || (pmProduct.variants[0] && pmProduct.variants[0].image) || 'assets/brand/placeholder.svg';
         img.src = optimizedImageUrl(selectedImage, 1000);
 
         const base = variantUnitPrice(v);

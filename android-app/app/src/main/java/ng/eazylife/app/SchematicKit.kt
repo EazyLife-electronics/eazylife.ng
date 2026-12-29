@@ -57,7 +57,7 @@ internal val Live = Color(0xFFF59E0B)
 internal val Grey = Color(0xFFB8C4C1)
 internal val Red = Color(0xFFDC2626)
 internal val Blue = Color(0xFF2563EB)
-internal val PartInk = Color(0xFF19332F)
+internal val PartInk = Color(0xFF1A2E2B)
 
 internal fun rsig(v: Double, d: Int = 2): Double = BigDecimal(v).round(MathContext(d)).toDouble()
 internal fun logVal(x: Float): Double = rsig(10.0.pow(x.toDouble()))

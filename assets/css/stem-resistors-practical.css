@@ -1,5 +1,5 @@
 /* Module 04: Resistors in Practical Circuits */
-.rpc-hero{padding:58px 0;background:linear-gradient(125deg,#e8faf4,#f2f9e8 60%,#eaf5f4);color:#17382f}
+.rpc-hero{padding:58px 0;background:linear-gradient(125deg,#e8faf4,#f2f9e8 60%,#eaf5f4);color:#1A2E2B}
 .rpc-hero-inner{display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:35px}
 .rpc-hero h1{font:800 clamp(2.5rem,5.5vw,4.4rem)/1.05 Poppins,sans-serif;letter-spacing:-.045em;margin:14px 0}
 .rpc-hero h1 em{font-style:normal;color:#009d88}.rpc-hero p{max-width:700px;color:#587168;line-height:1.8;font-size:.94rem}
@@ -85,8 +85,8 @@
 .rpc-divider-diagram figcaption b{color:var(--el-text)}
 .rpc-divider-key{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px;font-size:.67rem;color:var(--el-muted)}
 .rpc-divider-key span{display:inline-flex;align-items:center;gap:7px}
-.rpc-key-node{width:9px;height:9px;border-radius:50%;background:#079b86}
+.rpc-key-node{width:9px;height:9px;border-radius:50%;background:#007A6B}
 .rpc-key-resistor{width:17px;height:9px;border:2px solid #b27a2d;border-radius:2px}
-.rpc-key-ground{width:15px;height:2px;background:#079b86;position:relative}
-.rpc-key-ground:after{content:"";position:absolute;left:4px;top:3px;width:7px;height:2px;background:#079b86}
+.rpc-key-ground{width:15px;height:2px;background:#007A6B;position:relative}
+.rpc-key-ground:after{content:"";position:absolute;left:4px;top:3px;width:7px;height:2px;background:#007A6B}
 @media(max-width:520px){.rpc-divider-diagram{padding:13px 10px}.rpc-divider-diagram-heading{display:grid;gap:3px}.rpc-divider-diagram svg{min-width:0}.rpc-divider-key{gap:9px}}

@@ -302,7 +302,7 @@ function renderProductList() {
   selectAll.indeterminate = selectedVisible > 0 && selectedVisible < visibleIds.length;
 
   document.getElementById('productList').innerHTML = filtered.map(p => {
-    const thumb = (p.variants && p.variants[0] && p.variants[0].image) || 'assets/pictures/placeholder.svg';
+    const thumb = (p.variants && p.variants[0] && p.variants[0].image) || 'assets/brand/placeholder.svg';
     const variantCount = (p.variants || []).length;
     return '<div class="bg-white p-4 rounded-2xl border border-gray-100 flex items-center gap-3 shadow-sm">' +
       '<input type="checkbox" data-select-product="' + escapeHtml(p.id) + '" aria-label="Select ' + escapeHtml(p.name) + '" class="w-5 h-5 flex-shrink-0 accent-red-600" ' + (selectedProductIds.has(p.id) ? 'checked' : '') + '>' +

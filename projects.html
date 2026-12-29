@@ -119,12 +119,12 @@
   <meta property="og:description" content="Explore EazyLife builds in robotics, electronics, embedded systems and custom prototyping, with project photos, design details and practical engineering.">
   <meta property="og:url" content="https://eazylife.ng/projects.html">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="https://eazylife.ng/assets/pictures/og-image.png">
+  <meta property="og:image" content="https://eazylife.ng/og-image.jpg">
   <meta property="og:site_name" content="EazyLife Robotics &amp; Electronics Solutions">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Robotics & Electronics Projects | EazyLife Ibadan">
   <meta name="twitter:description" content="Explore EazyLife builds in robotics, electronics, embedded systems and custom prototyping, with project photos, design details and practical engineering.">
-  <meta name="twitter:image" content="https://eazylife.ng/assets/pictures/og-image.png">
+  <meta name="twitter:image" content="https://eazylife.ng/og-image.jpg">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -160,10 +160,11 @@
   ]
 }
 </script>
+<link rel="icon" href="favicon.ico" sizes="32x32"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="site.webmanifest"><style>img[src*="brand/horizontal"]{height:30px!important;width:auto!important;max-width:min(170px,36vw)!important;object-fit:contain}</style>
 </head>
 <body>
   <nav class="nav"><div class="container nav-inner">
-    <a class="brand" href="index.html"><img data-theme-logo data-theme-logo-light="assets/pictures/logo_black_transparent.png" data-theme-logo-dark="assets/pictures/logo_white_transparent.png" src="assets/pictures/logo_black_transparent.png" alt="EazyLife" style="height:34px;width:auto;display:block"></a>
+    <a class="brand" href="index.html"><img data-theme-logo data-theme-logo-light="assets/brand/horizontal-light.svg" data-theme-logo-dark="assets/brand/horizontal-dark.svg" src="assets/brand/horizontal-light.svg" alt="EazyLife" style="height:34px;width:auto;display:block"></a>
     <div class="nav-actions" id="projectNavActions"><button class="el-theme-toggle" type="button" aria-label="Toggle colour theme"><i class="fas fa-moon"></i></button><button class="project-menu-toggle" id="projectMenuToggle" type="button" aria-label="Open site menu" aria-expanded="false" aria-controls="projectNavActions"><i class="fas fa-bars" aria-hidden="true"></i></button><a class="btn" href="shop.html#cart" aria-label="Shopping basket"><i class="fas fa-shopping-basket"></i></a><a class="btn" href="reviews.html"><i class="fas fa-star"></i> Reviews</a><a class="btn" href="stem-lab.html"><i class="fas fa-flask"></i> STEM Lab</a><a class="btn" href="circuit-studio.html"><i class="fas fa-draw-polygon"></i> Circuit Studio</a><a class="btn" href="stem-electronics-fundamentals.html"><i class="fas fa-book-open"></i> Lessons</a><a class="btn" href="stem-projects.html"><i class="fas fa-microchip"></i> Project Playground</a><a class="btn" href="stem-resistor-colour-code.html"><i class="fas fa-calculator"></i> Tools</a><a class="btn" href="shop.html"><i class="fas fa-shopping-basket"></i> Shop</a><a class="btn" href="track.html" title="Track Order"><i class="fas fa-truck-fast"></i> Track Order</a><a class="btn btn-wa" href="https://wa.me/2347051548082" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a></div>
   </div></nav>
   <header id="pageHeader"><div class="container">
@@ -186,7 +187,7 @@
       return '';
     };
     function projectCard(p) {
-      const image = safeUrl(p.coverImage) || safeUrl(Array.isArray(p.images) ? p.images[0] : '') || 'assets/pictures/placeholder.svg';
+      const image = safeUrl(p.coverImage) || safeUrl(Array.isArray(p.images) ? p.images[0] : '') || 'assets/brand/placeholder.svg';
       const imageCount = [...new Set([p.coverImage, ...(Array.isArray(p.images) ? p.images : [])].map(safeUrl).filter(Boolean))].length;
       const hasVideo = /^https?:\/\//i.test(String(p.videoUrl || '').trim());
       const link = 'projects.html?id=' + encodeURIComponent(p.id);

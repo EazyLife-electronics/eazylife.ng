@@ -59,9 +59,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
 
-private val StemInk = Color(0xFF19332F)
+private val StemInk = Color(0xFF1A2E2B)
 private val StemMuted = Color(0xFF647873)
-private val StemTeal = Color(0xFF087F72)
+private val StemTeal = Color(0xFF007A6B)
 private val StemPale = Color(0xFFE5F7F2)
 private val StemCanvas = Color(0xFFF5FBF9)
 

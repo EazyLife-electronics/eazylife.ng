@@ -370,7 +370,7 @@ fun ShopScreen(padding: PaddingValues) {
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
-                Text("EazyLife Shop", fontSize = 25.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF19332F))
+                Text("EazyLife Shop", fontSize = 25.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF1A2E2B))
                 Text("Browse components, tools and electronics. No account required.", color = Color(0xFF647873), fontSize = 13.sp)
             }
             Button(onClick = { showCart = true }) {
@@ -437,7 +437,7 @@ fun ShopScreen(padding: PaddingValues) {
                     if (image.isNotBlank()) {
                         AsyncImage(model = image, contentDescription = product.name, modifier = Modifier.fillMaxWidth().height(140.dp))
                     }
-                    Text(listOf(product.brand, product.category).filter { it.isNotBlank() }.joinToString(" • "), color = Color(0xFF087F72), fontSize = 12.sp)
+                    Text(listOf(product.brand, product.category).filter { it.isNotBlank() }.joinToString(" • "), color = Color(0xFF007A6B), fontSize = 12.sp)
                     if (product.description.isNotBlank()) Text(product.description, fontSize = 13.sp)
                     Text("Choose an option to add to your request", fontWeight = FontWeight.Bold)
                     product.variants.forEach { variant ->
@@ -448,7 +448,7 @@ fun ShopScreen(padding: PaddingValues) {
                         ) {
                             Column(Modifier.weight(1f)) {
                                 Text(variant.label, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
-                                Text(naira(variant.sellingPrice), color = Color(0xFF087F72), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                Text(naira(variant.sellingPrice), color = Color(0xFF007A6B), fontWeight = FontWeight.Bold, fontSize = 13.sp)
                             }
                             TextButton(onClick = {
                                 val existing = cart.firstOrNull { it.product.id == product.id && it.variant.id == variant.id }
@@ -483,7 +483,7 @@ fun ShopScreen(padding: PaddingValues) {
                                     Column(Modifier.weight(1f)) {
                                         Text(line.product.name, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                         Text("${line.variant.label} · ${naira(line.variant.sellingPrice)}", fontSize = 11.sp)
-                                        Text("Line total: ${naira(line.lineTotal)}", color = Color(0xFF087F72), fontSize = 11.sp)
+                                        Text("Line total: ${naira(line.lineTotal)}", color = Color(0xFF007A6B), fontSize = 11.sp)
                                     }
                                     TextButton(onClick = {
                                         if (line.quantity > 1) {
@@ -596,13 +596,13 @@ private fun ShopProductCard(product: ShopProduct, quantityInCart: Int, onClick: 
                 AsyncImage(model = product.image, contentDescription = product.name, modifier = Modifier.size(92.dp).clip(RoundedCornerShape(12.dp)))
             } else {
                 Box(Modifier.size(92.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFFE5F7F2)), contentAlignment = Alignment.Center) {
-                    Text("EL", color = Color(0xFF087F72), fontWeight = FontWeight.ExtraBold)
+                    Text("EL", color = Color(0xFF007A6B), fontWeight = FontWeight.ExtraBold)
                 }
             }
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(listOf(product.brand, product.category).filter { it.isNotBlank() }.joinToString(" • "), color = Color(0xFF087F72), fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                Text(product.name, color = Color(0xFF19332F), fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                Text(if (product.startingPrice > 0) "From ${naira(product.startingPrice)}" else "Contact for price", color = Color(0xFF19332F), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                Text(listOf(product.brand, product.category).filter { it.isNotBlank() }.joinToString(" • "), color = Color(0xFF007A6B), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Text(product.name, color = Color(0xFF1A2E2B), fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text(if (product.startingPrice > 0) "From ${naira(product.startingPrice)}" else "Contact for price", color = Color(0xFF1A2E2B), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
                 Text(if (quantityInCart > 0) "In your request: $quantityInCart" else "Tap to view options and request", color = Color(0xFF647873), fontSize = 11.sp)
             }
         }

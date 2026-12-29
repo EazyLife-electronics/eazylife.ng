@@ -39,9 +39,9 @@ import kotlin.math.abs
  * Every native tool/simulation screen should reuse these so the app looks consistent.
  */
 
-internal val ToolInk = Color(0xFF19332F)
+internal val ToolInk = Color(0xFF1A2E2B)
 internal val ToolMuted = Color(0xFF647873)
-internal val ToolTeal = Color(0xFF087F72)
+internal val ToolTeal = Color(0xFF007A6B)
 internal val ToolPale = Color(0xFFE5F7F2)
 
 /** Round to [digits] significant digits and drop trailing zeros (4700.0 -> "4700", 0.0300 -> "0.03"). */
