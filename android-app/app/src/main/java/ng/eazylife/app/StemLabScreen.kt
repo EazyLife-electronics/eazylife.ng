@@ -134,7 +134,7 @@ fun StemLabScreen(padding: PaddingValues, onBack: () -> Unit, onOpenPlayground: 
 
         ChallengeCard()
 
-        ToolCard("Explore the playground", "20 more interactive projects: Arduino, robotics, sensors and control systems.") {
+        ToolCard("Explore the playground", "Explore all 54 interactive Arduino project simulations, including robotics, sensors and control systems.") {
             Button(onClick = onOpenPlayground, modifier = Modifier.fillMaxWidth()) { Text("Open Project Playground") }
         }
     }
