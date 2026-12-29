@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "310295030883",
+    "project_id": "eazylife-ng",
+    "storage_bucket": "eazylife-ng.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:310295030883:android:3f1ad7a89b472438995c56",
+        "android_client_info": {
+          "package_name": "com.eazylifeng.eazylife"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "310295030883-qtunsn6885ttpn2spi1mi8mp7i3tio3u.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCIdXCbQlLgE0kQSZ7qfFtAAek2NPBCIBE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "310295030883-qtunsn6885ttpn2spi1mi8mp7i3tio3u.apps.googleusercontent.com",
+            "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
