@@ -76,9 +76,9 @@ private data class ShopVariant(
     val promoPrice: Double,
     val label: String,
     val image: String,
-    val images: List<String>,
-    val spinUrl: String,
-    val modelUrl: String,
+    val images: List<String> = emptyList(),
+    val spinUrl: String = "",
+    val modelUrl: String = ""
     val deliveryFee: Double?,
     val deliveryRoute: String
 ) {
@@ -92,7 +92,7 @@ private data class ShopProduct(
     val brand: String,
     val description: String,
     val image: String,
-    val images: List<String>,
+    val images: List<String> = emptyList(),
     val variants: List<ShopVariant>
 ) {
     val startingPrice: Double get() = variants.map { it.sellingPrice }.filter { it > 0 }.minOrNull() ?: 0.0
