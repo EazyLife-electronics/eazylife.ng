@@ -35,7 +35,7 @@ function variantRowHTML(rowId, v = {}) {
       <div class="mb-3 rounded-lg border border-teal-100 bg-teal-50/50 p-2 space-y-2">
         <label class="block text-[10px] font-black uppercase text-teal-800">Product photos</label>
         <p class="text-[10px] text-gray-600">Add photos from your device or select existing ImageKit photos. The first photo is the main product image.</p>
-        <textarea id="v${rowId}_images" rows="3" placeholder="One image URL per line. Main photo first." class="w-full p-2 bg-white rounded-lg border border-gray-200 text-[10px] outline-none">${escapeHtml([...new Set([...(Array.isArray(v.images) ? v.images : []), ...(v.image ? [v.image] : [])])].join('\n'))}</textarea>
+        <textarea id="v${rowId}_images" rows="3" placeholder="One image URL per line. Main photo first." class="w-full p-2 bg-white rounded-lg border border-gray-200 text-[10px] outline-none">${escapeHtml([...new Set([...(v.image ? [v.image] : []), ...(Array.isArray(v.images) ? v.images : [])])].join('\n'))}</textarea>
         <label class="block text-[10px] text-gray-600">Choose photos from this device
           <input id="v${rowId}_galleryFiles" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple class="block w-full mt-1 text-[10px]">
         </label>
