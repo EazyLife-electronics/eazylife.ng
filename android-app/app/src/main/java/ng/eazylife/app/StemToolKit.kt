@@ -89,8 +89,8 @@ internal fun ToolScaffold(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         TextButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, null); Text(" $backLabel") }
-        Text(title, color = ToolInk, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
-        Text(subtitle, color = ToolMuted, fontSize = 13.sp, lineHeight = 18.sp)
+        Text(title, color = Brand.ink, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
+        Text(subtitle, color = Brand.muted, fontSize = 13.sp, lineHeight = 18.sp)
         content()
     }
 }
@@ -100,11 +100,11 @@ internal fun ToolCard(title: String, description: String? = null, content: @Comp
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White)
+        colors = CardDefaults.cardColors(containerColor = Brand.surface)
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(title, color = ToolInk, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-            if (description != null) Text(description, color = ToolMuted, fontSize = 12.sp, lineHeight = 17.sp)
+            Text(title, color = Brand.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            if (description != null) Text(description, color = Brand.muted, fontSize = 12.sp, lineHeight = 17.sp)
             content()
         }
     }
@@ -132,12 +132,12 @@ internal fun NumberField(
 internal fun ResultTile(label: String, value: String, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
-            .background(ToolPale, RoundedCornerShape(12.dp))
+            .background(Brand.pale, RoundedCornerShape(12.dp))
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
-        Text(label, color = ToolMuted, fontSize = 10.sp)
-        Text(value, color = ToolInk, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Text(label, color = Brand.muted, fontSize = 10.sp)
+        Text(value, color = Brand.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -151,5 +151,5 @@ internal fun ResultRow(a: Pair<String, String>, b: Pair<String, String>) {
 
 @Composable
 internal fun HintText(text: String) {
-    Text(text, color = ToolMuted, fontSize = 12.sp, lineHeight = 17.sp)
+    Text(text, color = Brand.muted, fontSize = 12.sp, lineHeight = 17.sp)
 }

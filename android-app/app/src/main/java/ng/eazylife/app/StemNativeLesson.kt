@@ -98,19 +98,19 @@ internal fun NativeLessonScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
                         (i + 1).toString().padStart(2, '0'),
-                        color = ToolTeal, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp
+                        color = Brand.teal, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Text(c.title, color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                        c.paragraphs.forEach { Text(it, color = ToolInk, fontSize = 13.sp, lineHeight = 19.sp) }
+                        Text(c.title, color = Brand.ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        c.paragraphs.forEach { Text(it, color = Brand.ink, fontSize = 13.sp, lineHeight = 19.sp) }
                     }
                 }
             }
             if (content.callout != null) {
                 Text(
                     content.callout,
-                    color = ToolInk, fontSize = 12.sp, lineHeight = 18.sp,
-                    modifier = Modifier.fillMaxWidth().background(ToolPale, RoundedCornerShape(12.dp)).padding(12.dp)
+                    color = Brand.ink, fontSize = 12.sp, lineHeight = 18.sp,
+                    modifier = Modifier.fillMaxWidth().background(Brand.pale, RoundedCornerShape(12.dp)).padding(12.dp)
                 )
             }
         }
@@ -119,8 +119,8 @@ internal fun NativeLessonScreen(
             ToolCard("Key terms") {
                 content.glossary.forEach { t ->
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(t.term, color = ToolTeal, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                        Text(t.meaning, color = ToolMuted, fontSize = 12.sp, lineHeight = 17.sp)
+                        Text(t.term, color = Brand.teal, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text(t.meaning, color = Brand.muted, fontSize = 12.sp, lineHeight = 17.sp)
                     }
                 }
             }
@@ -140,9 +140,9 @@ internal fun NativeLessonScreen(
                 experiment()
                 if (content.modelCaveat.isNotEmpty()) HintText(content.modelCaveat)
                 if (content.experimentPrompts.isNotEmpty()) {
-                    Text("Experiment prompts", color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    Text("Experiment prompts", color = Brand.ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                     content.experimentPrompts.forEachIndexed { i, p ->
-                        Text("${i + 1}. $p", color = ToolInk, fontSize = 12.sp, lineHeight = 17.sp)
+                        Text("${i + 1}. $p", color = Brand.ink, fontSize = 12.sp, lineHeight = 17.sp)
                     }
                 }
             }
@@ -152,33 +152,33 @@ internal fun NativeLessonScreen(
         if (content.components.isNotEmpty() || content.wiring.isNotEmpty() || content.code != null) {
             ToolCard(content.buildHeading, content.buildIntro) {
                 if (content.components.isNotEmpty()) {
-                    Text("Components", color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                    content.components.forEach { Text("•  $it", color = ToolInk, fontSize = 12.sp, lineHeight = 17.sp) }
+                    Text("Components", color = Brand.ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    content.components.forEach { Text("•  $it", color = Brand.ink, fontSize = 12.sp, lineHeight = 17.sp) }
                 }
                 if (content.safetyNote != null) {
                     Text(
                         content.safetyNote,
-                        color = ToolInk, fontSize = 12.sp, lineHeight = 17.sp,
-                        modifier = Modifier.fillMaxWidth().background(Color(0xFFFFF4D6), RoundedCornerShape(12.dp)).padding(12.dp)
+                        color = Brand.ink, fontSize = 12.sp, lineHeight = 17.sp,
+                        modifier = Modifier.fillMaxWidth().background(Brand.note, RoundedCornerShape(12.dp)).padding(12.dp)
                     )
                 }
                 if (content.wiring.isNotEmpty()) {
-                    Text("Wiring connections", color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    Text("Wiring connections", color = Brand.ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                     content.wiring.forEach { w ->
                         Column(
-                            Modifier.fillMaxWidth().background(ToolPale, RoundedCornerShape(10.dp)).padding(10.dp),
+                            Modifier.fillMaxWidth().background(Brand.pale, RoundedCornerShape(10.dp)).padding(10.dp),
                             verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
-                            Text(w.from, color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                            Text("→ ${w.to}", color = ToolTeal, fontSize = 12.sp)
+                            Text(w.from, color = Brand.ink, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            Text("→ ${w.to}", color = Brand.teal, fontSize = 12.sp)
                         }
                     }
                     if (content.wiringNote != null) HintText(content.wiringNote)
                 }
                 if (content.code != null) CodeBlock("Arduino sketch", content.code, content.codeNote)
                 if (content.observations.isNotEmpty()) {
-                    Text("What you should observe", color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                    content.observations.forEach { Text("•  $it", color = ToolInk, fontSize = 12.sp, lineHeight = 17.sp) }
+                    Text("What you should observe", color = Brand.ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    content.observations.forEach { Text("•  $it", color = Brand.ink, fontSize = 12.sp, lineHeight = 17.sp) }
                 }
             }
         }
@@ -188,8 +188,8 @@ internal fun NativeLessonScreen(
             ToolCard("Troubleshooting guide", "Check the signal path one stage at a time.") {
                 content.troubleshooting.forEach { t ->
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(t.title, color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                        Text(t.body, color = ToolMuted, fontSize = 12.sp, lineHeight = 17.sp)
+                        Text(t.title, color = Brand.ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text(t.body, color = Brand.muted, fontSize = 12.sp, lineHeight = 17.sp)
                     }
                 }
             }
@@ -205,7 +205,7 @@ private fun CodeBlock(title: String, code: String, note: String?) {
     val clipboard = LocalClipboardManager.current
     var copied by remember { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-        Text(title, color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+        Text(title, color = Brand.ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
         TextButton(onClick = { clipboard.setText(AnnotatedString(code)); copied = true }) {
             Text(if (copied) "Copied" else "Copy code")
         }
@@ -229,20 +229,20 @@ private fun CodeBlock(title: String, code: String, note: String?) {
 private fun LessonQuizCard(quiz: LessonQuiz) {
     var answered by remember { mutableStateOf<Int?>(null) }
     ToolCard(quiz.heading, quiz.intro) {
-        Text(quiz.prompt, color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+        Text(quiz.prompt, color = Brand.ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
         quiz.options.forEachIndexed { i, text ->
             val bg = when {
-                answered == null -> Color(0xFFF5FBF9)
-                i == quiz.correctIndex -> Color(0xFFD7F5E6)
-                i == answered -> Color(0xFFFDE2E2)
-                else -> Color(0xFFF5FBF9)
+                answered == null -> Brand.canvas
+                i == quiz.correctIndex -> Brand.correct
+                i == answered -> Brand.wrong
+                else -> Brand.canvas
             }
             Card(
                 modifier = Modifier.fillMaxWidth().clickable(enabled = answered == null) { answered = i },
                 shape = RoundedCornerShape(12.dp),
                 colors = CardDefaults.cardColors(containerColor = bg)
             ) {
-                Text(text, color = ToolInk, fontSize = 13.sp, modifier = Modifier.padding(14.dp))
+                Text(text, color = Brand.ink, fontSize = 13.sp, modifier = Modifier.padding(14.dp))
             }
         }
         HintText(

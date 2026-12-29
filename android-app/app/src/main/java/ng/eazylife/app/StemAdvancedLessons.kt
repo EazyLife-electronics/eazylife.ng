@@ -275,7 +275,7 @@ private fun CapacitorExperiment() {
     ModelMeter("Capacitor voltage", "${"%.2f".format(voltage)} V")
     ModelMeter("Voltage fraction", "${"%.1f".format(fraction * 100f)}%")
     LinearProgressIndicator(progress = { fraction.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth(), color = ToolTeal)
-    Text("Stored charge: ${"%.1f".format(capacitance * voltage)} µC  •  Stored energy: ${"%.2f".format(0.5f * capacitance * 1e-6f * voltage * voltage * 1000f)} mJ", color = ToolMuted, fontSize = 12.sp)
+    Text("Stored charge: ${"%.1f".format(capacitance * voltage)} µC  •  Stored energy: ${"%.2f".format(0.5f * capacitance * 1e-6f * voltage * voltage * 1000f)} mJ", color = Brand.muted, fontSize = 12.sp)
     TextButton(onClick = { resistance = 10f; capacitance = 100f; elapsed = 1f; mode = "Charge" }) { Text("Reset model") }
 }
 
@@ -296,7 +296,7 @@ private fun InductorExperiment() {
     ModelMeter("Final ideal current", "${"%.1f".format(finalMa)} mA")
     ModelMeter("Current now", "${"%.1f".format(current)} mA")
     LinearProgressIndicator(progress = { (current / finalMa.coerceAtLeast(0.001f)).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth(), color = ToolTeal)
-    Text("At 1τ, current reaches about 63.2% of its final value. At 5τ, it is above 99%.", color = ToolMuted, fontSize = 12.sp)
+    Text("At 1τ, current reaches about 63.2% of its final value. At 5τ, it is above 99%.", color = Brand.muted, fontSize = 12.sp)
     TextButton(onClick = { voltage = 5f; resistance = 100f; inductance = 100f; elapsedTau = 1f }) { Text("Reset model") }
 }
 
@@ -319,8 +319,8 @@ private fun TransistorExperiment() {
     val on = control && duty > 0f
     ModelMeter("Switch state", if (on) "Conducting" else "OFF")
     ModelMeter("Average model current", "${"%.0f".format(if (on) loadMa * duty / 100f else 0f)} mA")
-    Text(if (!control) "Control LOW: the switch is off and the load current is zero." else if (on) "Control HIGH: the switch conducts. The load supply, not the microcontroller pin, provides the load current." else "PWM duty is zero, so average load current is zero.", color = ToolMuted, fontSize = 12.sp)
-    Text("Device selection must be based on datasheet ratings, drive voltage, thermal limits and the real load's startup/stall current.", color = ToolInk, fontSize = 12.sp)
+    Text(if (!control) "Control LOW: the switch is off and the load current is zero." else if (on) "Control HIGH: the switch conducts. The load supply, not the microcontroller pin, provides the load current." else "PWM duty is zero, so average load current is zero.", color = Brand.muted, fontSize = 12.sp)
+    Text("Device selection must be based on datasheet ratings, drive voltage, thermal limits and the real load's startup/stall current.", color = Brand.ink, fontSize = 12.sp)
     TextButton(onClick = { device = "MOSFET"; control = true; loadMa = 250f; duty = 70f }) { Text("Reset model") }
 }
 
@@ -345,7 +345,7 @@ private fun OpAmpExperiment() {
     ModelMeter("Ideal gain", "${"%.2f".format(gain)}")
     ModelMeter("Ideal output", "${"%.2f".format(ideal)} V")
     ModelMeter("Limited output", "${"%.2f".format(actual)} V")
-    Text(if (ideal > limit) "The ideal output exceeds the selected positive limit, so the model clips." else "The output is within the illustrative limit. Real device input range and output swing still apply.", color = ToolMuted, fontSize = 12.sp)
+    Text(if (ideal > limit) "The ideal output exceeds the selected positive limit, so the model clips." else "The output is within the illustrative limit. Real device input range and output swing still apply.", color = Brand.muted, fontSize = 12.sp)
     TextButton(onClick = { mode = "Non-inverting"; rf = 10f; rg = 10f; input = 0.6f; limit = 4f }) { Text("Reset model") }
 }
 
@@ -364,11 +364,11 @@ private fun Timer555Experiment() {
     ModelMeter("Frequency", "${"%.2f".format(frequency)} Hz")
     ModelMeter("HIGH / LOW", "${"%.3f".format(high)} s / ${"%.3f".format(low)} s")
     ModelMeter("Duty cycle", "${"%.1f".format(high / period * 100f)}%")
-    Row(Modifier.fillMaxWidth().background(Color(0xFFE5F7F2), RoundedCornerShape(10.dp)).padding(10.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    Row(Modifier.fillMaxWidth().background(Brand.pale, RoundedCornerShape(10.dp)).padding(10.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         Column(Modifier.weight(high / period).background(ToolTeal, RoundedCornerShape(5.dp)).padding(6.dp)) { Text("HIGH", color = Color.White, fontSize = 10.sp) }
-        Column(Modifier.weight(low / period).background(Color(0xFF9ABBB3), RoundedCornerShape(5.dp)).padding(6.dp)) { Text("LOW", color = ToolInk, fontSize = 10.sp) }
+        Column(Modifier.weight(low / period).background(Brand.skeleton, RoundedCornerShape(5.dp)).padding(6.dp)) { Text("LOW", color = Brand.ink, fontSize = 10.sp) }
     }
-    Text("The capacitor charges through RA + RB and discharges through RB. The equations are ideal estimates.", color = ToolMuted, fontSize = 12.sp)
+    Text("The capacitor charges through RA + RB and discharges through RB. The equations are ideal estimates.", color = Brand.muted, fontSize = 12.sp)
     TextButton(onClick = { ra = 10f; rb = 47f; cap = 10f }) { Text("Reset model") }
 }
 
@@ -376,8 +376,8 @@ private fun Timer555Experiment() {
 private fun ModelSlider(label: String, valueLabel: String, value: Float, range: ClosedFloatingPointRange<Float>, onValue: (Float) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(label, color = ToolInk, fontSize = 12.sp)
-            Text(valueLabel, color = ToolTeal, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(label, color = Brand.ink, fontSize = 12.sp)
+            Text(valueLabel, color = Brand.teal, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
         Slider(value = value, onValueChange = onValue, valueRange = range)
     }
@@ -385,8 +385,8 @@ private fun ModelSlider(label: String, valueLabel: String, value: Float, range: 
 
 @Composable
 private fun ModelMeter(label: String, value: String) {
-    Row(Modifier.fillMaxWidth().background(Color(0xFFF0F7F5), RoundedCornerShape(9.dp)).padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, color = ToolMuted, fontSize = 12.sp)
-        Text(value, color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+    Row(Modifier.fillMaxWidth().background(Brand.pale, RoundedCornerShape(9.dp)).padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(label, color = Brand.muted, fontSize = 12.sp)
+        Text(value, color = Brand.ink, fontWeight = FontWeight.Bold, fontSize = 12.sp)
     }
 }

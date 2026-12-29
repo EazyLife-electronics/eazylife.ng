@@ -149,7 +149,7 @@ private fun RcSim() {
     }
 
     // v(t) plot with the τ marker
-    Canvas(Modifier.fillMaxWidth().aspectRatio(620f / 200f)) {
+    Canvas(Modifier.fillMaxWidth().paper().aspectRatio(620f / 200f)) {
         val s = size.width / 620f
         plotBox(s, 56f, 14f, 540f, 150f)
         val fn: (Float) -> Float = { u -> if (charging) 1f - exp(-5f * u) else exp(-5f * u) }
@@ -236,7 +236,7 @@ private fun RlSim() {
         }
     }
 
-    Canvas(Modifier.fillMaxWidth().aspectRatio(620f / 200f)) {
+    Canvas(Modifier.fillMaxWidth().paper().aspectRatio(620f / 200f)) {
         val s = size.width / 620f
         plotBox(s, 56f, 14f, 540f, 150f)
         val fn: (Float) -> Float = { u -> if (rising) 1f - exp(-5f * u) else exp(-5f * u) }
@@ -324,7 +324,7 @@ private fun TransistorSim() {
     }
 
     // transfer characteristic: collector current against input voltage
-    Canvas(Modifier.fillMaxWidth().aspectRatio(620f / 200f)) {
+    Canvas(Modifier.fillMaxWidth().paper().aspectRatio(620f / 200f)) {
         val s = size.width / 620f
         plotBox(s, 56f, 14f, 540f, 150f)
         val icFor: (Double) -> Double = { v -> val b = if (v > vbe) (v - vbe) / rb else 0.0; min(beta * b, icSat) }

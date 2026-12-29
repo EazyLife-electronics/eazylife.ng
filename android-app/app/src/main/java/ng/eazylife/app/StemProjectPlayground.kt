@@ -112,12 +112,12 @@ internal fun StemProjectPlaygroundScreen(
         scrollState = hubScroll
     ) {
         ToolCard("Your virtual workbench", "All 20 Arduino projects are native, animated simulations. Change an input and watch the circuit respond. Each is a simplified teaching model, not an exact hardware emulator.") {
-            Text("CHOOSE A PROJECT", color = ToolTeal, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            Text("CHOOSE A PROJECT", color = Brand.teal, fontSize = 10.sp, fontWeight = FontWeight.Bold)
             arduinoProjects.forEach { project ->
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(13.dp),
-                    colors = CardDefaults.cardColors(containerColor = ToolPale),
+                    colors = CardDefaults.cardColors(containerColor = Brand.pale),
                     onClick = {
                         if (project.native) selected = project.number
                         else onOpenLegacy("https://eazylife.ng/stem-projects.html#${project.slug}")
@@ -129,16 +129,16 @@ internal fun StemProjectPlaygroundScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Box(
-                            modifier = Modifier.size(36.dp).background(Color.White, CircleShape),
+                            modifier = Modifier.size(36.dp).background(Brand.surface, CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(project.number.toString().padStart(2, '0'), color = ToolTeal, fontWeight = FontWeight.ExtraBold)
+                            Text(project.number.toString().padStart(2, '0'), color = Brand.teal, fontWeight = FontWeight.ExtraBold)
                         }
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(project.title, color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                            Text(project.category, color = ToolMuted, fontSize = 10.sp)
+                            Text(project.title, color = Brand.ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Text(project.category, color = Brand.muted, fontSize = 10.sp)
                         }
-                        Text(if (project.native) "NATIVE  ›" else "OPEN  ›", color = ToolTeal, fontWeight = FontWeight.Bold, fontSize = 10.sp)
+                        Text(if (project.native) "NATIVE  ›" else "OPEN  ›", color = Brand.teal, fontWeight = FontWeight.Bold, fontSize = 10.sp)
                     }
                 }
             }
@@ -164,11 +164,11 @@ private fun SimulationScaffold(
         ToolCard("Simulation sound") {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 Column(Modifier.weight(1f)) {
-                    Text(if (soundEnabled) "Speaker enabled" else "Sound muted", color = ToolInk, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                    Text("Uses your phone's media volume", color = ToolMuted, fontSize = 11.sp)
+                    Text(if (soundEnabled) "Speaker enabled" else "Sound muted", color = Brand.ink, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                    Text("Uses your phone's media volume", color = Brand.muted, fontSize = 11.sp)
                 }
                 TextButton(onClick = { soundEnabled = !soundEnabled }) {
-                    Text(if (soundEnabled) "🔊 Sound ON" else "🔇 Muted")
+                    Text(if (soundEnabled) "🔊 Sound ON" else "🔇 Brand.muted")
                 }
             }
         }
@@ -180,7 +180,7 @@ private fun SimulationScaffold(
 private fun ScenePanel(title: String, status: String, content: @Composable () -> Unit) {
     ToolCard(title, status) {
         Box(
-            modifier = Modifier.fillMaxWidth().background(Color(0xFFEDF5F2), RoundedCornerShape(15.dp)).padding(14.dp),
+            modifier = Modifier.fillMaxWidth().background(Brand.pale, RoundedCornerShape(15.dp)).padding(14.dp),
             contentAlignment = Alignment.Center
         ) { content() }
     }
@@ -189,26 +189,26 @@ private fun ScenePanel(title: String, status: String, content: @Composable () ->
 @Composable
 private fun SceneNode(label: String, symbol: String, active: Boolean = false) {
     Column(
-        modifier = Modifier.background(if (active) Color(0xFFD6F4E7) else Color.White, RoundedCornerShape(12.dp)).padding(10.dp),
+        modifier = Modifier.background(if (active) Brand.correct else Brand.surface, RoundedCornerShape(12.dp)).padding(10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Text(symbol, fontSize = 26.sp)
-        Text(label, color = ToolInk, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-        Text(if (active) "ACTIVE" else "IDLE", color = if (active) ToolTeal else ToolMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+        Text(label, color = Brand.ink, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+        Text(if (active) "ACTIVE" else "IDLE", color = if (active) Brand.teal else Brand.muted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
     }
 }
 
 @Composable
 private fun SceneArrow() {
-    Text("→", color = ToolTeal, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+    Text("→", color = Brand.teal, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
 }
 
 @Composable
 private fun StateLine(label: String, value: String) {
     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, color = ToolMuted, fontSize = 12.sp)
-        Text(value, color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+        Text(label, color = Brand.muted, fontSize = 12.sp)
+        Text(value, color = Brand.ink, fontWeight = FontWeight.Bold, fontSize = 12.sp)
     }
 }
 
@@ -231,14 +231,14 @@ private fun PirMotionSimulation(padding: androidx.compose.foundation.layout.Padd
             StateLine("PIR output", if (active) "HIGH · MOTION" else "LOW · NO MOTION")
             StateLine("LED / buzzer", if (active) "ON" else "OFF")
             StateLine("Hold time", "$hold seconds")
-            Text("Output hold time", color = ToolInk, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+            Text("Output hold time", color = Brand.ink, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
             Slider(hold.toFloat(), { hold = it.roundToInt().coerceIn(2, 15) }, valueRange = 2f..15f)
             Button(onClick = { movement++; active = true }, modifier = Modifier.fillMaxWidth()) { Text("Make person move") }
             TextButton(onClick = { active = false; hold = 5 }) { Text("Reset simulation") }
             HintText("Each movement retriggers the simplified hold timer. Real PIR modules detect changes in infrared energy; they do not identify a person.")
         }
         ToolCard("Arduino logic") {
-            Text("if (motionDetected) { digitalWrite(LED, HIGH); digitalWrite(BUZZER, HIGH); } else { digitalWrite(LED, LOW); digitalWrite(BUZZER, LOW); }", color = ToolInk, fontSize = 11.sp, lineHeight = 17.sp)
+            Text("if (motionDetected) { digitalWrite(LED, HIGH); digitalWrite(BUZZER, HIGH); } else { digitalWrite(LED, LOW); digitalWrite(BUZZER, LOW); }", color = Brand.ink, fontSize = 11.sp, lineHeight = 17.sp)
         }
     }
 }
@@ -259,7 +259,7 @@ private fun DigitalIoSimulation(padding: androidx.compose.foundation.layout.Padd
             TextButton(onClick = { pressed = false }) { Text("Release button / reset") }
             HintText("This model assumes an external pull-down arrangement: pressed = HIGH, released = LOW. An INPUT_PULLUP circuit uses the opposite logic.")
         }
-        ToolCard("Arduino logic") { Text("int buttonState = digitalRead(2);\ndigitalWrite(13, buttonState);", color = ToolInk, fontSize = 12.sp) }
+        ToolCard("Arduino logic") { Text("int buttonState = digitalRead(2);\ndigitalWrite(13, buttonState);", color = Brand.ink, fontSize = 12.sp) }
     }
 }
 
@@ -273,7 +273,7 @@ private fun PotentiometerSimulation(padding: androidx.compose.foundation.layout.
             PotentiometerScene(position)
         }
         ToolCard("Adjust the potentiometer") {
-            Text("Position · $position%", color = ToolInk, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+            Text("Position · $position%", color = Brand.ink, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
             Slider(position.toFloat(), { position = it.roundToInt() }, valueRange = 0f..100f)
             StateLine("analogRead(A0)", "$raw / 1023")
             StateLine("analogWrite(PWM)", "$pwm / 255")
@@ -281,7 +281,7 @@ private fun PotentiometerSimulation(padding: androidx.compose.foundation.layout.
             TextButton(onClick = { position = 50 }) { Text("Reset to 50%") }
             HintText("On an Arduino Uno, analogRead() is 10-bit (0–1023). analogWrite() uses an 8-bit PWM value (0–255) on supported pins.")
         }
-        ToolCard("Arduino logic") { Text("int sensor = analogRead(A0);\nint brightness = map(sensor, 0, 1023, 0, 255);\nanalogWrite(9, brightness);", color = ToolInk, fontSize = 12.sp) }
+        ToolCard("Arduino logic") { Text("int sensor = analogRead(A0);\nint brightness = map(sensor, 0, 1023, 0, 255);\nanalogWrite(9, brightness);", color = Brand.ink, fontSize = 12.sp) }
     }
 }
 
@@ -301,7 +301,7 @@ private fun FlameAlarmSimulation(padding: androidx.compose.foundation.layout.Pad
             TextButton(onClick = { intensity = 0 }) { Text("Reset simulation") }
             HintText("Learning model only. Real fire detection requires certified smoke/heat systems and correct installation. Never test a sensor with an open flame.")
         }
-        ToolCard("Arduino logic") { Text("if (flameSignal >= threshold) {\n  digitalWrite(BUZZER, HIGH);\n} else {\n  digitalWrite(BUZZER, LOW);\n}", color = ToolInk, fontSize = 12.sp) }
+        ToolCard("Arduino logic") { Text("if (flameSignal >= threshold) {\n  digitalWrite(BUZZER, HIGH);\n} else {\n  digitalWrite(BUZZER, LOW);\n}", color = Brand.ink, fontSize = 12.sp) }
     }
 }
 
@@ -317,16 +317,16 @@ private fun GasAlarmSimulation(padding: androidx.compose.foundation.layout.Paddi
             GasScene(gas, threshold, alarm)
         }
         ToolCard("Adjust the simulated readings") {
-            Text("Gas concentration · $gas ppm (illustrative)", color = ToolInk, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+            Text("Gas concentration · $gas ppm (illustrative)", color = Brand.ink, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
             Slider(gas.toFloat(), { gas = it.roundToInt().coerceIn(100, 2000) }, valueRange = 100f..2000f)
-            Text("Alarm threshold · $threshold ppm", color = ToolInk, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+            Text("Alarm threshold · $threshold ppm", color = Brand.ink, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
             Slider(threshold.toFloat(), { threshold = (it / 50f).roundToInt() * 50 }, valueRange = 300f..1500f)
             StateLine("Illustrative ADC", "$adc / 1023")
             StateLine("Buzzer", if (alarm) "ON · ALERT" else "OFF")
             TextButton(onClick = { gas = 100; threshold = 600 }) { Text("Reset simulation") }
             HintText("MQ-2 sensors need warm-up and calibration. These ppm values are illustrative, not calibrated measurements. Do not use this model or an uncalibrated MQ-2 as a life-safety detector.")
         }
-        ToolCard("Arduino logic") { Text("int reading = analogRead(A0);\nif (reading >= alarmThreshold) {\n  digitalWrite(BUZZER, HIGH);\n}", color = ToolInk, fontSize = 12.sp) }
+        ToolCard("Arduino logic") { Text("int reading = analogRead(A0);\nif (reading >= alarmThreshold) {\n  digitalWrite(BUZZER, HIGH);\n}", color = Brand.ink, fontSize = 12.sp) }
     }
 }
 
@@ -343,14 +343,14 @@ private fun TankPumpSimulation(padding: androidx.compose.foundation.layout.Paddi
             TankPumpScene(level, low, high, pumpOn)
         }
         ToolCard("Adjust tank and thresholds") {
-            Text("Tank level · $level%", color = ToolInk, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+            Text("Tank level · $level%", color = Brand.ink, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
             Slider(level.toFloat(), { v ->
                 level = v.roundToInt()
                 if (auto) { if (level <= low) pumpOn = true; if (level >= high) pumpOn = false }
             }, valueRange = 0f..100f)
-            Text("Pump ON below · $low%", color = ToolInk, fontSize = 12.sp)
+            Text("Pump ON below · $low%", color = Brand.ink, fontSize = 12.sp)
             Slider(low.toFloat(), { low = it.roundToInt().coerceIn(10, 60); if (auto && level <= low) pumpOn = true }, valueRange = 10f..60f)
-            Text("Pump OFF at · $high%", color = ToolInk, fontSize = 12.sp)
+            Text("Pump OFF at · $high%", color = Brand.ink, fontSize = 12.sp)
             Slider(high.toFloat(), { high = it.roundToInt().coerceIn(low + 5, 100); if (level >= high) pumpOn = false }, valueRange = (low + 5).toFloat()..100f)
             StateLine("Operating mode", if (auto) "AUTOMATIC" else "MANUAL / HOLD")
             StateLine("Pump output", if (pumpOn) "ON · FILLING" else "OFF")
@@ -373,12 +373,12 @@ private fun SmartValveSimulation(padding: androidx.compose.foundation.layout.Pad
             SmartValveScene(moisture, threshold, valveOpen)
         }
         ToolCard("Control the watering system") {
-            Text("Soil moisture · $moisture%", color = ToolInk, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            Text("Soil moisture · $moisture%", color = Brand.ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             Slider(moisture.toFloat(), { v ->
                 moisture = v.roundToInt()
                 if (automatic) { if (moisture < threshold) valveOpen = true; if (moisture >= (threshold + 15).coerceAtMost(100)) valveOpen = false }
             }, valueRange = 0f..100f)
-            Text("Open valve below · $threshold%", color = ToolInk, fontSize = 12.sp)
+            Text("Open valve below · $threshold%", color = Brand.ink, fontSize = 12.sp)
             Slider(threshold.toFloat(), { threshold = it.roundToInt().coerceIn(10, 70); if (automatic && moisture < threshold) valveOpen = true }, valueRange = 10f..70f)
             StateLine("Mode", if (automatic) "AUTOMATIC" else "MANUAL")
             StateLine("Valve", if (valveOpen) "OPEN · WATERING" else "CLOSED")
@@ -400,9 +400,9 @@ private fun WeatherStationSimulation(padding: androidx.compose.foundation.layout
             WeatherScene(temperature, humidity)
         }
         ToolCard("Change the environment") {
-            Text("Temperature · $temperature°C", color = ToolInk, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            Text("Temperature · $temperature°C", color = Brand.ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             Slider(temperature.toFloat(), { temperature = it.roundToInt() }, valueRange = 0f..50f)
-            Text("Relative humidity · $humidity%", color = ToolInk, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            Text("Relative humidity · $humidity%", color = Brand.ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             Slider(humidity.toFloat(), { humidity = it.roundToInt() }, valueRange = 10f..100f)
             StateLine("Sensor", "DHT22")
             StateLine("LCD line 1", "Temp: $temperature C")
@@ -424,9 +424,9 @@ private fun NightLightSimulation(padding: androidx.compose.foundation.layout.Pad
             NightLightScene(light, threshold, lampOn)
         }
         ToolCard("Adjust light level") {
-            Text("Ambient light · $light%", color = ToolInk, fontSize = 12.sp)
+            Text("Ambient light · $light%", color = Brand.ink, fontSize = 12.sp)
             Slider(light.toFloat(), { light = it.roundToInt() }, valueRange = 0f..100f)
-            Text("Darkness threshold · $threshold%", color = ToolInk, fontSize = 12.sp)
+            Text("Darkness threshold · $threshold%", color = Brand.ink, fontSize = 12.sp)
             Slider(threshold.toFloat(), { threshold = it.roundToInt() }, valueRange = 5f..80f)
             StateLine("ADC reading", "$adc / 1023")
             StateLine("Night light", if (lampOn) "ON" else "OFF")
@@ -501,9 +501,9 @@ private fun TankOverflowSimulation(padding: androidx.compose.foundation.layout.P
             TankOverflowScene(level, threshold, alarm)
         }
         ToolCard("Set the alarm level") {
-            Text("Tank water level · $level%", color = ToolInk, fontSize = 12.sp)
+            Text("Tank water level · $level%", color = Brand.ink, fontSize = 12.sp)
             Slider(level.toFloat(), { level = it.roundToInt() }, valueRange = 0f..100f)
-            Text("Alarm threshold · $threshold%", color = ToolInk, fontSize = 12.sp)
+            Text("Alarm threshold · $threshold%", color = Brand.ink, fontSize = 12.sp)
             Slider(threshold.toFloat(), { threshold = it.roundToInt().coerceIn(50, 100) }, valueRange = 50f..100f)
             StateLine("Alarm output", if (alarm) "ON · HIGH LEVEL" else "OFF")
             TextButton(onClick = { level = 65; threshold = 90 }) { Text("Reset simulation") }
@@ -523,11 +523,11 @@ private fun UltrasonicRadarSimulation(padding: androidx.compose.foundation.layou
             RadarScene(angle, bearing, distance, hit)
         }
         ToolCard("Aim the sensor") {
-            Text("Servo angle · $angle°", color = ToolInk, fontSize = 12.sp)
+            Text("Servo angle · $angle°", color = Brand.ink, fontSize = 12.sp)
             Slider(angle.toFloat(), { angle = it.roundToInt() }, valueRange = 0f..180f)
-            Text("Target bearing · $bearing°", color = ToolInk, fontSize = 12.sp)
+            Text("Target bearing · $bearing°", color = Brand.ink, fontSize = 12.sp)
             Slider(bearing.toFloat(), { bearing = it.roundToInt() }, valueRange = 0f..180f)
-            Text("Target distance · $distance cm", color = ToolInk, fontSize = 12.sp)
+            Text("Target distance · $distance cm", color = Brand.ink, fontSize = 12.sp)
             Slider(distance.toFloat(), { distance = it.roundToInt() }, valueRange = 15f..200f)
             StateLine("Echo", if (hit) "DETECTED" else "NO ECHO")
             StateLine("Measured range", if (hit) "$distance cm" else "—")
@@ -549,7 +549,7 @@ private fun ParkingAssistantSimulation(padding: androidx.compose.foundation.layo
             ParkingScene(distance)
         }
         ToolCard("Move the virtual car") {
-            Text("Distance to obstacle · $distance cm", color = ToolInk, fontSize = 12.sp)
+            Text("Distance to obstacle · $distance cm", color = Brand.ink, fontSize = 12.sp)
             Slider(distance.toFloat(), { distance = it.roundToInt() }, valueRange = 2f..150f)
             StateLine("Echo time", "${"%.2f".format(echo)} ms")
             StateLine("Warning", if (danger) "STOP" else if (caution) "CAUTION" else "SAFE")
@@ -571,9 +571,9 @@ private fun TemperatureFanSimulation(padding: androidx.compose.foundation.layout
             FanScene(temperature, setpoint, pwm)
         }
         ToolCard("Adjust temperature control") {
-            Text("Room temperature · $temperature°C", color = ToolInk, fontSize = 12.sp)
+            Text("Room temperature · $temperature°C", color = Brand.ink, fontSize = 12.sp)
             Slider(temperature.toFloat(), { temperature = it.roundToInt() }, valueRange = 15f..45f)
-            Text("Fan setpoint · $setpoint°C", color = ToolInk, fontSize = 12.sp)
+            Text("Fan setpoint · $setpoint°C", color = Brand.ink, fontSize = 12.sp)
             Slider(setpoint.toFloat(), { setpoint = it.roundToInt() }, valueRange = 18f..35f)
             StateLine("PWM output", "$pwm%")
             StateLine("Motor state", if (pwm > 0) "ON" else "OFF")
@@ -611,7 +611,7 @@ private fun LineFollowerSimulation(padding: androidx.compose.foundation.layout.P
             StateLine("Left motor", "$leftMotor%")
             StateLine("Controller action", action)
             StateLine("Right motor", "$rightMotor%")
-            Text(explanation, color = ToolMuted, fontSize = 12.sp, lineHeight = 18.sp)
+            Text(explanation, color = Brand.muted, fontSize = 12.sp, lineHeight = 18.sp)
             TextButton(onClick = { left = false; right = false }) { Text("Reset sensors") }
             HintText("This is a basic two-sensor truth-table model. A real robot may need calibrated thresholds and more sensors for smoother curves. Some modules have inverted logic.")
         }
@@ -629,9 +629,9 @@ private fun StepperPositionSimulation(padding: androidx.compose.foundation.layou
             StepperScene(position, target, mode)
         }
         ToolCard("Set the movement") {
-            Text("Target angle · $target°", color = ToolInk, fontSize = 12.sp)
+            Text("Target angle · $target°", color = Brand.ink, fontSize = 12.sp)
             Slider(target.toFloat(), { target = it.roundToInt() }, valueRange = -180f..180f)
-            Text("Step resolution", color = ToolInk, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            Text("Step resolution", color = Brand.ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             listOf(1, 2, 4, 8).forEach { m ->
                 Button(onClick = { mode = m }, modifier = Modifier.fillMaxWidth(), enabled = mode != m) {
                     Text(when (m) { 1 -> "Full step · 200/rev"; 2 -> "Half step · 400/rev"; 4 -> "Quarter step · 800/rev"; else -> "Eighth step · 1600/rev" })
@@ -689,9 +689,9 @@ private fun BatteryMonitorSimulation(padding: androidx.compose.foundation.layout
             BatteryScene(volts, amps, divider, adc, percent, low, warning)
         }
         ToolCard("Change battery conditions") {
-            Text("Battery voltage · ${"%.1f".format(volts)} V", color = ToolInk, fontSize = 12.sp)
+            Text("Battery voltage · ${"%.1f".format(volts)} V", color = Brand.ink, fontSize = 12.sp)
             Slider(voltage.toFloat(), { voltage = (it / 1f).roundToInt() }, valueRange = 90f..126f)
-            Text("Load current · ${"%.1f".format(amps)} A", color = ToolInk, fontSize = 12.sp)
+            Text("Load current · ${"%.1f".format(amps)} A", color = Brand.ink, fontSize = 12.sp)
             Slider(current.toFloat(), { current = it.roundToInt() }, valueRange = 0f..50f)
             StateLine("Divider output (3:1)", "${"%.2f".format(divider)} V")
             StateLine("ADC reading (5 V ref)", "$adc / 1023")
@@ -714,9 +714,9 @@ private fun EncoderSpeedSimulation(padding: androidx.compose.foundation.layout.P
             EncoderScene(rpm, ppr, hz)
         }
         ToolCard("Adjust encoder inputs") {
-            Text("Motor speed · $rpm RPM", color = ToolInk, fontSize = 12.sp)
+            Text("Motor speed · $rpm RPM", color = Brand.ink, fontSize = 12.sp)
             Slider(rpm.toFloat(), { rpm = it.roundToInt() }, valueRange = 0f..300f)
-            Text("Encoder resolution", color = ToolInk, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            Text("Encoder resolution", color = Brand.ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             listOf(10, 20, 40, 60, 100, 200).forEach { value ->
                 Button(onClick = { ppr = value }, modifier = Modifier.fillMaxWidth(), enabled = ppr != value) { Text("$value pulses / revolution") }
             }

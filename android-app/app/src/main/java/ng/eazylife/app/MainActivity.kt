@@ -1,8 +1,14 @@
 package ng.eazylife.app
 
-import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import android.os.SystemClock
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -33,7 +39,6 @@ import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Memory
-import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.LocalShipping
 import androidx.compose.material.icons.filled.ShoppingBag
@@ -45,11 +50,9 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -74,12 +77,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val Teal = Color(0xFF00B09B)
-private val TealDark = Color(0xFF007A6B)
-private val Lime = Color(0xFF8DC63F)
-private val Ink = Color(0xFF1A2E2B)
-private val Muted = Color(0xFF647873)
-private val Canvas = Color(0xFFF5FBF9)
+private val HeroTeal = Color(0xFF007A6B)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -100,6 +98,8 @@ private fun EazyLifeApp() {
     val context = LocalContext.current
     val activity = context as? ComponentActivity
     val screenStateHolder = rememberSaveableStateHolder()
+    var themeMode by remember { mutableStateOf(ThemeStore.load(context)) }
+    var themeMenuOpen by remember { mutableStateOf(false) }
     val tabs = listOf(
         AppTab("Home", Icons.Default.Home),
         AppTab("Shop", Icons.Default.ShoppingBag),
@@ -108,16 +108,7 @@ private fun EazyLifeApp() {
         AppTab("Track", Icons.Default.LocalShipping)
     )
 
-    MaterialTheme(
-        colorScheme = androidx.compose.material3.lightColorScheme(
-            primary = TealDark,
-            secondary = Lime,
-            background = Canvas,
-            surface = Color.White,
-            onPrimary = Color.White,
-            onSurface = Ink
-        )
-    ) {
+    EazyTheme(themeMode) {
         BackHandler {
             when {
                 selectedExtra != null -> selectedExtra = null
@@ -134,32 +125,63 @@ private fun EazyLifeApp() {
             }
         }
         Scaffold(
-            containerColor = Canvas,
+            containerColor = Brand.canvas,
             topBar = {
                 TopAppBar(
                     title = {
                         Image(
-                            painter = painterResource(R.drawable.brand_horizontal),
+                            painter = painterResource(if (Brand.dark) R.drawable.brand_horizontal_dark else R.drawable.brand_horizontal),
                             contentDescription = "EazyLife",
                             modifier = Modifier.height(32.dp)
                         )
                     },
-                    actions = {
-                        IconButton(onClick = { selectedExtra = "account" }) {
-                            Icon(Icons.Default.AccountCircle, contentDescription = "Your account", tint = TealDark, modifier = Modifier.size(28.dp))
+                    navigationIcon = {
+                        if (selectedExtra != null) {
+                            IconButton(onClick = { selectedExtra = null }) {
+                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Brand.teal)
+                            }
                         }
                     },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Canvas)
+                    actions = {
+                        Box {
+                            IconButton(onClick = { themeMenuOpen = true }) {
+                                Icon(
+                                    if (Brand.dark) Icons.Default.DarkMode else Icons.Default.LightMode,
+                                    contentDescription = "Change theme",
+                                    tint = Brand.teal
+                                )
+                            }
+                            DropdownMenu(expanded = themeMenuOpen, onDismissRequest = { themeMenuOpen = false }) {
+                                ThemeMode.entries.forEach { mode ->
+                                    DropdownMenuItem(
+                                        text = { Text(mode.label) },
+                                        trailingIcon = {
+                                            if (mode == themeMode) Icon(Icons.Default.Check, contentDescription = "Selected", tint = Brand.teal)
+                                        },
+                                        onClick = {
+                                            themeMode = mode
+                                            ThemeStore.save(context, mode)
+                                            themeMenuOpen = false
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                        IconButton(onClick = { selectedExtra = "account" }) {
+                            Icon(Icons.Default.AccountCircle, contentDescription = "Your account", tint = Brand.teal, modifier = Modifier.size(28.dp))
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Brand.canvas)
                 )
             },
             bottomBar = {
-                NavigationBar(containerColor = Color.White) {
+                NavigationBar(containerColor = Brand.surface) {
                     tabs.forEachIndexed { index, tab ->
                         NavigationBarItem(
                             selected = selectedTab == index,
                             onClick = { selectedExtra = null; selectedTab = index },
                             icon = { Icon(tab.icon, contentDescription = tab.label) },
-                            label = { Text(tab.label, fontSize = 10.sp) }
+                            label = { Text(tab.label, fontSize = 11.sp, maxLines = 1) }
                         )
                     }
                 }
@@ -195,7 +217,7 @@ private fun HomeScreen(padding: PaddingValues, selectTab: (Int) -> Unit, openPag
         item {
             Card(
                 shape = RoundedCornerShape(26.dp),
-                colors = CardDefaults.cardColors(containerColor = TealDark)
+                colors = CardDefaults.cardColors(containerColor = HeroTeal)
             ) {
                 Box(
                     modifier = Modifier
@@ -209,7 +231,7 @@ private fun HomeScreen(padding: PaddingValues, selectTab: (Int) -> Unit, openPag
                         Text("Your gateway to electronics, robotics and practical STEM.", color = Color.White.copy(alpha = .92f), fontSize = 14.sp)
                         Button(
                             onClick = { selectTab(1) },
-                            colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = TealDark)
+                            colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = HeroTeal)
                         ) {
                             Text("Explore EazyLife", fontWeight = FontWeight.Bold)
                             Spacer(Modifier.width(6.dp))
@@ -221,39 +243,37 @@ private fun HomeScreen(padding: PaddingValues, selectTab: (Int) -> Unit, openPag
         }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("What would you like to do?", color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                Text("Explore our products, learning tools and engineering work.", color = Muted, fontSize = 13.sp)
+                Text("What would you like to do?", color = Brand.ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Text("Explore our products, learning tools and engineering work.", color = Brand.muted, fontSize = 13.sp)
             }
         }
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                FeatureCard("Shop", "Components & tools", Icons.Default.ShoppingBag, Modifier.weight(1f)) { selectTab(1) }
-                FeatureCard("STEM Lab", "Learn by building", Icons.Default.Memory, Modifier.weight(1f)) { selectTab(2) }
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                FeatureCard("Shop", "Components & tools", Icons.Default.ShoppingBag, Modifier.weight(1f).fillMaxHeight()) { selectTab(1) }
+                FeatureCard("STEM Lab", "Learn by building", Icons.Default.Memory, Modifier.weight(1f).fillMaxHeight()) { selectTab(2) }
             }
         }
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                FeatureCard("Projects", "Our engineering work", Icons.Default.Terminal, Modifier.weight(1f)) { selectTab(3) }
-                FeatureCard("Get in touch", "Services & enquiries", Icons.Default.Phone, Modifier.weight(1f)) {
-                    openPage("services")
-                }
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                FeatureCard("Projects", "Our engineering work", Icons.Default.Terminal, Modifier.weight(1f).fillMaxHeight()) { selectTab(3) }
+                FeatureCard("Track order", "Check your request", Icons.Default.LocalShipping, Modifier.weight(1f).fillMaxHeight()) { selectTab(4) }
             }
         }
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                FeatureCard("Reviews", "Customer experiences", Icons.Default.Star, Modifier.weight(1f)) { openPage("reviews") }
-                FeatureCard("Our services", "Engineering & training", Icons.Default.Code, Modifier.weight(1f)) { openPage("services") }
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                FeatureCard("Reviews", "Customer experiences", Icons.Default.Star, Modifier.weight(1f).fillMaxHeight()) { openPage("reviews") }
+                FeatureCard("Services", "Engineering & enquiries", Icons.Default.Code, Modifier.weight(1f).fillMaxHeight()) { openPage("services") }
             }
         }
         item {
             Card(
                 shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White)
+                colors = CardDefaults.cardColors(containerColor = Brand.surface)
             ) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Engineering made accessible", color = TealDark, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                    Text("Practical STEM education, electronics supply and custom prototyping.", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
-                    Text("EazyLife Robotics & Electronics Solutions • Ibadan, Nigeria", color = Muted, fontSize = 12.sp)
+                    Text("Engineering made accessible", color = Brand.teal, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    Text("Practical STEM education, electronics supply and custom prototyping.", color = Brand.ink, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
+                    Text("EazyLife Robotics & Electronics Solutions • Ibadan, Nigeria", color = Brand.muted, fontSize = 12.sp)
                 }
             }
         }
@@ -265,75 +285,18 @@ private fun FeatureCard(title: String, subtitle: String, icon: ImageVector, modi
     Card(
         modifier = modifier.clickable(onClick = onClick),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = Brand.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Box(
-                modifier = Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFFE5F7F2)),
+                modifier = Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(Brand.pale),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(icon, contentDescription = null, tint = TealDark)
+                Icon(icon, contentDescription = null, tint = Brand.teal)
             }
-            Text(title, color = Ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-            Text(subtitle, color = Muted, fontSize = 11.sp, lineHeight = 15.sp)
+            Text(title, color = Brand.ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+            Text(subtitle, color = Brand.muted, fontSize = 11.sp, lineHeight = 15.sp)
         }
     }
-}
-
-@Composable
-private fun DestinationScreen(
-    padding: PaddingValues,
-    title: String,
-    description: String,
-    action: String,
-    url: String,
-    icon: ImageVector
-) {
-    val context = LocalContext.current
-    Column(
-        modifier = Modifier.fillMaxSize().padding(padding).padding(22.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        Box(
-            Modifier.size(64.dp).clip(RoundedCornerShape(20.dp)).background(Color(0xFFE1F6F0)),
-            contentAlignment = Alignment.Center
-        ) { Icon(icon, contentDescription = null, tint = TealDark, modifier = Modifier.size(30.dp)) }
-        Text(title, color = Ink, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold)
-        Text(description, color = Muted, fontSize = 15.sp, lineHeight = 23.sp)
-        Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Connected to EazyLife", color = TealDark, fontWeight = FontWeight.Bold)
-                Text("This section opens the existing EazyLife service while its native app experience is being developed.", color = Muted, fontSize = 13.sp, lineHeight = 20.sp)
-                Button(onClick = { openUrl(context, url) }, modifier = Modifier.fillMaxWidth()) {
-                    Text(action)
-                    Spacer(Modifier.width(8.dp))
-                    Icon(Icons.Default.ArrowOutward, contentDescription = null, modifier = Modifier.size(16.dp))
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun AccountScreen(padding: PaddingValues) {
-    val context = LocalContext.current
-    Column(
-        modifier = Modifier.fillMaxSize().padding(padding).padding(22.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        Text("Your EazyLife", color = Ink, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold)
-        Text("Account sign-in and order history will be added after the native Firebase authentication and App Check setup is validated.", color = Muted, fontSize = 14.sp, lineHeight = 22.sp)
-        Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("EazyLife website", color = Ink, fontWeight = FontWeight.Bold)
-                Text("Manage existing account activity through the current secure website.", color = Muted, fontSize = 13.sp)
-                Button(onClick = { openUrl(context, "https://eazylife.ng") }) { Text("Open EazyLife") }
-            }
-        }
-    }
-}
-
-private fun openUrl(context: android.content.Context, url: String) {
-    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
 }

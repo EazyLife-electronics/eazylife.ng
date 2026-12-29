@@ -177,11 +177,11 @@ private fun ColumnScope.PotentiometerExperiment() {
     val brightness = pwm / 255f * 100f
 
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text("Potentiometer position", color = ToolInk, fontSize = 13.sp)
-        Text("$pos%", color = ToolTeal, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        Text("Potentiometer position", color = Brand.ink, fontSize = 13.sp)
+        Text("$pos%", color = Brand.teal, fontSize = 13.sp, fontWeight = FontWeight.Bold)
     }
     Slider(value = position, onValueChange = { position = it.roundToInt().toFloat() }, valueRange = 0f..100f)
-    Text("Circuit schematic · Arduino Uno", color = ToolInk, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+    Text("Circuit schematic · Arduino Uno", color = Brand.ink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
     PotentiometerLedSchematic(pos / 100f)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         HintText("0% · GND")
@@ -197,12 +197,12 @@ private fun ColumnScope.PotentiometerExperiment() {
     }
 
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { LedBulb(brightness / 100f) }
-    Text("LED · D9", color = ToolMuted, fontSize = 11.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
+    Text("LED · D9", color = Brand.muted, fontSize = 11.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text("LED brightness (model)", color = ToolInk, fontSize = 13.sp)
-        Text("${brightness.roundToInt()}%", color = ToolTeal, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        Text("LED brightness (model)", color = Brand.ink, fontSize = 13.sp)
+        Text("${brightness.roundToInt()}%", color = Brand.teal, fontSize = 13.sp, fontWeight = FontWeight.Bold)
     }
-    Box(Modifier.fillMaxWidth().height(8.dp).background(ToolPale, RoundedCornerShape(4.dp))) {
+    Box(Modifier.fillMaxWidth().height(8.dp).background(Brand.pale, RoundedCornerShape(4.dp))) {
         Box(Modifier.fillMaxWidth(brightness / 100f).height(8.dp).background(ToolTeal, RoundedCornerShape(4.dp)))
     }
     HintText(
@@ -215,7 +215,7 @@ private fun ColumnScope.PotentiometerExperiment() {
 @Composable
 private fun PotentiometerLedSchematic(fraction: Float) {
     Canvas(
-        Modifier.fillMaxWidth()
+        Modifier.fillMaxWidth().paper()
             .aspectRatio(620f / 250f)
             .background(Color(0xFFF7FAF9), RoundedCornerShape(14.dp))
     ) {
@@ -306,7 +306,7 @@ private fun PotentiometerLedSchematic(fraction: Float) {
 
 @Composable
 private fun PotTrack(fraction: Float) {
-    androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(28.dp)) {
+    androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().paper().height(28.dp)) {
         val r = 11.dp.toPx()
         val y = size.height / 2f
         drawLine(Color(0xFFCFE3DE), Offset(r, y), Offset(size.width - r, y), strokeWidth = 8.dp.toPx(), cap = StrokeCap.Round)

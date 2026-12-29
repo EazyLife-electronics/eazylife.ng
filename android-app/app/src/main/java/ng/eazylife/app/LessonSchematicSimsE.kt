@@ -84,8 +84,8 @@ internal fun DacSim() {
     val sqnr = 6.02 * nBits + 1.76
     val ns = samples.roundToInt()
 
-    Text("DAC resolution: building a sine wave from steps", color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-    Canvas(Modifier.fillMaxWidth().aspectRatio(620f / 220f)) {
+    Text("DAC resolution: building a sine wave from steps", color = Brand.ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+    Canvas(Modifier.fillMaxWidth().paper().aspectRatio(620f / 220f)) {
         val s = size.width / 620f
         plotBox(s, 56f, 10f, 540f, 170f)
         fun yOf(x: Double) = (10.0 + 170.0 * (1.0 - x)).toFloat()
@@ -121,8 +121,8 @@ internal fun DacSim() {
     val bits = remember { mutableStateListOf(true, false, true, true) } // B3 B2 B1 B0 -> 1011 = 11
     val code = (if (bits[0]) 8 else 0) + (if (bits[1]) 4 else 0) + (if (bits[2]) 2 else 0) + (if (bits[3]) 1 else 0)
     val vout = vref * code / 16.0
-    Text("R-2R ladder: a DAC from only two resistor values", color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-    Canvas(Modifier.fillMaxWidth().aspectRatio(620f / 250f)) {
+    Text("R-2R ladder: a DAC from only two resistor values", color = Brand.ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+    Canvas(Modifier.fillMaxWidth().paper().aspectRatio(620f / 250f)) {
         val s = size.width / 620f
         val xs = listOf(150f, 280f, 410f, 540f) // LSB (B0) on the left, MSB (B3) next to the output
         // main rail and series R resistors
@@ -173,8 +173,8 @@ internal fun DacSim() {
     val duty = dutyPct / 100.0
     val run = remember(dutyPct, fIdx, rExp, cExp) { runPwmFilter(duty, fPwm, rVal, cVal) }
     val fc = 1.0 / (2.0 * PI * rVal * cVal)
-    Text("A cheap DAC: PWM through an RC filter", color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-    Canvas(Modifier.fillMaxWidth().aspectRatio(620f / 210f)) {
+    Text("A cheap DAC: PWM through an RC filter", color = Brand.ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+    Canvas(Modifier.fillMaxWidth().paper().aspectRatio(620f / 210f)) {
         val s = size.width / 620f
         plotBox(s, 56f, 10f, 540f, 150f)
         fun y(v: Double) = (10.0 + 150.0 * (1.0 - v / 5.5)).toFloat()
@@ -231,8 +231,8 @@ internal fun ProductDesignSim() {
     val costOk = bom <= budget
     val allOk = peakOk && lifeOk && costOk
 
-    Text("Design trade-offs for a battery-powered temperature logger", color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-    Canvas(Modifier.fillMaxWidth().aspectRatio(620f / 175f)) {
+    Text("Design trade-offs for a battery-powered temperature logger", color = Brand.ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+    Canvas(Modifier.fillMaxWidth().paper().aspectRatio(620f / 175f)) {
         val s = size.width / 620f
         fun box(x: Float, w: Float, title: String, sub: String, ok: Boolean) {
             drawRoundRect(if (ok) Color(0xFFDDF1EA) else Color(0xFFFEE2E2), Offset(x * s, 40f * s), Size(w * s, 80f * s), CornerRadius(10f * s))
@@ -247,13 +247,13 @@ internal fun ProductDesignSim() {
         lbl("${fe(avgMa, 3)} mA average draw", 310f * s, 150f * s, 12f * s, if (lifeOk) ToolTeal else Red)
     }
     SchTiles("Battery life" to if (days >= 365) "${fe(days / 365, 1)} years" else "${fe(days, 0)} days", "Parts cost (est.)" to "$${fe(bom, 1)}", "Peak draw" to "${fe(awakeMa, 1)} mA")
-    Text(if (allOk) "All requirements are met." else "Not yet: " + listOfNotNull(if (!lifeOk) "battery life is below the target" else null, if (!costOk) "cost is over budget" else null, if (!peakOk) "the battery cannot supply the peak current" else null).joinToString(", ") + ".", color = if (allOk) ToolTeal else Red, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+    Text(if (allOk) "All requirements are met." else "Not yet: " + listOfNotNull(if (!lifeOk) "battery life is below the target" else null, if (!costOk) "cost is over budget" else null, if (!peakOk) "the battery cannot supply the peak current" else null).joinToString(", ") + ".", color = if (allOk) Brand.teal else Red, fontWeight = FontWeight.Bold, fontSize = 13.sp)
     SchChips(mcus.map { it.name.substringBefore(" +").substringBefore(" (") }, mcuIdx) { mcuIdx = it }
-    Text("Controller and radio", color = ToolMuted, fontSize = 11.sp)
+    Text("Controller and radio", color = Brand.muted, fontSize = 11.sp)
     SchChips(sensors.map { it.name }, sensIdx) { sensIdx = it }
-    Text("Sensor", color = ToolMuted, fontSize = 11.sp)
+    Text("Sensor", color = Brand.muted, fontSize = 11.sp)
     SchChips(listOf("18650", "LiPo 1000", "CR2032"), battIdx) { battIdx = it }
-    Text("Battery", color = ToolMuted, fontSize = 11.sp)
+    Text("Battery", color = Brand.muted, fontSize = 11.sp)
     SchSlider("Time between readings", if (interval >= 3600) "${fe(interval / 3600, 1)} h" else if (interval >= 60) "${fe(interval / 60, 1)} min" else "${fe(interval, 0)} s", intervalExp, 1f..4f, 0.05f) { intervalExp = it }
     SchSlider("Requirement: battery life", "${targetDays.roundToInt()} days", targetDays, 30f..730f, 10f) { targetDays = it }
     SchSlider("Requirement: parts budget", "$${budget.roundToInt()}", budget, 5f..40f, 1f) { budget = it }
@@ -270,18 +270,18 @@ internal fun ProductDesignSim() {
         "R6  Nothing gets hot in a fault" to "Short the supply through a fuse and watch the temperature"
     )
     val passed = remember { mutableStateListOf(false, false, false, false, false, false) }
-    Text("Verification: every requirement needs a test", color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+    Text("Verification: every requirement needs a test", color = Brand.ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
     reqs.forEachIndexed { i, (req, how) ->
         Row(verticalAlignment = Alignment.CenterVertically) {
             Checkbox(checked = passed[i], onCheckedChange = { passed[i] = it })
             androidx.compose.foundation.layout.Column {
-                Text(req, color = ToolInk, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                Text(how, color = ToolMuted, fontSize = 11.sp)
+                Text(req, color = Brand.ink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                Text(how, color = Brand.muted, fontSize = 11.sp)
             }
         }
     }
     val doneN = passed.count { it }
-    Canvas(Modifier.fillMaxWidth().aspectRatio(620f / 18f)) {
+    Canvas(Modifier.fillMaxWidth().paper().aspectRatio(620f / 18f)) {
         val s = size.width / 620f
         drawRoundRect(Color(0xFFD4E1DC), Offset(0f, 4f * s), Size(620f * s, 10f * s), CornerRadius(5f * s))
         if (doneN > 0) drawRoundRect(ToolTeal, Offset(0f, 4f * s), Size(620f * s * doneN / 6f, 10f * s), CornerRadius(5f * s))
@@ -339,9 +339,9 @@ private fun ProjectBuildPlanner() {
     val cost = proj.parts.sumOf { it.second }
     val done = remember { mutableStateListOf(false, false, false) }
 
-    Text("Plan an applied electronics project", color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+    Text("Plan an applied electronics project", color = Brand.ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
     SchChips(projects.map { it.name.substringBefore(" ") }, pIdx) { pIdx = it; for (i in 0..2) done[i] = false }
-    Canvas(Modifier.fillMaxWidth().aspectRatio(620f / 150f)) {
+    Canvas(Modifier.fillMaxWidth().paper().aspectRatio(620f / 150f)) {
         val s = size.width / 620f
         fun blockBox(x: Float, y: Float, w: Float, h: Float, text: String, fill: Color) {
             drawRoundRect(fill, Offset(x * s, y * s), Size(w * s, h * s), CornerRadius(8f * s))
@@ -353,7 +353,7 @@ private fun ProjectBuildPlanner() {
         proj.outputs.forEachIndexed { i, t -> blockBox(430f, 20f + i * 58f, 170f, 44f, t, Color(0xFFDBEAFE)); wire(s, PartInk, 375f, 75f, 430f, 42f + i * 58f) }
     }
 
-    Canvas(Modifier.fillMaxWidth().aspectRatio(620f / 230f)) {
+    Canvas(Modifier.fillMaxWidth().paper().aspectRatio(620f / 230f)) {
         val s = size.width / 620f
         val left = 20f; val w = 580f
         var x = left
@@ -367,16 +367,16 @@ private fun ProjectBuildPlanner() {
         }
         lbl("stages run in order along one timeline: total ${fe(total, 0)} hours", 310f * s, 214f * s, 10f * s, ToolMuted)
     }
-    proj.stages.forEachIndexed { i, st -> Text("${i + 1}. ${st.first} — ${fe(hours[i], 0)} h", color = ToolInk, fontSize = 12.sp) }
+    proj.stages.forEachIndexed { i, st -> Text("${i + 1}. ${st.first} — ${fe(hours[i], 0)} h", color = Brand.ink, fontSize = 12.sp) }
     SchTiles("Build time" to "${fe(total, 0)} hours", "Calendar time" to "${fe(weeks, 1)} weeks", "Parts cost (est.)" to "$${fe(cost, 0)}")
     SchChips(listOf("Beginner (×1.6)", "Intermediate", "Experienced (×0.7)"), skill) { skill = it }
     SchSlider("Hours available per week", "${weekly.roundToInt()} h", weekly, 2f..20f, 1f) { weekly = it }
 
-    Text("Test evidence to collect", color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+    Text("Test evidence to collect", color = Brand.ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
     proj.evidence.forEachIndexed { i, e ->
         Row(verticalAlignment = Alignment.CenterVertically) {
             Checkbox(checked = done[i], onCheckedChange = { done[i] = it })
-            Text(e, color = ToolInk, fontSize = 12.sp)
+            Text(e, color = Brand.ink, fontSize = 12.sp)
         }
     }
     val doneCount = done.count { it }

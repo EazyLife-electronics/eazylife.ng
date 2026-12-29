@@ -166,8 +166,8 @@ fun StemHomeScreen(padding: PaddingValues, onShop: () -> Unit) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClick = { section = "home" }) { Icon(Icons.Default.ArrowBack, null); Text(" STEM learning") }
                 }
-                Text("Lesson library", color = StemInk, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
-                Text("29 independent modules. Choose a topic and learn at your own pace.", color = StemMuted, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp, bottom = 12.dp))
+                Text("Lesson library", color = Brand.ink, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+                Text("29 independent modules. Choose a topic and learn at your own pace.", color = Brand.muted, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp, bottom = 12.dp))
                 OutlinedTextField(value = search, onValueChange = { search = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("Search topics and skills") }, leadingIcon = { Icon(Icons.Default.Search, null) })
                 Row(horizontalArrangement = Arrangement.spacedBy(7.dp), modifier = Modifier.padding(vertical = 10.dp).horizontalScroll(chipScroll)) {
                     categories.forEach { item ->
@@ -176,16 +176,16 @@ fun StemHomeScreen(padding: PaddingValues, onShop: () -> Unit) {
                 }
                 LazyColumn(state = lessonsListState, contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     items(filteredLessons, key = { it.number }) { lesson ->
-                        Card(modifier = Modifier.fillMaxWidth().clickable { selectedLesson = lesson }, shape = RoundedCornerShape(17.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                        Card(modifier = Modifier.fillMaxWidth().clickable { selectedLesson = lesson }, shape = RoundedCornerShape(17.dp), colors = CardDefaults.cardColors(containerColor = Brand.surface)) {
                             Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Text("MODULE ${lesson.number.toString().padStart(2, '0')}  •  ${lesson.category.uppercase()}", color = StemTeal, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                                Text(lesson.title, color = StemInk, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                                Text(lesson.description, color = StemMuted, fontSize = 12.sp, lineHeight = 17.sp)
-                                Text("Open lesson  →", color = StemTeal, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text("MODULE ${lesson.number.toString().padStart(2, '0')}  •  ${lesson.category.uppercase()}", color = Brand.teal, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                Text(lesson.title, color = Brand.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                                Text(lesson.description, color = Brand.muted, fontSize = 12.sp, lineHeight = 17.sp)
+                                Text("Open lesson  →", color = Brand.teal, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
-                    if (filteredLessons.isEmpty()) item { Text("No lessons match that search. Try another topic.", color = StemMuted, modifier = Modifier.padding(16.dp)) }
+                    if (filteredLessons.isEmpty()) item { Text("No lessons match that search. Try another topic.", color = Brand.muted, modifier = Modifier.padding(16.dp)) }
                 }
             }
         }
@@ -219,10 +219,10 @@ fun StemHomeScreen(padding: PaddingValues, onShop: () -> Unit) {
                     StemEntryCard("Practical guides", "Explore workshop practice, measurement, component handling and project learning.", Icons.Default.Memory) { section = "lessons"; category = "Power and workshop" }
                 }
                 item {
-                    Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                    Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Brand.surface)) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                            Text("Open learning, at your pace", color = StemTeal, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                            Text("Lessons and experiments are free to explore. You do not need an account to learn.", color = StemInk, fontSize = 13.sp)
+                            Text("Open learning, at your pace", color = Brand.teal, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Text("Lessons and experiments are free to explore. You do not need an account to learn.", color = Brand.ink, fontSize = 13.sp)
                             TextButton(onClick = onShop) { Icon(Icons.Default.ShoppingBag, null); Text("Explore components and tools") }
                         }
                     }
@@ -247,8 +247,8 @@ private fun EngineeringToolsScreen(
     ) {
         item {
             TextButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, null); Text(" STEM learning") }
-            Text("Engineering Tools", color = StemInk, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
-            Text("Practical electronics references and interactive calculators.", color = StemMuted, fontSize = 13.sp)
+            Text("Engineering Tools", color = Brand.ink, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
+            Text("Practical electronics references and interactive calculators.", color = Brand.muted, fontSize = 13.sp)
         }
         item {
             StemEntryCard("Resistor Colour Code Calculator", "Decode 4-band and 5-band resistors, calculate tolerance ranges and find bands from a target resistance.", Icons.Default.Lightbulb) { onOpenTool("tool:resistor-colour") }
@@ -257,21 +257,21 @@ private fun EngineeringToolsScreen(
             StemEntryCard("Resistors in Practical Circuits", "Calculate LED series resistors, resistor power, voltage dividers and practical biasing examples.", Icons.Default.Science) { onOpenTool("tool:resistor-practical") }
         }
         item {
-            Text("More engineering calculators can be added here as they become available on the website.", color = StemMuted, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
+            Text("More engineering calculators can be added here as they become available on the website.", color = Brand.muted, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
         }
     }
 }
 
 @Composable
 private fun StemEntryCard(title: String, description: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth().clickable(onClick = onClick), shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+    Card(modifier = Modifier.fillMaxWidth().clickable(onClick = onClick), shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Brand.surface)) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(13.dp)) {
-            Box(Modifier.size(46.dp).background(StemPale, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) { Icon(icon, null, tint = StemTeal) }
+            Box(Modifier.size(46.dp).background(Brand.pale, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) { Icon(icon, null, tint = Brand.teal) }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(title, color = StemInk, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                Text(description, color = StemMuted, fontSize = 12.sp, lineHeight = 17.sp)
+                Text(title, color = Brand.ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                Text(description, color = Brand.muted, fontSize = 12.sp, lineHeight = 17.sp)
             }
-            Icon(Icons.Default.ArrowOutward, null, tint = StemTeal)
+            Icon(Icons.Default.ArrowOutward, null, tint = Brand.teal)
         }
     }
 }
@@ -327,8 +327,8 @@ private fun StemExperimentScreen(padding: PaddingValues, onBack: () -> Unit, onS
     LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { TextButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, null); Text(" STEM learning") } }
         item {
-            Text("Interactive STEM Lab", color = StemInk, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
-            Text("Change a control, observe the result and connect the model to the engineering principle.", color = StemMuted, fontSize = 13.sp, lineHeight = 18.sp)
+            Text("Interactive STEM Lab", color = Brand.ink, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
+            Text("Change a control, observe the result and connect the model to the engineering principle.", color = Brand.muted, fontSize = 13.sp, lineHeight = 18.sp)
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -347,7 +347,7 @@ private fun StemExperimentScreen(padding: PaddingValues, onBack: () -> Unit, onS
                         StemSlider("Supply voltage", ledVoltage, 0f..12f, "${"%.1f".format(ledVoltage)} V") { ledVoltage = it }
                         StemSlider("Series resistance", ledResistance, 100f..1000f, "${ledResistance.roundToInt()} Ω") { ledResistance = it }
                         Button(onClick = { ledPower = !ledPower }, modifier = Modifier.fillMaxWidth()) { Text(if (ledPower) "Switch power off" else "Switch power on") }
-                        Text(when { !ledPower -> "The switch is open, so no current flows."; ledVoltage <= 2f -> "The supply does not exceed the simplified LED forward voltage."; ledCurrent > 20f -> "Current is above 20 mA. Increase resistance to protect a typical indicator LED."; else -> "Using this simplified model, current is approximately (supply voltage − 2 V) ÷ resistance." }, color = StemMuted, fontSize = 12.sp, lineHeight = 18.sp)
+                        Text(when { !ledPower -> "The switch is open, so no current flows."; ledVoltage <= 2f -> "The supply does not exceed the simplified LED forward voltage."; ledCurrent > 20f -> "Current is above 20 mA. Increase resistance to protect a typical indicator LED."; else -> "Using this simplified model, current is approximately (supply voltage − 2 V) ÷ resistance." }, color = Brand.muted, fontSize = 12.sp, lineHeight = 18.sp)
                     }
                 }
             }
@@ -360,7 +360,7 @@ private fun StemExperimentScreen(padding: PaddingValues, onBack: () -> Unit, onS
                         StemSlider("PWM duty cycle", motorDuty, 0f..100f, "${motorDuty.roundToInt()}%") { motorDuty = it }
                         StemSlider("Motor supply", motorVoltage, 3f..12f, "${motorVoltage.roundToInt()} V") { motorVoltage = it }
                         Button(onClick = { motorPower = !motorPower }, modifier = Modifier.fillMaxWidth()) { Text(if (motorPower) "Stop motor" else "Start motor") }
-                        Text("PWM changes how long power is applied during each cycle. Real motor speed also depends on load, driver losses and motor characteristics.", color = StemMuted, fontSize = 12.sp, lineHeight = 18.sp)
+                        Text("PWM changes how long power is applied during each cycle. Real motor speed also depends on load, driver losses and motor characteristics.", color = Brand.muted, fontSize = 12.sp, lineHeight = 18.sp)
                     }
                 }
             }
@@ -372,7 +372,7 @@ private fun StemExperimentScreen(padding: PaddingValues, onBack: () -> Unit, onS
                         StemMetric("Measurement", if (sensorTriggered) "Echo received" else "Ready")
                         StemSlider("Move target", sensorDistance, 2f..400f, "${sensorDistance.roundToInt()} cm") { sensorDistance = it; sensorTriggered = false }
                         Button(onClick = { sensorTriggered = true }, modifier = Modifier.fillMaxWidth()) { Text("Send ultrasonic pulse") }
-                        Text(if (sensorTriggered) "Echo received in $echoUs µs. Distance is calculated from the sound's round trip." else "Move the target, then send a pulse to receive the modelled echo.", color = StemMuted, fontSize = 12.sp, lineHeight = 18.sp)
+                        Text(if (sensorTriggered) "Echo received in $echoUs µs. Distance is calculated from the sound's round trip." else "Move the target, then send a pulse to receive the modelled echo.", color = Brand.muted, fontSize = 12.sp, lineHeight = 18.sp)
                     }
                 }
             }
@@ -382,12 +382,12 @@ private fun StemExperimentScreen(padding: PaddingValues, onBack: () -> Unit, onS
                 listOf("To limit current through the LED", "To increase the battery voltage", "To make the LED produce sound").forEachIndexed { index, answer ->
                     FilterChip(selected = quizAnswer == index.toString(), onClick = { quizAnswer = index.toString() }, label = { Text(answer, fontSize = 11.sp) }, modifier = Modifier.fillMaxWidth())
                 }
-                if (quizAnswer != null) Text(if (quizAnswer == "0") "Correct! The resistor limits current and helps protect the LED." else "Try again. Think about what happens to current when resistance changes.", color = if (quizAnswer == "0") StemTeal else StemMuted, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                if (quizAnswer != null) Text(if (quizAnswer == "0") "Correct! The resistor limits current and helps protect the LED." else "Try again. Think about what happens to current when resistance changes.", color = if (quizAnswer == "0") Brand.teal else Brand.muted, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                 TextButton(onClick = { quizAnswer = null }) { Icon(Icons.Default.Refresh, null); Text("Reset question") }
             }
         }
         item {
-            Text("These are simplified educational models, not exact circuit or hardware simulations. Check component datasheets and follow safe low-voltage workshop practices when building a physical circuit.", color = StemMuted, fontSize = 11.sp, lineHeight = 16.sp)
+            Text("These are simplified educational models, not exact circuit or hardware simulations. Check component datasheets and follow safe low-voltage workshop practices when building a physical circuit.", color = Brand.muted, fontSize = 11.sp, lineHeight = 16.sp)
             TextButton(onClick = onShop) { Icon(Icons.Default.ShoppingBag, null); Text("Explore components and tools") }
         }
     }
@@ -395,10 +395,10 @@ private fun StemExperimentScreen(padding: PaddingValues, onBack: () -> Unit, onS
 
 @Composable
 private fun StemExperimentCard(title: String, subtitle: String, content: @Composable ColumnScope.() -> Unit) {
-    Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+    Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Brand.surface)) {
         Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(title, color = StemInk, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-            Text(subtitle, color = StemMuted, fontSize = 12.sp, lineHeight = 17.sp)
+            Text(title, color = Brand.ink, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            Text(subtitle, color = Brand.muted, fontSize = 12.sp, lineHeight = 17.sp)
             content()
         }
     }
@@ -406,9 +406,9 @@ private fun StemExperimentCard(title: String, subtitle: String, content: @Compos
 
 @Composable
 private fun StemMetric(label: String, value: String) {
-    Row(Modifier.fillMaxWidth().background(StemCanvas, RoundedCornerShape(10.dp)).padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-        Text(label, color = StemMuted, fontSize = 12.sp)
-        Text(value, color = StemInk, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+    Row(Modifier.fillMaxWidth().background(Brand.canvas, RoundedCornerShape(10.dp)).padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        Text(label, color = Brand.muted, fontSize = 12.sp)
+        Text(value, color = Brand.ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
     }
 }
 
@@ -416,8 +416,8 @@ private fun StemMetric(label: String, value: String) {
 private fun StemSlider(label: String, value: Float, range: ClosedFloatingPointRange<Float>, valueLabel: String, onChange: (Float) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(label, color = StemInk, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-            Text(valueLabel, color = StemTeal, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(label, color = Brand.ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            Text(valueLabel, color = Brand.teal, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
         Slider(value = value, onValueChange = onChange, valueRange = range)
     }

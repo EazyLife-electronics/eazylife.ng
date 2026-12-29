@@ -194,17 +194,17 @@ private fun ColumnScope.LaterLessonBPractice(number: Int) {
 private fun BSlider(label: String, value: Float, range: ClosedFloatingPointRange<Float>, suffix: String, onChange: (Float) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(label, color = ToolInk, fontSize = 12.sp)
-            Text("${"%.1f".format(value)}$suffix", color = ToolTeal, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            Text(label, color = Brand.ink, fontSize = 12.sp)
+            Text("${"%.1f".format(value)}$suffix", color = Brand.teal, fontWeight = FontWeight.Bold, fontSize = 12.sp)
         }
         Slider(value = value, onValueChange = onChange, valueRange = range)
     }
 }
 @Composable
 private fun BResult(label: String, value: String) {
-    Row(Modifier.fillMaxWidth().background(Color(0xFFF0F7F5), RoundedCornerShape(9.dp)).padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, color = ToolMuted, fontSize = 12.sp)
-        Text(value, color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+    Row(Modifier.fillMaxWidth().background(Brand.pale, RoundedCornerShape(9.dp)).padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(label, color = Brand.muted, fontSize = 12.sp)
+        Text(value, color = Brand.ink, fontWeight = FontWeight.Bold, fontSize = 12.sp)
     }
 }
 @Composable
@@ -214,7 +214,7 @@ private fun StateMachinePractice() {
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { FilterChip(selected = sensorOk, onClick = { sensorOk = true; if(state=="FAULT") state="IDLE" }, label = { Text("Sensor OK") }); FilterChip(selected = !sensorOk, onClick = { sensorOk = false; state="FAULT" }, label = { Text("Sensor fault") }) }
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { FilterChip(selected = state=="IDLE", onClick = { if(sensorOk) state="IDLE" }, label = { Text("Idle") }); FilterChip(selected = state=="RUNNING", onClick = { if(sensorOk) state="RUNNING" }, label = { Text("Run") }); FilterChip(selected = state=="FAULT", onClick = { state="FAULT" }, label = { Text("Fault") }) }
     BResult("Current state", state); BResult("Actuator command", if(state=="RUNNING" && sensorOk) "ON" else "OFF")
-    Text(if(state=="FAULT") "Fault state forces the output OFF. Restore the sensor condition and deliberately reset." else "A real design should define entry, exit, timeout and recovery rules for every state.", color = ToolMuted, fontSize = 12.sp)
+    Text(if(state=="FAULT") "Fault state forces the output OFF. Restore the sensor condition and deliberately reset." else "A real design should define entry, exit, timeout and recovery rules for every state.", color = Brand.muted, fontSize = 12.sp)
 }
 @Composable
 private fun MotorControlPractice() {
@@ -223,7 +223,7 @@ private fun MotorControlPractice() {
     val error=target-measured; val command=(50f+gain*error).coerceIn(0f,100f)
     BResult("Speed error", "${error.roundToInt()} RPM"); BResult("Illustrative PWM command", "${command.roundToInt()}%")
     LinearProgressIndicator(progress = { command/100f }, modifier = Modifier.fillMaxWidth(), color = ToolTeal)
-    Text("Simplified P controller. A real controller needs calibration, output limits, safe direction changes and measured feedback.", color = ToolMuted, fontSize = 12.sp)
+    Text("Simplified P controller. A real controller needs calibration, output limits, safe direction changes and measured feedback.", color = Brand.muted, fontSize = 12.sp)
 }
 @Composable
 private fun RoverPractice() {
@@ -231,7 +231,7 @@ private fun RoverPractice() {
     BSlider("Left wheel speed", left, -300f..300f, " cm/s") { left=it }; BSlider("Right wheel speed", right, -300f..300f, " cm/s") { right=it }; BSlider("Wheel spacing", spacing, 0.1f..0.4f, " m") { spacing=it }
     val v=(left+right)/2f; val omega=(right-left)/(spacing*100f)
     BResult("Centre speed", "${"%.1f".format(v)} cm/s"); BResult("Yaw rate", "${"%.2f".format(omega)} rad/s")
-    Text(if(abs(left-right)<1f) "Equal wheel speeds: straight motion." else if(left*right<0) "Opposite wheel directions: turning around a near-zero centre speed." else "Different wheel speeds: curved motion.", color = ToolMuted, fontSize = 12.sp)
+    Text(if(abs(left-right)<1f) "Equal wheel speeds: straight motion." else if(left*right<0) "Opposite wheel directions: turning around a near-zero centre speed." else "Different wheel speeds: curved motion.", color = Brand.muted, fontSize = 12.sp)
 }
 @Composable
 private fun FusionPractice() {
@@ -239,7 +239,7 @@ private fun FusionPractice() {
     BSlider("Sensor A range", a, 5f..150f, " cm") { a=it }; BSlider("Sensor A weight", wa, 1f..5f, "") { wa=it }; BSlider("Sensor B range", b, 5f..150f, " cm") { b=it }; BSlider("Sensor B weight", wb, 1f..5f, "") { wb=it }
     val estimate=(a*wa+b*wb)/(wa+wb)
     BResult("Weighted estimate", "${"%.1f".format(estimate)} cm"); BResult("Sensor disagreement", "${"%.1f".format(abs(a-b))} cm")
-    Text("Weights are illustrative, not calibrated confidence values. Reject stale, invalid or badly time-aligned measurements before fusion.", color = ToolMuted, fontSize = 12.sp)
+    Text("Weights are illustrative, not calibrated confidence values. Reject stale, invalid or badly time-aligned measurements before fusion.", color = Brand.muted, fontSize = 12.sp)
 }
 @Composable
 private fun IotPractice() {
@@ -248,7 +248,7 @@ private fun IotPractice() {
     BSlider("Last message age", age, 0f..60f, " s") { age=it }; BSlider("Stale threshold", limit, 2f..30f, " s") { limit=it }
     val status=if(!connected) "OFFLINE" else if(age>limit) "STALE" else "LIVE"
     BResult("Dashboard state", status)
-    Text("Always show the last-update time. Do not present stale data as current, and keep local safety behaviour independent of cloud connectivity.", color = ToolMuted, fontSize = 12.sp)
+    Text("Always show the last-update time. Do not present stale data as current, and keep local safety behaviour independent of cloud connectivity.", color = Brand.muted, fontSize = 12.sp)
 }
 @Composable
 private fun LogicPractice() {
@@ -257,5 +257,5 @@ private fun LogicPractice() {
     Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) { FilterChip(selected=a,onClick={a=!a},label={Text("A: ${if(a) 1 else 0}")}); FilterChip(selected=b,onClick={b=!b},label={Text("B: ${if(b) 1 else 0}")}) }
     val out=when(gate) { "AND" -> a&&b; "OR" -> a||b; "NAND" -> !(a&&b); else -> a.xor(b) }
     BResult("Output Y", if(out) "HIGH (1)" else "LOW (0)")
-    Text("Toggle the inputs and compare all four combinations with the truth table.", color = ToolMuted, fontSize = 12.sp)
+    Text("Toggle the inputs and compare all four combinations with the truth table.", color = Brand.muted, fontSize = 12.sp)
 }

@@ -139,9 +139,9 @@ internal fun CombinationalSim() {
     val gray = intArrayOf(0, 1, 3, 2)
     val colors = listOf(Color(0xFF007A6B), Color(0xFFF59E0B), Color(0xFF2563EB), Color(0xFFDC2626))
 
-    Text("Tap a cell in the K-map to flip an output, then watch the expression simplify.", color = ToolMuted, fontSize = 12.sp)
+    Text("Tap a cell in the K-map to flip an output, then watch the expression simplify.", color = Brand.muted, fontSize = 12.sp)
     Canvas(
-        Modifier.fillMaxWidth().aspectRatio(620f / 250f).pointerInput(Unit) {
+        Modifier.fillMaxWidth().paper().aspectRatio(620f / 250f).pointerInput(Unit) {
             detectTapGestures { p ->
                 val sc = size.width / 620f
                 val x = p.x / sc
@@ -196,9 +196,9 @@ internal fun CombinationalSim() {
     val sum = if (full == 0) s1 else (s1 != cv)
     val c2 = s1 && cv
     val carry = if (full == 0) c1 else (c1 || c2)
-    Text("Adder circuits built from gates", color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+    Text("Adder circuits built from gates", color = Brand.ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
     SchChips(listOf("Half adder", "Full adder"), full) { full = it }
-    Canvas(Modifier.fillMaxWidth().aspectRatio(620f / 250f)) {
+    Canvas(Modifier.fillMaxWidth().paper().aspectRatio(620f / 250f)) {
         val s = size.width / 620f
         if (full == 0) {
             badge(s, 50f, 54f, "A", av); badge(s, 50f, 176f, "B", bv)
@@ -345,7 +345,7 @@ internal fun SequentialSim() {
         3 -> { laneNames = listOf("Q0", "Q1"); laneVals = listOf<(Tick) -> Boolean>({ r -> (r.q and 1) == 1 }, { r -> (r.q and 2) == 2 }) }
         else -> { laneNames = listOf("S in", "Q0", "Q1", "Q2", "Q3"); laneVals = listOf<(Tick) -> Boolean>({ r -> (r.inputs and 1) == 1 }, { r -> (r.q and 1) == 1 }, { r -> (r.q and 2) == 2 }, { r -> (r.q and 4) == 4 }, { r -> (r.q and 8) == 8 }) }
     }
-    Canvas(Modifier.fillMaxWidth().aspectRatio(620f / (60f + laneNames.size * 34f))) {
+    Canvas(Modifier.fillMaxWidth().paper().aspectRatio(620f / (60f + laneNames.size * 34f))) {
         val s = size.width / 620f
         val x0 = 60f; val w = 540f; val per = w / 8f
         val h = 60f + laneNames.size * 34f
@@ -395,7 +395,7 @@ internal fun SequentialSim() {
             1 -> FilterChip(selected = t == 1, onClick = { t = 1 - t }, label = { Text("T = $t") })
             2 -> { FilterChip(selected = j == 1, onClick = { j = 1 - j }, label = { Text("J = $j") }); FilterChip(selected = k == 1, onClick = { k = 1 - k }, label = { Text("K = $k") }) }
             4 -> FilterChip(selected = sIn == 1, onClick = { sIn = 1 - sIn }, label = { Text("Serial in = $sIn") })
-            else -> Text("No data inputs: it counts every clock edge.", color = ToolMuted, fontSize = 12.sp)
+            else -> Text("No data inputs: it counts every clock edge.", color = Brand.muted, fontSize = 12.sp)
         }
     }
     HintText(
@@ -458,7 +458,7 @@ internal fun DisplaysSim() {
     val iSeg = (5.0 - 2.0) / r * 1000.0
     val pinByte = if (anode == 1) (code.inv() and 0xFF) else code
     val segNames = "abcdefg"
-    Text("Seven-segment display: which pins make which digit?", color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+    Text("Seven-segment display: which pins make which digit?", color = Brand.ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
     SchCanvas(620f / 230f) { s, clock ->
         sevenSeg(s, 60f, 30f, 90f, 160f, code, Color(0xFFEF4444), Color(0xFFEDE9E9), 16f)
         lbl("${hexChars[v]}", 105f * s, 215f * s, 14f * s, ToolInk)
@@ -487,7 +487,7 @@ internal fun DisplaysSim() {
     // -------- multiplexing
     var scan by remember { mutableStateOf(3f) }
     val steady = scan >= 30f
-    Text("Multiplexing four digits with one set of segment lines", color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+    Text("Multiplexing four digits with one set of segment lines", color = Brand.ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
     SchCanvas(620f / 160f) { s, clock ->
         val active = ((clock * scan * 4f).toInt()) % 4
         for (i in 0..3) {
@@ -519,9 +519,9 @@ internal fun DisplaysSim() {
         }
     }
     LaunchedEffect(pressed) { if (pressed >= 0) { delay(900); pressed = -1; registered = false } }
-    Text("Keypad matrix scan and LCD output", color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+    Text("Keypad matrix scan and LCD output", color = Brand.ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
     Canvas(
-        Modifier.fillMaxWidth().aspectRatio(620f / 250f).pointerInput(Unit) {
+        Modifier.fillMaxWidth().paper().aspectRatio(620f / 250f).pointerInput(Unit) {
             detectTapGestures { p ->
                 val sc = size.width / 620f
                 val x = p.x / sc; val y = p.y / sc

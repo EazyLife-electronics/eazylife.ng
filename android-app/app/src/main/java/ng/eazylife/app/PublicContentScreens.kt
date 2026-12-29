@@ -135,14 +135,14 @@ private object PublicContentCache {
 @Composable
 private fun PublicCardSkeleton() {
     Column(
-        modifier = Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(18.dp)).padding(12.dp),
+        modifier = Modifier.fillMaxWidth().background(Brand.surface, RoundedCornerShape(18.dp)).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(9.dp)
     ) {
-        Box(Modifier.fillMaxWidth().height(155.dp).background(Color(0xFFE8EFED), RoundedCornerShape(13.dp)))
-        Box(Modifier.fillMaxWidth(0.36f).height(10.dp).background(Color(0xFFE8EFED), RoundedCornerShape(8.dp)))
-        Box(Modifier.fillMaxWidth(0.78f).height(17.dp).background(Color(0xFFE8EFED), RoundedCornerShape(8.dp)))
-        Box(Modifier.fillMaxWidth().height(12.dp).background(Color(0xFFE8EFED), RoundedCornerShape(8.dp)))
-        Box(Modifier.fillMaxWidth(0.62f).height(12.dp).background(Color(0xFFE8EFED), RoundedCornerShape(8.dp)))
+        Box(Modifier.fillMaxWidth().height(155.dp).background(Brand.skeleton, RoundedCornerShape(13.dp)))
+        Box(Modifier.fillMaxWidth(0.36f).height(10.dp).background(Brand.skeleton, RoundedCornerShape(8.dp)))
+        Box(Modifier.fillMaxWidth(0.78f).height(17.dp).background(Brand.skeleton, RoundedCornerShape(8.dp)))
+        Box(Modifier.fillMaxWidth().height(12.dp).background(Brand.skeleton, RoundedCornerShape(8.dp)))
+        Box(Modifier.fillMaxWidth(0.62f).height(12.dp).background(Brand.skeleton, RoundedCornerShape(8.dp)))
     }
 }
 
@@ -156,16 +156,16 @@ private fun PublicListSkeleton() {
 @Composable
 private fun ReviewCardSkeleton() {
     Column(
-        modifier = Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(18.dp)).padding(15.dp),
+        modifier = Modifier.fillMaxWidth().background(Brand.surface, RoundedCornerShape(18.dp)).padding(15.dp),
         verticalArrangement = Arrangement.spacedBy(9.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(Modifier.size(34.dp).background(Color(0xFFE8EFED), RoundedCornerShape(17.dp)))
-            Box(Modifier.fillMaxWidth(0.42f).height(13.dp).background(Color(0xFFE8EFED), RoundedCornerShape(8.dp)))
+            Box(Modifier.size(34.dp).background(Brand.skeleton, RoundedCornerShape(17.dp)))
+            Box(Modifier.fillMaxWidth(0.42f).height(13.dp).background(Brand.skeleton, RoundedCornerShape(8.dp)))
         }
-        Box(Modifier.fillMaxWidth(0.32f).height(10.dp).background(Color(0xFFE8EFED), RoundedCornerShape(8.dp)))
+        Box(Modifier.fillMaxWidth(0.32f).height(10.dp).background(Brand.skeleton, RoundedCornerShape(8.dp)))
         repeat(3) {
-            Box(Modifier.fillMaxWidth(if (it == 2) 0.68f else 1f).height(12.dp).background(Color(0xFFE8EFED), RoundedCornerShape(8.dp)))
+            Box(Modifier.fillMaxWidth(if (it == 2) 0.68f else 1f).height(12.dp).background(Brand.skeleton, RoundedCornerShape(8.dp)))
         }
     }
 }
@@ -230,9 +230,9 @@ fun ProjectsScreen(padding: PaddingValues) {
             }
             LazyColumn(contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 item {
-                    Text(project.category.uppercase(), color = ContentTeal, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    Text(project.title, color = ContentInk, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
-                    if (project.summary.isNotBlank()) Text(project.summary, color = ContentMuted, fontSize = 14.sp)
+                    Text(project.category.uppercase(), color = Brand.teal, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text(project.title, color = Brand.ink, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
+                    if (project.summary.isNotBlank()) Text(project.summary, color = Brand.muted, fontSize = 14.sp)
                 }
                 val photos = (listOf(project.coverImage) + project.images).filter { it.isNotBlank() }.distinct()
                 items(photos) { url ->
@@ -249,8 +249,8 @@ fun ProjectsScreen(padding: PaddingValues) {
                 }
             }
         } else {
-            Text("Engineering projects", color = ContentInk, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(top = 12.dp))
-            Text("Explore practical builds, prototypes and engineering work from EazyLife.", color = ContentMuted, fontSize = 13.sp)
+            Text("Engineering projects", color = Brand.ink, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(top = 12.dp))
+            Text("Explore practical builds, prototypes and engineering work from EazyLife.", color = Brand.muted, fontSize = 13.sp)
             OutlinedTextField(search, { search = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, leadingIcon = { Icon(Icons.Default.Search, null) }, placeholder = { Text("Search projects, topics or skills") })
             androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(categories) { item -> FilterChip(selected = category == item, onClick = { category = item }, label = { Text(item) }) }
@@ -258,17 +258,17 @@ fun ProjectsScreen(padding: PaddingValues) {
             when {
                 loading -> PublicListSkeleton()
                 error != null -> EmptyContent("Projects couldn't be loaded", error.orEmpty(), "Try again") { reload++ }
-                filtered.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(if (projects.isEmpty()) "Published projects will appear here." else "No projects match your search.", color = ContentMuted) }
+                filtered.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(if (projects.isEmpty()) "Published projects will appear here." else "No projects match your search.", color = Brand.muted) }
                 else -> LazyColumn(contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     items(filtered, key = { it.id }) { project ->
-                        Card(modifier = Modifier.fillMaxWidth().clickable { selected = project }, shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                        Card(modifier = Modifier.fillMaxWidth().clickable { selected = project }, shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Brand.surface)) {
                             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                                 val image = project.coverImage.ifBlank { project.images.firstOrNull().orEmpty() }
                                 if (image.isNotBlank()) AsyncImage(model = image, contentDescription = project.title, modifier = Modifier.fillMaxWidth().height(175.dp).clip(RoundedCornerShape(13.dp)))
-                                Text(project.category, color = ContentTeal, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                Text(project.title, color = ContentInk, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                                if (project.summary.isNotBlank()) Text(project.summary, color = ContentMuted, fontSize = 13.sp)
-                                Text("Explore project  →", color = ContentTeal, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                Text(project.category, color = Brand.teal, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text(project.title, color = Brand.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                                if (project.summary.isNotBlank()) Text(project.summary, color = Brand.muted, fontSize = 13.sp)
+                                Text("Explore project  →", color = Brand.teal, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -328,11 +328,11 @@ fun ReviewsScreen(padding: PaddingValues) {
             TextButton(onClick = { selected = null }) { Icon(Icons.Default.ArrowBack, null); Text(" All reviews") }
             LazyColumn(contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 item {
-                    Text("CUSTOMER EXPERIENCE", color = ContentTeal, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    Text(review.name, color = ContentInk, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
-                    if (review.title.isNotBlank()) Text(review.title, color = ContentMuted, fontSize = 13.sp)
+                    Text("CUSTOMER EXPERIENCE", color = Brand.teal, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text(review.name, color = Brand.ink, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
+                    if (review.title.isNotBlank()) Text(review.title, color = Brand.muted, fontSize = 13.sp)
                     Text("★".repeat(review.stars) + "☆".repeat(5 - review.stars), color = Color(0xFFE4A11B), fontSize = 19.sp)
-                    if (review.categories.isNotEmpty()) Text(review.categories.joinToString(" • "), color = ContentTeal, fontSize = 11.sp)
+                    if (review.categories.isNotEmpty()) Text(review.categories.joinToString(" • "), color = Brand.teal, fontSize = 11.sp)
                 }
                 if (review.text.isNotBlank()) item { DetailBlock("Their experience", review.text) }
                 if (review.projectTitle.isNotBlank()) item { DetailBlock("Project: ${review.projectTitle}", listOf(review.projectDescription, review.projectMaterials.joinToString(" • "), review.projectProcess, review.projectOutcome).filter { it.isNotBlank() }.joinToString("\n\n")) }
@@ -340,8 +340,8 @@ fun ReviewsScreen(padding: PaddingValues) {
                 items(photos) { url -> AsyncImage(model = url, contentDescription = "Project photograph", modifier = Modifier.fillMaxWidth().height(210.dp).clip(RoundedCornerShape(16.dp))) }
             }
         } else {
-            Text("Reviews & project stories", color = ContentInk, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(top = 12.dp))
-            Text("Experiences shared by customers, learners and project partners.", color = ContentMuted, fontSize = 13.sp)
+            Text("Reviews & project stories", color = Brand.ink, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(top = 12.dp))
+            Text("Experiences shared by customers, learners and project partners.", color = Brand.muted, fontSize = 13.sp)
             OutlinedTextField(search, { search = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, leadingIcon = { Icon(Icons.Default.Search, null) }, placeholder = { Text("Search reviews, people or projects") })
             androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(categories) { item -> FilterChip(selected = category == item, onClick = { category = item }, label = { Text(item) }) }
@@ -349,20 +349,20 @@ fun ReviewsScreen(padding: PaddingValues) {
             when {
                 loading -> ReviewListSkeleton()
                 error != null -> EmptyContent("Reviews couldn't be loaded", error.orEmpty(), "Try again") { reload++ }
-                filtered.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("Approved reviews will appear here.", color = ContentMuted) }
+                filtered.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("Approved reviews will appear here.", color = Brand.muted) }
                 else -> LazyColumn(contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     items(filtered, key = { it.id }) { review ->
-                        Card(modifier = Modifier.fillMaxWidth().clickable { selected = review }, shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                        Card(modifier = Modifier.fillMaxWidth().clickable { selected = review }, shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Brand.surface)) {
                             Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text("★".repeat(review.stars) + "☆".repeat(5 - review.stars), color = Color(0xFFE4A11B), fontSize = 16.sp)
                                     Spacer(Modifier.width(8.dp))
-                                    Text(review.name, color = ContentInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                    Text(review.name, color = Brand.ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                                 }
-                                if (review.title.isNotBlank()) Text(review.title, color = ContentMuted, fontSize = 11.sp)
-                                if (review.categories.isNotEmpty()) Text(review.categories.joinToString(" • "), color = ContentTeal, fontSize = 10.sp)
-                                Text(review.summary.take(180) + if (review.summary.length > 180) "…" else "", color = ContentInk, fontSize = 13.sp)
-                                Text("Read full review  →", color = ContentTeal, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                if (review.title.isNotBlank()) Text(review.title, color = Brand.muted, fontSize = 11.sp)
+                                if (review.categories.isNotEmpty()) Text(review.categories.joinToString(" • "), color = Brand.teal, fontSize = 10.sp)
+                                Text(review.summary.take(180) + if (review.summary.length > 180) "…" else "", color = Brand.ink, fontSize = 13.sp)
+                                Text("Read full review  →", color = Brand.teal, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -385,15 +385,15 @@ fun ServicesScreen(padding: PaddingValues, onShop: () -> Unit) {
     )
     LazyColumn(Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp), contentPadding = PaddingValues(top = 14.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            Text("What we do", color = ContentTeal, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-            Text("Engineering, products & practical learning", color = ContentInk, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
-            Text("From custom prototypes and electronics components to developer workstations and hands-on STEM programmes.", color = ContentMuted, fontSize = 13.sp)
+            Text("What we do", color = Brand.teal, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Text("Engineering, products & practical learning", color = Brand.ink, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+            Text("From custom prototypes and electronics components to developer workstations and hands-on STEM programmes.", color = Brand.muted, fontSize = 13.sp)
         }
         items(services) { service ->
-            Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+            Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Brand.surface)) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(service.first, color = ContentInk, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                    Text(service.second, color = ContentMuted, fontSize = 13.sp)
+                    Text(service.first, color = Brand.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                    Text(service.second, color = Brand.muted, fontSize = 13.sp)
                     Button(onClick = {
                         if (service.third == "shop") onShop()
                         else {
@@ -408,10 +408,10 @@ fun ServicesScreen(padding: PaddingValues, onShop: () -> Unit) {
             }
         }
         item {
-            Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = ContentPale)) {
+            Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Brand.pale)) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Talk to EazyLife", color = ContentInk, fontWeight = FontWeight.Bold)
-                    Text("Tell us what you're trying to build, learn or source. We'll help you discuss the next practical step.", color = ContentMuted, fontSize = 13.sp)
+                    Text("Talk to EazyLife", color = Brand.ink, fontWeight = FontWeight.Bold)
+                    Text("Tell us what you're trying to build, learn or source. We'll help you discuss the next practical step.", color = Brand.muted, fontSize = 13.sp)
                     Button(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/2347051548082"))) }) { Text("Contact us on WhatsApp") }
                 }
             }
@@ -421,10 +421,10 @@ fun ServicesScreen(padding: PaddingValues, onShop: () -> Unit) {
 
 @Composable
 private fun DetailBlock(title: String, body: String) {
-    Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+    Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = Brand.surface)) {
         Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(title, color = ContentInk, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-            Text(body, color = ContentMuted, fontSize = 13.sp, lineHeight = 20.sp)
+            Text(title, color = Brand.ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+            Text(body, color = Brand.muted, fontSize = 13.sp, lineHeight = 20.sp)
         }
     }
 }
@@ -432,9 +432,9 @@ private fun DetailBlock(title: String, body: String) {
 @Composable
 private fun EmptyContent(title: String, message: String, action: String, onAction: () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Icon(Icons.Default.Refresh, null, tint = ContentTeal, modifier = Modifier.size(30.dp))
-        Text(title, color = ContentInk, fontWeight = FontWeight.Bold)
-        Text(message, color = ContentMuted, fontSize = 12.sp)
+        Icon(Icons.Default.Refresh, null, tint = Brand.teal, modifier = Modifier.size(30.dp))
+        Text(title, color = Brand.ink, fontWeight = FontWeight.Bold)
+        Text(message, color = Brand.muted, fontSize = 12.sp)
         Button(onClick = onAction) { Text(action) }
     }
 }

@@ -117,15 +117,15 @@ internal fun rememberPlayer(durationSec: Float): Player {
 @Composable
 internal fun SchCanvas(aspect: Float, draw: DrawScope.(Float, Float) -> Unit) {
     val clock = rememberSchClock()
-    Canvas(Modifier.fillMaxWidth().aspectRatio(aspect)) { this.draw(size.width / 620f, clock.t) }
+    Canvas(Modifier.fillMaxWidth().paper().aspectRatio(aspect)) { this.draw(size.width / 620f, clock.t) }
 }
 
 @Composable
 internal fun SchSlider(label: String, valueText: String, value: Float, range: ClosedFloatingPointRange<Float>, step: Float, onChange: (Float) -> Unit) {
     Column {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(label, color = ToolInk, fontSize = 13.sp)
-            Text(valueText, color = ToolTeal, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Text(label, color = Brand.ink, fontSize = 13.sp)
+            Text(valueText, color = Brand.teal, fontSize = 13.sp, fontWeight = FontWeight.Bold)
         }
         Slider(value = value, onValueChange = { onChange((it / step).roundToInt() * step) }, valueRange = range)
     }

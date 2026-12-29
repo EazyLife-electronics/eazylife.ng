@@ -123,7 +123,7 @@ internal fun PowerSupplySim() {
     }
 
     // waveform: AC input, filtered DC and regulated output over three mains cycles
-    Canvas(Modifier.fillMaxWidth().aspectRatio(620f / 220f)) {
+    Canvas(Modifier.fillMaxWidth().paper().aspectRatio(620f / 220f)) {
         val s = size.width / 620f
         plotBox(s, 56f, 14f, 540f, 170f)
         val yMax = max(8.0, vrms * sqrt(2.0) * 1.1)
@@ -228,7 +228,7 @@ internal fun BatteryPackSim() {
         if (cutOff) lbl(status, 330f * s, 80f * s, 11f * s, Red)
     }
 
-    Canvas(Modifier.fillMaxWidth().aspectRatio(620f / 190f)) {
+    Canvas(Modifier.fillMaxWidth().paper().aspectRatio(620f / 190f)) {
         val s = size.width / 620f
         plotBox(s, 56f, 14f, 540f, 140f)
         plotCurve(s, 56f, 14f, 540f, 140f, ToolTeal, 4f) { u ->
@@ -247,7 +247,7 @@ internal fun BatteryPackSim() {
 
     SchTiles("Pack voltage" to volts(vPack), "Cell voltage" to volts(vCell), "Energy left" to sig(energyWh, 3) + " Wh")
     SchTiles("Current per cell" to "${f1(perCell.toFloat())} A", "Runtime at this load" to (if (runtimeH >= 1) sig(runtimeH, 2) + " h" else sig(runtimeH * 60, 2) + " min"))
-    Text(status, color = if (cutOff) Red else ToolTeal, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, fontSize = 13.sp)
+    Text(status, color = if (cutOff) Red else Brand.teal, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, fontSize = 13.sp)
     SchChips(fuses.map { "${sig(it)} A" }, fuseIdx) { fuseIdx = it }
     SchSlider("Cells in series (S)", "$sN", series, 1f..4f, 1f) { series = it }
     SchSlider("Cells in parallel (P)", "$pN", parallel, 1f..3f, 1f) { parallel = it }
@@ -288,7 +288,7 @@ internal fun SolderJointSim() {
     val resistance = when (verdict) { 4 -> "≈ 0.005 Ω"; 2 -> "≈ 0.05 Ω"; 3 -> "≈ 0.008 Ω"; 1 -> "OPEN / intermittent"; else -> "unreliable" }
     val beeps = verdict == 4 || verdict == 3 || verdict == 2
 
-    Canvas(Modifier.fillMaxWidth().aspectRatio(620f / 250f)) {
+    Canvas(Modifier.fillMaxWidth().paper().aspectRatio(620f / 250f)) {
         val s = size.width / 620f
         fun o(x: Float, y: Float) = Offset(x * s, y * s)
         // board with a plated hole, lead through it, solder on the underside
@@ -387,7 +387,7 @@ internal fun ScopeSim() {
 
     SchChips(listOf("Sine", "Square", "Triangle"), wave) { wave = it }
 
-    Canvas(Modifier.fillMaxWidth().aspectRatio(620f / 330f)) {
+    Canvas(Modifier.fillMaxWidth().paper().aspectRatio(620f / 330f)) {
         val s = size.width / 620f
         fun o(x: Float, y: Float) = Offset(x * s, y * s)
         drawRoundRect(Color(0xFF0B1F1A), o(0f, 0f), Size(620f * s, 330f * s), CornerRadius(12f * s))
@@ -419,9 +419,9 @@ internal fun ScopeSim() {
     SchTiles("Peak to peak" to volts(2.0 * amp), "Frequency" to fmtHz(freq), "Period" to fmtT(1.0 / freq))
     SchTiles("DMM DC volts" to volts(offset.toDouble()), "DMM AC volts (rms)" to volts(rms), "Cycles on screen" to sig(cycles, 2))
     SchChips(vdivs.map { sig(it) }, vdIdx) { vdIdx = it }
-    Text("Volts per division", color = ToolMuted, fontSize = 11.sp)
+    Text("Volts per division", color = Brand.muted, fontSize = 11.sp)
     SchChips(tdivs.map { fmtT(it) }, tdIdx) { tdIdx = it }
-    Text("Time per division", color = ToolMuted, fontSize = 11.sp)
+    Text("Time per division", color = Brand.muted, fontSize = 11.sp)
     SchSlider("Signal amplitude (peak)", volts(amp.toDouble()), amp, 0.1f..8f, 0.1f) { amp = it }
     SchSlider("DC offset", volts(offset.toDouble()), offset, -4f..4f, 0.1f) { offset = it }
     SchSlider("Signal frequency", fmtHz(freq), fExp, 1f..5f, 0.05f) { fExp = it }
@@ -496,7 +496,7 @@ internal fun SensorAdcSim() {
     }
 
     // response curve of the divider with the operating point
-    Canvas(Modifier.fillMaxWidth().aspectRatio(620f / 190f)) {
+    Canvas(Modifier.fillMaxWidth().paper().aspectRatio(620f / 190f)) {
         val s = size.width / 620f
         plotBox(s, 56f, 14f, 540f, 140f)
         val value: (Float) -> Double = { u ->
@@ -660,7 +660,7 @@ internal fun CommsSim() {
         }
     }
 
-    Canvas(Modifier.fillMaxWidth().aspectRatio(620f / 250f)) {
+    Canvas(Modifier.fillMaxWidth().paper().aspectRatio(620f / 250f)) {
         val s = size.width / 620f
         val laneH = 150f / lanes.size
         val x0 = 60f
@@ -692,7 +692,7 @@ internal fun CommsSim() {
 
     SchTiles("Data byte" to "0x" + byte.toString(16).uppercase().padStart(2, '0'), "Frame time" to fmtT(frameTime), "Bits on the wire" to sig(frameBits))
     SchChips(speeds.map { fmtHz(it) }, speedIdx.coerceIn(0, 2)) { speedIdx = it }
-    Text(if (proto == 2) "Baud rate" else "Clock speed", color = ToolMuted, fontSize = 11.sp)
+    Text(if (proto == 2) "Baud rate" else "Clock speed", color = Brand.muted, fontSize = 11.sp)
     SchSlider("Data byte", "0x" + byte.toString(16).uppercase().padStart(2, '0') + " = $byte", data, 0f..255f, 1f) { data = it }
     if (proto == 0) {
         SchSlider("Pull-up resistor Rp", formatOhms(rp), rpExp, 3f..4.5f, 0.05f) { rpExp = it }
@@ -779,7 +779,7 @@ internal fun McuTimerSim() {
     SchTiles("PWM frequency" to fmtHz(fPwm), "Period" to fmtT(1.0 / fPwm), "Duty cycle" to "${sig(duty * 100, 3)} %")
     SchTiles("Average voltage" to volts(avg), "Timer tick" to fmtT(tickUs * 1e-6), "Overflow interrupt" to fmtHz(fPwm))
     SchChips(prescalers.map { "÷$it" }, prescalerIdx) { prescalerIdx = it }
-    Text("Timer prescaler (16 MHz clock)", color = ToolMuted, fontSize = 11.sp)
+    Text("Timer prescaler (16 MHz clock)", color = Brand.muted, fontSize = 11.sp)
     SchChips(listOf("OCR from analogRead ÷ 4", "OCR set by hand"), if (fromAdc) 0 else 1) { fromAdc = it == 0 }
     if (fromAdc) SchSlider("Potentiometer position", "${potPos.roundToInt()}%", potPos, 0f..100f, 1f) { potPos = it }
     else SchSlider("OCR compare value", "$ocr / 255", ocrManual, 0f..255f, 1f) { ocrManual = it }

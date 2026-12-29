@@ -117,7 +117,7 @@ internal fun SchedulerSim() {
 
     SchChips(listOf("Super-loop: tasks run to completion", "RTOS: higher priority preempts"), preemptive) { preemptive = it }
 
-    Canvas(Modifier.fillMaxWidth().aspectRatio(620f / 250f)) {
+    Canvas(Modifier.fillMaxWidth().paper().aspectRatio(620f / 250f)) {
         val s = size.width / 620f
         val x0 = 70f; val w = 530f; val perMs = w / 200f
         plotBox(s, x0, 10f, w, 190f)
@@ -155,7 +155,7 @@ internal fun SchedulerSim() {
     SchTiles("CPU utilisation" to "${fxd(util * 100, 0)} %", "Missed deadlines" to "$totalMiss", "Sensor worst response" to sig(run.worst[0], 3) + " ms")
     Text(
         if (totalMiss == 0) "All deadlines met." else "Deadlines missed — sensor ${run.misses[0]}, control ${run.misses[1]}, display ${run.misses[2]}.",
-        color = if (totalMiss == 0) ToolTeal else Red, fontWeight = FontWeight.Bold, fontSize = 13.sp
+        color = if (totalMiss == 0) Brand.teal else Red, fontWeight = FontWeight.Bold, fontSize = 13.sp
     )
     SchSlider("Control task run time", "${sig(ctrlMs.toDouble())} ms", ctrlMs, 1f..15f, 1f) { ctrlMs = it }
     SchSlider("Display task run time", "${sig(dispMs.toDouble())} ms", dispMs, 5f..60f, 5f) { dispMs = it }
@@ -332,7 +332,7 @@ internal fun DifferentialDriveSim() {
     SchChips(listOf("Straight", "Gentle curve", "Spin in place", "Circle", "Stop"), -1) {
         when (it) { 0 -> { left = 60f; right = 60f }; 1 -> { left = 45f; right = 70f }; 2 -> { left = -50f; right = 50f }; 3 -> { left = 25f; right = 60f }; else -> { left = 0f; right = 0f } }
     }
-    Canvas(Modifier.fillMaxWidth().aspectRatio(620f / 290f)) {
+    Canvas(Modifier.fillMaxWidth().paper().aspectRatio(620f / 290f)) {
         @Suppress("UNUSED_VARIABLE") val frame = robot.tick
         val s = size.width / 620f
         drawRoundRect(Color(0xFFEFF5F2), Offset(0f, 0f), Size(620f * s, 290f * s), CornerRadius(12f * s))
@@ -433,8 +433,8 @@ internal fun FusionPlannerSim() {
     var accelNoise by remember { mutableStateOf(6f) }
     var bias by remember { mutableStateOf(2f) }
     val fr = remember(alpha, accelNoise, bias) { runFusion(alpha.toDouble(), accelNoise.toDouble(), bias.toDouble()) }
-    Text("Sensor fusion: tilt from a gyroscope and an accelerometer", color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-    Canvas(Modifier.fillMaxWidth().aspectRatio(620f / 240f)) {
+    Text("Sensor fusion: tilt from a gyroscope and an accelerometer", color = Brand.ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+    Canvas(Modifier.fillMaxWidth().paper().aspectRatio(620f / 240f)) {
         val s = size.width / 620f
         plotBox(s, 56f, 10f, 540f, 190f)
         fun yOf(d: Float) = 10f + 190f * (0.5f - d / 100f)
@@ -467,12 +467,12 @@ internal fun FusionPlannerSim() {
     val key = blocked.toList()
     val result = remember(key, algo) { plan(key, start, goal, algo == 1) }
     var walker by remember { mutableStateOf(0f) }
-    Text("Path planning: the robot finds a route around obstacles", color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+    Text("Path planning: the robot finds a route around obstacles", color = Brand.ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
     SchChips(listOf("Breadth-first (blind)", "A* (guided by distance)"), algo) { algo = it }
     val gridClock = rememberSchClock()
     Canvas(
         Modifier
-            .fillMaxWidth()
+            .fillMaxWidth().paper()
             .aspectRatio(GC.toFloat() / GR)
             .pointerInput(Unit) {
                 detectTapGestures { p ->
@@ -490,7 +490,7 @@ internal fun FusionPlannerSim() {
         for (i in 0 until GC * GR) {
             val cx = i % GC; val cy = i / GC
             val color = when {
-                i == start -> Color(0xFFD7F5E6)
+                i == start -> Brand.correct
                 i == goal -> Color(0xFFFEE2E2)
                 blocked[i] -> Color(0xFF334155)
                 i in result.explored -> Color(0xFFBFE3F5)
@@ -588,9 +588,9 @@ internal fun IotWirelessSim() {
     val activeT = min(activeS.toDouble(), interval)
     val avgMa = if (sleepMode == 0) activeMa.toDouble() else (activeMa * activeT + sleepUa / 1000.0 * (interval - activeT)) / interval
     val days = batMah / avgMa / 24.0
-    Text("IoT node: how long will the battery last?", color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+    Text("IoT node: how long will the battery last?", color = Brand.ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
     SchChips(listOf("Always awake", "Deep sleep between readings"), sleepMode) { sleepMode = it }
-    Canvas(Modifier.fillMaxWidth().aspectRatio(620f / 150f)) {
+    Canvas(Modifier.fillMaxWidth().paper().aspectRatio(620f / 150f)) {
         val s = size.width / 620f
         plotBox(s, 56f, 10f, 540f, 100f)
         val p = Path()
@@ -685,7 +685,7 @@ internal fun LogicGateSim() {
     SchChips(names.take(4), if (kind < 4) kind else -1) { kind = it }
     SchChips(names.drop(4), if (kind >= 4) kind - 4 else -1) { kind = it + 4 }
 
-    Canvas(Modifier.fillMaxWidth().aspectRatio(620f / 250f)) {
+    Canvas(Modifier.fillMaxWidth().paper().aspectRatio(620f / 250f)) {
         val s = size.width / 620f
         fun o(x: Float, y: Float) = Offset(x * s, y * s)
         val cy = 100f

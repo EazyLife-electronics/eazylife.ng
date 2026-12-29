@@ -32,33 +32,33 @@ internal fun GenericLessonLab(module: Int) {
     var input by remember(module) { mutableStateOf(55f) }
     var powered by remember(module) { mutableStateOf(true) }
     val t = lessonTopic(module)
-    Text(t[0], color = ToolMuted, fontSize = 12.sp, lineHeight = 17.sp)
+    Text(t[0], color = Brand.muted, fontSize = 12.sp, lineHeight = 17.sp)
     LessonSchematic(module, powered, input / 100f)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(t[1], color = ToolMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-        Text(t[2], color = ToolMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-        Text(t[3], color = ToolMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+        Text(t[1], color = Brand.muted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+        Text(t[2], color = Brand.muted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+        Text(t[3], color = Brand.muted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
     }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         FilterChip(selected = powered, onClick = { powered = true }, label = { Text("ON") })
         FilterChip(selected = !powered, onClick = { powered = false }, label = { Text("OFF") })
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(t[4], color = ToolInk, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-        Text("${input.roundToInt()}%", color = ToolTeal, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Text(t[4], color = Brand.ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        Text("${input.roundToInt()}%", color = Brand.teal, fontSize = 12.sp, fontWeight = FontWeight.Bold)
     }
     Slider(value = input, onValueChange = { input = it }, valueRange = 0f..100f)
     val outputs = lessonOutput(module, input, powered)
-    Column(Modifier.fillMaxWidth().background(LabPale, RoundedCornerShape(12.dp)).padding(11.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text("LIVE SIMULATION", color = ToolTeal, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
+    Column(Modifier.fillMaxWidth().background(Brand.pale, RoundedCornerShape(12.dp)).padding(11.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text("LIVE SIMULATION", color = Brand.teal, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
         outputs.forEach { (a,b) ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(a, color = ToolMuted, fontSize = 12.sp)
-                Text(b, color = ToolInk, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text(a, color = Brand.muted, fontSize = 12.sp)
+                Text(b, color = Brand.ink, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
         }
     }
-    Text("Educational behavioural model, not SPICE simulation. Component tolerances, parasitics, faults and device-specific limits are not fully modelled. Follow the lesson wiring notes and datasheets before building.", color = ToolMuted, fontSize = 10.sp, lineHeight = 14.sp)
+    Text("Educational behavioural model, not SPICE simulation. Component tolerances, parasitics, faults and device-specific limits are not fully modelled. Follow the lesson wiring notes and datasheets before building.", color = Brand.muted, fontSize = 10.sp, lineHeight = 14.sp)
 }
 
 private fun lessonTopic(n: Int): List<String> = when(n) {
@@ -123,7 +123,7 @@ private fun lessonOutput(n:Int, v:Float, on:Boolean):List<Pair<String,String>> {
 @Composable
 private fun LessonSchematic(module:Int, powered:Boolean, level:Float) {
  val live=if(powered) LabLive else LabWire.copy(alpha=0.35f)
- Canvas(Modifier.fillMaxWidth().height(154.dp).background(Color(0xFFF7FAF9),RoundedCornerShape(14.dp)).padding(6.dp)) {
+ Canvas(Modifier.fillMaxWidth().paper().height(154.dp).background(Color(0xFFF7FAF9),RoundedCornerShape(14.dp)).padding(6.dp)) {
   val sx=size.width/640f; val sy=size.height/220f
   fun p(x:Float,y:Float)=Offset(x*sx,y*sy)
   fun line(a:Float,b:Float,c:Float,d:Float,col:Color=live,w:Float=5f)=drawLine(col,p(a,b),p(c,d),strokeWidth=w*sx,cap=StrokeCap.Round)

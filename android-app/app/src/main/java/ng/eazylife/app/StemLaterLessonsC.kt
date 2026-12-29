@@ -209,17 +209,17 @@ private fun ColumnScope.LaterLessonCPractice(number: Int) {
 private fun CSlider(label: String, value: Float, range: ClosedFloatingPointRange<Float>, suffix: String, onChange: (Float) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(label, color = ToolInk, fontSize = 12.sp)
-            Text("${"%.1f".format(value)}$suffix", color = ToolTeal, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            Text(label, color = Brand.ink, fontSize = 12.sp)
+            Text("${"%.1f".format(value)}$suffix", color = Brand.teal, fontWeight = FontWeight.Bold, fontSize = 12.sp)
         }
         Slider(value = value, onValueChange = onChange, valueRange = range)
     }
 }
 @Composable
 private fun CResult(label: String, value: String) {
-    Row(Modifier.fillMaxWidth().background(Color(0xFFF0F7F5), RoundedCornerShape(9.dp)).padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, color = ToolMuted, fontSize = 12.sp)
-        Text(value, color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+    Row(Modifier.fillMaxWidth().background(Brand.pale, RoundedCornerShape(9.dp)).padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(label, color = Brand.muted, fontSize = 12.sp)
+        Text(value, color = Brand.ink, fontWeight = FontWeight.Bold, fontSize = 12.sp)
     }
 }
 @Composable
@@ -240,7 +240,7 @@ private fun SequentialPractice() {
     if(type=="T") FilterChip(selected=d,onClick={d=!d},label={Text("T = ${if(d) 1 else 0}")})
     FilterChip(selected=true,onClick={ q=when(type) { "D"->d; "T"->if(d) !q else q; else->when { !j&&!k->q; !j&&k->false; j&&!k->true; else->!q } } },label={Text("Apply rising clock edge")})
     CResult("Stored Q",if(q) "1" else "0"); CResult("Complement Q̅",if(q) "0" else "1")
-    Text("Input changes alone do not update an edge-triggered flip-flop; apply a clock edge to sample the selected input rule.",color=ToolMuted,fontSize=12.sp)
+    Text("Input changes alone do not update an edge-triggered flip-flop; apply a clock edge to sample the selected input rule.",color=Brand.muted,fontSize=12.sp)
 }
 @Composable
 private fun DisplayPractice() {
@@ -249,7 +249,7 @@ private fun DisplayPractice() {
     Row(horizontalArrangement=Arrangement.spacedBy(5.dp)) { FilterChip(selected=common=="Cathode",onClick={common="Cathode"},label={Text("Common cathode")}); FilterChip(selected=common=="Anode",onClick={common="Anode"},label={Text("Common anode")}) }
     val patterns=listOf("abcdef","bc","abdeg","abcdg","bcfg","acdfg","acdefg","abc","abcdefg","abcdfg")
     CResult("Segments ON",patterns[digit.roundToInt()]); CResult("Drive convention",if(common=="Cathode") "Active HIGH" else "Active LOW")
-    Text("Segment names are a–g. Verify the physical display's pinout and current requirements from its datasheet.",color=ToolMuted,fontSize=12.sp)
+    Text("Segment names are a–g. Verify the physical display's pinout and current requirements from its datasheet.",color=Brand.muted,fontSize=12.sp)
 }
 @Composable
 private fun DacPractice() {
@@ -267,7 +267,7 @@ private fun ProductPractice() {
     Row(horizontalArrangement=Arrangement.spacedBy(5.dp)) { listOf("Measured test","Inspection","User trial").forEach { FilterChip(selected=method==it,onClick={method=it},label={Text(it)}) } }
     CResult("Draft requirement","Warning at or below ${target.roundToInt()}%")
     CResult("Verification method",method); CResult("Update interval","At least every ${"%.1f".format(interval)} s")
-    Text("A requirement is stronger when its target, operating conditions and pass/fail method are all explicit.",color=ToolMuted,fontSize=12.sp)
+    Text("A requirement is stronger when its target, operating conditions and pass/fail method are all explicit.",color=Brand.muted,fontSize=12.sp)
 }
 @Composable
 private fun ProjectPractice() { Lesson29ProjectWorkbench() }
@@ -389,14 +389,14 @@ void loop(){server.handleClient();}"""
         3->"PWM ${((setpoint/3000f*255f)+(setpoint-value)*0.12f).coerceIn(0f,255f).roundToInt()}/255"
         else->if(published)"DATA SERVED · LOCAL DASHBOARD" else "READY · WAITING FOR REQUEST"
     }
-    Text("Choose a project pathway",color=ToolInk,fontWeight=FontWeight.Bold,fontSize=14.sp)
-    Text("Each pathway has its own connection map, interactive controls, behaviour model and starter firmware.",color=ToolMuted,fontSize=12.sp,lineHeight=17.sp)
+    Text("Choose a project pathway",color=Brand.ink,fontWeight=FontWeight.Bold,fontSize=14.sp)
+    Text("Each pathway has its own connection map, interactive controls, behaviour model and starter firmware.",color=Brand.muted,fontSize=12.sp,lineHeight=17.sp)
     Column(verticalArrangement=Arrangement.spacedBy(5.dp)){
         names.forEachIndexed{i,n->FilterChip(selected==i,{selected=i;published=false},label={Text(n)})}
     }
     CResult("System architecture","${sensors[selected]} → ${brains[selected]} → ${outputs[selected]}")
-    Text("Circuit / system connection diagram",color=ToolInk,fontWeight=FontWeight.Bold,fontSize=13.sp)
-    Canvas(Modifier.fillMaxWidth().aspectRatio(620f/190f).background(Color(0xFFF3F8F6),RoundedCornerShape(12.dp)).padding(5.dp)){
+    Text("Circuit / system connection diagram",color=Brand.ink,fontWeight=FontWeight.Bold,fontSize=13.sp)
+    Canvas(Modifier.fillMaxWidth().paper().aspectRatio(620f/190f).background(Color(0xFFF3F8F6),RoundedCornerShape(12.dp)).padding(5.dp)){
         val s=size.width/620f
         fun block(x:Float,y:Float,w:Float,h:Float,t:String,fill:Color){
             drawRoundRect(fill,Offset(x*s,y*s),Size(w*s,h*s),CornerRadius(9f*s))
@@ -415,7 +415,7 @@ void loop(){server.handleClient();}"""
         drawContext.canvas.nativeCanvas.drawText("DRIVER / OUTPUT",528f*s,35f*s,p)
         drawContext.canvas.nativeCanvas.drawText("POWER RAILS + COMMON GROUND",310f*s,160f*s,p)
     }
-    Text("Live simulation controls",color=ToolInk,fontWeight=FontWeight.Bold,fontSize=13.sp)
+    Text("Live simulation controls",color=Brand.ink,fontWeight=FontWeight.Bold,fontSize=13.sp)
     when(selected){
         0->{CSlider("Room temperature",value,15f..45f," °C"){value=it};CSlider("Fan setpoint",setpoint,18f..35f," °C"){setpoint=it};CResult("Controller output",response);LinearProgressIndicator(progress={((value-setpoint)*35).coerceIn(0f,255f)/255f},modifier=Modifier.fillMaxWidth(),color=ToolTeal)}
         1->{CSlider("Tank fill level",value,0f..100f," %"){value=it};CSlider("Start pump below",low,5f..50f," %"){low=it.coerceAtMost(high-5f)};CSlider("Stop pump at",high,55f..100f," %"){high=it.coerceAtLeast(low+5f)};CResult("Pump control",response);LinearProgressIndicator(progress={value/100f},modifier=Modifier.fillMaxWidth(),color=ToolTeal)}
@@ -425,17 +425,17 @@ void loop(){server.handleClient();}"""
     }
     TextButton(onClick={value=32f;setpoint=29f;low=25f;high=85f;published=false}){Text("Reset simulation")}
     HintText("Simplified behavioural models, not SPICE or hardware emulators. They do not calculate sensor noise, transistor losses, motor inertia, acoustic reflections or Wi-Fi propagation. Validate the physical circuit and component ratings before building.")
-    Text("Wiring connections",color=ToolInk,fontWeight=FontWeight.Bold,fontSize=13.sp)
-    Text(wiring[selected],color=ToolInk,fontSize=12.sp,lineHeight=18.sp)
-    Text("Starter firmware · ${brains[selected]}",color=ToolInk,fontWeight=FontWeight.Bold,fontSize=13.sp)
+    Text("Wiring connections",color=Brand.ink,fontWeight=FontWeight.Bold,fontSize=13.sp)
+    Text(wiring[selected],color=Brand.ink,fontSize=12.sp,lineHeight=18.sp)
+    Text("Starter firmware · ${brains[selected]}",color=Brand.ink,fontWeight=FontWeight.Bold,fontSize=13.sp)
     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
-        Text("Copy and adapt pins / libraries before uploading.",color=ToolMuted,fontSize=10.sp)
+        Text("Copy and adapt pins / libraries before uploading.",color=Brand.muted,fontSize=10.sp)
         TextButton(onClick={clipboard.setText(AnnotatedString(sketches[selected]))}){Text("Copy code")}
     }
     Box(Modifier.fillMaxWidth().background(Color(0xFF172B36),RoundedCornerShape(10.dp)).padding(12.dp)){Text(sketches[selected],color=Color(0xFFE5F2EF),fontSize=10.sp,lineHeight=14.sp)}
-    Text("Project workflow",color=ToolInk,fontWeight=FontWeight.Bold,fontSize=13.sp)
+    Text("Project workflow",color=Brand.ink,fontWeight=FontWeight.Bold,fontSize=13.sp)
     Row(horizontalArrangement=Arrangement.spacedBy(3.dp)){listOf("Define","Design","Build","Verify","Document").forEach{FilterChip(stage==it,{stage=it},label={Text(it)})}}
     CResult("Current milestone",stage)
-    Text(when(stage){"Define"->"Write the user need and measurable acceptance criteria.";"Design"->"Check the schematic, pin map, supply rails, driver ratings and fault responses.";"Build"->"Wire one subsystem at a time. Check polarity and continuity before applying power.";"Verify"->"Test thresholds, sensor failure, startup and power interruption; record results.";else->"Save the schematic, parts list, firmware version, measurements, photos and known limitations."},color=ToolInk,fontSize=12.sp,lineHeight=18.sp)
+    Text(when(stage){"Define"->"Write the user need and measurable acceptance criteria.";"Design"->"Check the schematic, pin map, supply rails, driver ratings and fault responses.";"Build"->"Wire one subsystem at a time. Check polarity and continuity before applying power.";"Verify"->"Test thresholds, sensor failure, startup and power interruption; record results.";else->"Save the schematic, parts list, firmware version, measurements, photos and known limitations."},color=Brand.ink,fontSize=12.sp,lineHeight=18.sp)
     HintText("Safety: use current-limited low-voltage supplies. Motors and pumps need correctly rated drivers and separate power paths. Add flyback / transient protection where required. Never connect these projects directly to mains or use them as life-safety controllers.")
 }

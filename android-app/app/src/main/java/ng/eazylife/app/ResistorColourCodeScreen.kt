@@ -182,7 +182,7 @@ fun ResistorColourCodeScreen(padding: PaddingValues, onBack: () -> Unit) {
 
         ToolCard("Find bands from a resistance value", "Enter a value in ohms. The tool finds the closest representation for the selected band count.") {
             NumberField("Resistance value (Ω)", target, { target = it })
-            Text("Tolerance", color = ToolMuted, fontSize = 11.sp)
+            Text("Tolerance", color = Brand.muted, fontSize = 11.sp)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 toleranceChoices.forEach { v ->
                     FilterChip(
@@ -215,11 +215,11 @@ fun ResistorColourCodeScreen(padding: PaddingValues, onBack: () -> Unit) {
 
         ToolCard("How to read the bands") {
             meaningsFor(count).forEachIndexed { i, m ->
-                Text("Band ${i + 1}: $m.", color = ToolInk, fontSize = 13.sp)
+                Text("Band ${i + 1}: $m.", color = Brand.ink, fontSize = 13.sp)
             }
             ResultTile("Resistance", "significant digits × multiplier", Modifier.fillMaxWidth())
             HintText("The tolerance band describes the allowed range around the nominal value.")
-            Text("Worked examples", color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            Text("Worked examples", color = Brand.ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
             HintText("Brown · Black · Red · Gold → 10 × 100 = 1,000 Ω ±5%")
             HintText("Red · Violet · Black · Blue · Brown → 270 × 1,000,000 = 270 MΩ ±1%")
             HintText("Start reading from the end where the bands are grouped closer together. The tolerance band is usually separated slightly from the others.")
@@ -228,7 +228,7 @@ fun ResistorColourCodeScreen(padding: PaddingValues, onBack: () -> Unit) {
         ToolCard("Colour code quick guide") {
             Row(Modifier.fillMaxWidth()) {
                 listOf("Colour" to 1.5f, "Digit" to 0.7f, "Multiplier" to 1.1f, "Tolerance" to 1f).forEach { (t, w) ->
-                    Text(t, color = ToolMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(w))
+                    Text(t, color = Brand.muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(w))
                 }
             }
             bandColours.filter { it.name != "No band" }.forEach { c ->
@@ -236,11 +236,11 @@ fun ResistorColourCodeScreen(padding: PaddingValues, onBack: () -> Unit) {
                     Row(Modifier.weight(1.5f), verticalAlignment = Alignment.CenterVertically) {
                         Swatch(c)
                         Spacer(Modifier.width(8.dp))
-                        Text(c.name, color = ToolInk, fontSize = 12.sp)
+                        Text(c.name, color = Brand.ink, fontSize = 12.sp)
                     }
-                    Text(c.digit?.toString() ?: "—", color = ToolInk, fontSize = 12.sp, modifier = Modifier.weight(0.7f))
-                    Text(c.multiplier?.let { multiplierText(it) } ?: "—", color = ToolInk, fontSize = 12.sp, modifier = Modifier.weight(1.1f))
-                    Text(c.tolerance?.let { "±${sig(it)}%" } ?: "—", color = ToolInk, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                    Text(c.digit?.toString() ?: "—", color = Brand.ink, fontSize = 12.sp, modifier = Modifier.weight(0.7f))
+                    Text(c.multiplier?.let { multiplierText(it) } ?: "—", color = Brand.ink, fontSize = 12.sp, modifier = Modifier.weight(1.1f))
+                    Text(c.tolerance?.let { "±${sig(it)}%" } ?: "—", color = Brand.ink, fontSize = 12.sp, modifier = Modifier.weight(1f))
                 }
             }
             HintText("A missing tolerance band is commonly interpreted as ±20% on a 4-band resistor. Real markings can be faded or non-standard; when accuracy matters, measure with a digital multimeter.")
@@ -287,13 +287,13 @@ private fun ResistorPreview(bands: List<BandColour>) {
 private fun BandPicker(label: String, selected: BandColour, options: List<BandColour>, onSelect: (String) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        Text(label, color = ToolMuted, fontSize = 11.sp)
+        Text(label, color = Brand.muted, fontSize = 11.sp)
         Box {
             OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) {
                 Swatch(selected)
                 Spacer(Modifier.width(10.dp))
-                Text(selected.name, color = ToolInk, modifier = Modifier.weight(1f))
-                Icon(Icons.Default.KeyboardArrowDown, null, tint = ToolMuted)
+                Text(selected.name, color = Brand.ink, modifier = Modifier.weight(1f))
+                Icon(Icons.Default.KeyboardArrowDown, null, tint = Brand.muted)
             }
             DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
                 options.forEach { c ->

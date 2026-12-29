@@ -93,7 +93,7 @@ private fun rememberSpin(degPerSec: Float): Spin {
 @Composable
 private fun SceneCanvas(height: Float = 280f, draw: DrawScope.(Float, Float) -> Unit) {
     val clock = rememberSceneClock()
-    Canvas(Modifier.fillMaxWidth().aspectRatio(620f / height)) {
+    Canvas(Modifier.fillMaxWidth().paper().aspectRatio(620f / height)) {
         this.draw(size.width / 620f, clock.t)
     }
 }

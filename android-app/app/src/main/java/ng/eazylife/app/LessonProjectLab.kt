@@ -88,7 +88,7 @@ private fun plFrames(running: Boolean, step: (Float) -> Unit): Int {
 @Composable
 private fun PlCanvas(aspect: Float, frame: Int, draw: DrawScope.(Float, Float) -> Unit) {
     val clock = rememberSchClock()
-    Canvas(Modifier.fillMaxWidth().aspectRatio(aspect)) { if (frame >= 0) this.draw(size.width / 620f, clock.t) }
+    Canvas(Modifier.fillMaxWidth().paper().aspectRatio(aspect)) { if (frame >= 0) this.draw(size.width / 620f, clock.t) }
 }
 
 @Composable
@@ -145,7 +145,7 @@ private fun DrawScope.plLowSide(s: Float, t: Float, on: Boolean, load: String) {
 internal fun ProjectSimPlayground() {
     val names = listOf("Room fan", "Tank", "Rover", "Motor PI", "IoT link", "Test station")
     var sel by remember { mutableStateOf(0) }
-    Text("Project simulation playground", color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+    Text("Project simulation playground", color = Brand.ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
     HintText("Pick a project. Each shows its circuit with live current flow, a behaviour model you can push with sliders, and fault injection. Press Run, change something and watch how the system responds.")
     Row(Modifier.horizontalScroll(rememberScrollState())) { SchChips(names, sel) { sel = it } }
     when (sel) {

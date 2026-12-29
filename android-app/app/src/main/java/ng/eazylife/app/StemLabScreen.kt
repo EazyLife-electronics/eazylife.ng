@@ -125,8 +125,8 @@ fun StemLabScreen(padding: PaddingValues, onBack: () -> Unit, onOpenPlayground: 
         }
 
         ToolCard("Your lab progress") {
-            Text("${explored.size} of 3 stations explored", color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-            Box(Modifier.fillMaxWidth().height(8.dp).background(ToolPale, RoundedCornerShape(4.dp))) {
+            Text("${explored.size} of 3 stations explored", color = Brand.ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            Box(Modifier.fillMaxWidth().height(8.dp).background(Brand.pale, RoundedCornerShape(4.dp))) {
                 Box(Modifier.fillMaxWidth(explored.size / 3f).height(8.dp).background(ToolTeal, RoundedCornerShape(4.dp)))
             }
             HintText("Visit each station and use its controls to complete your first lab session.")
@@ -153,8 +153,8 @@ private fun LabSlider(
 ) {
     Column {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(label, color = ToolInk, fontSize = 13.sp)
-            Text(valueText, color = ToolTeal, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Text(label, color = Brand.ink, fontSize = 13.sp)
+            Text(valueText, color = Brand.teal, fontSize = 13.sp, fontWeight = FontWeight.Bold)
         }
         Slider(value = value, onValueChange = { onChange(snap(it, step)) }, valueRange = range)
     }
@@ -164,10 +164,10 @@ private fun LabSlider(
 private fun StatusBadge(text: String) {
     Text(
         text,
-        color = ToolTeal,
+        color = Brand.teal,
         fontSize = 10.sp,
         fontWeight = FontWeight.Bold,
-        modifier = Modifier.background(ToolPale, RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 4.dp)
+        modifier = Modifier.background(Brand.pale, RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 4.dp)
     )
 }
 
@@ -181,12 +181,12 @@ private fun MetricRow(items: List<Pair<String, String>>) {
 @Composable
 private fun LearningNote(text: String, modelNote: String) {
     Column(
-        Modifier.fillMaxWidth().background(ToolPale, RoundedCornerShape(14.dp)).padding(14.dp),
+        Modifier.fillMaxWidth().background(Brand.pale, RoundedCornerShape(14.dp)).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(5.dp)
     ) {
-        Text("What is happening?", color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-        Text(text, color = ToolInk, fontSize = 12.sp, lineHeight = 17.sp)
-        Text("Model note: $modelNote", color = ToolMuted, fontSize = 10.sp, lineHeight = 14.sp)
+        Text("What is happening?", color = Brand.ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+        Text(text, color = Brand.ink, fontSize = 12.sp, lineHeight = 17.sp)
+        Text("Model note: $modelNote", color = Brand.muted, fontSize = 10.sp, lineHeight = 14.sp)
     }
 }
 
@@ -241,7 +241,7 @@ private fun LedPanel(led: LedState, explore: (String) -> Unit) {
 
 @Composable
 private fun LedCircuit(brightness: Float, conducting: Boolean, supplyText: String) {
-    Canvas(Modifier.fillMaxWidth().aspectRatio(620f / 230f)) {
+    Canvas(Modifier.fillMaxWidth().paper().aspectRatio(620f / 230f)) {
         val s = size.width / 620f
         fun o(x: Float, y: Float) = Offset(x * s, y * s)
         val stroke = Stroke(width = 4f * s, cap = StrokeCap.Round, join = StrokeJoin.Round)
@@ -310,7 +310,7 @@ private fun MotorPanel(motor: MotorState, explore: (String) -> Unit) {
     ToolCard("Control a DC motor", "Use PWM to change the average power delivered to a motor.") {
         StatusBadge(if (rpm > 0) "RUNNING" else "STOPPED")
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { MotorRotor(rpm) }
-        Text("DC MOTOR · PWM DRIVE", color = ToolMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.align(Alignment.CenterHorizontally))
+        Text("DC MOTOR · PWM DRIVE", color = Brand.muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.align(Alignment.CenterHorizontally))
         MetricRow(
             listOf(
                 "Duty cycle" to "${if (motor.powered) duty else 0} %",
@@ -436,7 +436,7 @@ private fun SensorPanel(sensor: SensorState, explore: (String) -> Unit) {
 
 @Composable
 private fun SensorScene(distance: Int, transmitting: Boolean) {
-    Canvas(Modifier.fillMaxWidth().aspectRatio(620f / 235f)) {
+    Canvas(Modifier.fillMaxWidth().paper().aspectRatio(620f / 235f)) {
         val s = size.width / 620f
         fun o(x: Float, y: Float) = Offset(x * s, y * s)
 
@@ -491,17 +491,17 @@ private fun ChallengeCard() {
     ) {
         options.forEachIndexed { i, text ->
             val bg = when {
-                answered == null -> Color(0xFFF5FBF9)
-                i == correctIndex -> Color(0xFFD7F5E6)
-                i == answered -> Color(0xFFFDE2E2)
-                else -> Color(0xFFF5FBF9)
+                answered == null -> Brand.canvas
+                i == correctIndex -> Brand.correct
+                i == answered -> Brand.wrong
+                else -> Brand.canvas
             }
             Card(
                 modifier = Modifier.fillMaxWidth().clickable(enabled = answered == null) { answered = i },
                 shape = RoundedCornerShape(12.dp),
                 colors = CardDefaults.cardColors(containerColor = bg)
             ) {
-                Text(text, color = ToolInk, fontWeight = FontWeight.Bold, modifier = Modifier.padding(14.dp))
+                Text(text, color = Brand.ink, fontWeight = FontWeight.Bold, modifier = Modifier.padding(14.dp))
             }
         }
         HintText(

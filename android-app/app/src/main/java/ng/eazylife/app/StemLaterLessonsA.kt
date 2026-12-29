@@ -224,17 +224,17 @@ private fun ColumnScope.LaterLessonAPractice(number: Int) {
 private fun ASlider(label: String, value: Float, range: ClosedFloatingPointRange<Float>, suffix: String, onChange: (Float) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(label, color = ToolInk, fontSize = 12.sp)
-            Text("${"%.1f".format(value)}$suffix", color = ToolTeal, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            Text(label, color = Brand.ink, fontSize = 12.sp)
+            Text("${"%.1f".format(value)}$suffix", color = Brand.teal, fontWeight = FontWeight.Bold, fontSize = 12.sp)
         }
         Slider(value = value, onValueChange = onChange, valueRange = range)
     }
 }
 @Composable
 private fun AResult(label: String, value: String) {
-    Row(Modifier.fillMaxWidth().background(Color(0xFFF0F7F5), RoundedCornerShape(9.dp)).padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, color = ToolMuted, fontSize = 12.sp)
-        Text(value, color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+    Row(Modifier.fillMaxWidth().background(Brand.pale, RoundedCornerShape(9.dp)).padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(label, color = Brand.muted, fontSize = 12.sp)
+        Text(value, color = Brand.ink, fontWeight = FontWeight.Bold, fontSize = 12.sp)
     }
 }
 @Composable
@@ -283,7 +283,7 @@ private fun BusPractice() {
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { listOf("3.3 V","5 V").forEach { FilterChip(selected = voltage == it, onClick = { voltage = it }, label = { Text(it) }) } }
     val signals = when(bus) { "I²C" -> "SDA + SCL; addressed shared bus; pull-ups required."; "SPI" -> "SCLK + MOSI + MISO + chip select; synchronous."; else -> "TX + RX; matching baud and data format; crossed lines." }
     AResult("Bus signals", signals); AResult("Logic domain", voltage)
-    Text("Verify both devices' input thresholds and absolute maximum ratings before connecting different logic domains.", color = ToolMuted, fontSize = 12.sp)
+    Text("Verify both devices' input thresholds and absolute maximum ratings before connecting different logic domains.", color = Brand.muted, fontSize = 12.sp)
 }
 @Composable
 private fun PwmPractice() {
@@ -292,5 +292,5 @@ private fun PwmPractice() {
     AResult("Ideal average voltage", "${"%.2f".format(supply*duty/100f)} V")
     AResult("HIGH time per cycle", "${"%.3f".format(duty/100f/frequency*1000f)} ms")
     LinearProgressIndicator(progress = { duty/100f }, modifier = Modifier.fillMaxWidth(), color = ToolTeal)
-    Text("PWM is still a digital switching waveform. Average voltage is a useful model for some loads, not a guarantee of equivalent analogue behaviour.", color = ToolMuted, fontSize = 12.sp)
+    Text("PWM is still a digital switching waveform. Average voltage is a useful model for some loads, not a guarantee of equivalent analogue behaviour.", color = Brand.muted, fontSize = 12.sp)
 }

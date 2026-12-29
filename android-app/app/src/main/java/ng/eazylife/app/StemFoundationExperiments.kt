@@ -196,8 +196,8 @@ private fun DrawScope.diodeSymbol(s: Float, cx: Float, pointsDown: Boolean, colo
 private fun ExpSlider(label: String, valueText: String, value: Float, range: ClosedFloatingPointRange<Float>, step: Float, onChange: (Float) -> Unit) {
     Column {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(label, color = ToolInk, fontSize = 13.sp)
-            Text(valueText, color = ToolTeal, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Text(label, color = Brand.ink, fontSize = 13.sp)
+            Text(valueText, color = Brand.teal, fontSize = 13.sp, fontWeight = FontWeight.Bold)
         }
         Slider(value = value, onValueChange = { onChange(snap(it, step)) }, valueRange = range)
     }
@@ -231,7 +231,7 @@ private fun LedDiodeLoop(
     currentMa: Float
 ) {
     val anim = rememberFlowAnimator(listOf(if (state == DiodeState.FORWARD) flowSpeed(currentMa) else 0f))
-    Canvas(Modifier.fillMaxWidth().aspectRatio(620f / 230f)) {
+    Canvas(Modifier.fillMaxWidth().paper().aspectRatio(620f / 230f)) {
         @Suppress("UNUSED_VARIABLE") val frame = anim.tick
         val s = size.width / 620f
         val w = 4f * s
@@ -300,16 +300,16 @@ internal fun ColumnScope.ComponentPolarityExperiment() {
             DiodeState.REVERSE -> "LED reverse-biased: normal current is blocked. Do not apply a voltage that exceeds the LED's reverse rating."
             DiodeState.OPEN -> "Open circuit: one lead is disconnected, so there is no complete path for current."
         },
-        color = ToolInk, fontSize = 13.sp, lineHeight = 19.sp
+        color = Brand.ink, fontSize = 13.sp, lineHeight = 19.sp
     )
-    Text("How to spot polarity on real parts", color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+    Text("How to spot polarity on real parts", color = Brand.ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
     PolarityGlyphs()
     HintText("Typical markings only. Always confirm with the part's datasheet.")
 }
 
 @Composable
 private fun PolarityGlyphs() {
-    Canvas(Modifier.fillMaxWidth().aspectRatio(620f / 200f)) {
+    Canvas(Modifier.fillMaxWidth().paper().aspectRatio(620f / 200f)) {
         val s = size.width / 620f
         fun o(x: Float, y: Float) = Offset(x * s, y * s)
 
@@ -412,7 +412,7 @@ private fun OhmCircuit(mode: OhmMode, supply: String, r1Text: String, r2Text: St
         else -> listOf(flowSpeed(totalMa))
     }
     val anim = rememberFlowAnimator(speeds)
-    Canvas(Modifier.fillMaxWidth().aspectRatio(620f / 230f)) {
+    Canvas(Modifier.fillMaxWidth().paper().aspectRatio(620f / 230f)) {
         @Suppress("UNUSED_VARIABLE") val frame = anim.tick
         val s = size.width / 620f
         val w = 4f * s
@@ -544,7 +544,7 @@ internal fun ColumnScope.DiodeExperiment() {
         }
     )
 
-    Text("Diode curve and load line", color = ToolInk, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+    Text("Diode curve and load line", color = Brand.ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
     DiodeCurve(state, supply, resistance)
     HintText("Where the load line crosses the diode curve is the operating point. The model assumes a constant 0.7 V forward drop and zero reverse current; real diodes vary with current and temperature.")
     TextButton(onClick = { state = DiodeState.FORWARD; supply = 5f; resistance = 1000f }) { Text("Reset experiment") }
@@ -552,7 +552,7 @@ internal fun ColumnScope.DiodeExperiment() {
 
 @Composable
 private fun DiodeCurve(state: DiodeState, supply: Float, resistance: Float) {
-    Canvas(Modifier.fillMaxWidth().aspectRatio(620f / 250f)) {
+    Canvas(Modifier.fillMaxWidth().paper().aspectRatio(620f / 250f)) {
         val s = size.width / 620f
         val left = 50f
         val right = 590f
