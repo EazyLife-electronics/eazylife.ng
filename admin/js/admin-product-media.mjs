@@ -46,7 +46,7 @@ export function wireVariantMedia(rowId) {
     try {
       report('Preparing 360° frames in this browser…');
       const blob = await makeSpin(files, report);
-      if (blob.size > 45 * 1024 * 1024) throw new Error('The processed spin is larger than 45 MB. Use shorter, clearer videos.');
+      if (blob.size > 20 * 1024 * 1024) throw new Error('The processed spin is larger than 20 MB. Use shorter videos or fewer turns.');
       const url = await uploadAsset(blob, safeName($('v' + rowId + '_processor')?.value || 'product') + '-360.spin.json');
       $('v' + rowId + '_spinUrl').value = url;
       report('360° view processed and saved. The source videos were not uploaded.');
