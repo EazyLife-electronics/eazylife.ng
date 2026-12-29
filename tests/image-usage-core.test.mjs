@@ -8,6 +8,8 @@ assert.deepEqual(extractFilenames('https://ik.imagekit.io/eazylife/tr:w-640,q-80
 assert.deepEqual(extractFilenames('assets/pictures/placeholder.svg'), []);          // local asset: not managed
 assert.deepEqual(extractFilenames('https://eazylife.ng/assets/pictures/og-image.png'), []);
 assert.deepEqual(extractFilenames('hello world'), []);
+assert.deepEqual(extractFilenames(IK + 'laptop.glb'), ['laptop.glb']);
+assert.deepEqual(extractFilenames(IK + 'turntable.spin.json?updatedAt=1'), ['turntable.spin.json']);
 assert.equal(isPureReference(IK + 'a.jpg'), true);
 assert.equal(isPureReference('see ' + IK + 'a.jpg here'), false);
 
@@ -24,6 +26,13 @@ assert.equal(idx.get('tb.jpg').filter(u => !u.pure).length, 1);                 
 assert.ok(idx.get('tb.jpg').some(u => u.path === 'variants[0].image' && u.label === 'TB6612FNG Motor Driver'));
 assert.equal(idx.get('other.jpg').length, 1);
 assert.equal(idx.has('nothing.jpg'), false);
+const mediaDoc = { variants: [{ image: IK + 'front.jpg', images: [IK + 'side.jpg'], spinUrl: IK + 'spin.spin.json', modelUrl: IK + 'laptop.glb' }] };
+const mediaIndex = buildIndex([{ collection: 'products', id: 'media1', data: mediaDoc }]);
+assert.equal(mediaIndex.get('spin.spin.json').length, 1);
+assert.equal(mediaIndex.get('laptop.glb').length, 1);
+const mediaUnlink = prepareUnlink(mediaDoc, ['spin.spin.json', 'laptop.glb']);
+assert.equal(mediaUnlink.updates.variants[0].spinUrl, '');
+assert.equal(mediaUnlink.updates.variants[0].modelUrl, '');
 
 // --- unlink: product variant image cleared, other variant untouched
 let r = prepareUnlink(docs[0].data, ['tb.jpg']);
