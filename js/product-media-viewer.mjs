@@ -1,6 +1,6 @@
 // Public product-media renderer shared by the web shop.
 const MODEL_VIEWER_URL = 'https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js';
-const safeUrl = value => typeof value === 'string' && /^https:\/\//i.test(value);
+const safeImageUrl = value => typeof value === 'string' && value.trim() && !/^javascript:/i.test(value);\nconst safeRemoteUrl = value => typeof value === 'string' && /^https:\/\//i.test(value);
 const unique = values => [...new Set((values || []).filter(Boolean))];
 function makePhotoViewer(stage, url) {
   const img = document.createElement('img');
@@ -47,9 +47,9 @@ async function makeModelViewer(stage, url) {
 }
 export async function mountProductMedia(root, variant) {
   if (!root || !variant) return;
-  const images = unique([variant.image, ...(Array.isArray(variant.images) ? variant.images : [])]).filter(safeUrl);
-  const spinUrl = safeUrl(variant.spinUrl) ? variant.spinUrl : '';
-  const modelUrl = safeUrl(variant.modelUrl) ? variant.modelUrl : '';
+  const images = unique([variant.image, ...(Array.isArray(variant.images) ? variant.images : [])]).filter(safeImageUrl);
+  const spinUrl = safeRemoteUrl(variant.spinUrl) ? variant.spinUrl : '';
+  const modelUrl = safeRemoteUrl(variant.modelUrl) ? variant.modelUrl : '';
   const items = [...images.map(url => ({ type:'photo', url })), ...(spinUrl ? [{type:'spin',url:spinUrl}] : []), ...(modelUrl ? [{type:'model',url:modelUrl}] : [])];
   if (!items.length) items.push({type:'placeholder',url:''});
   const key = items.map(x => x.type + ':' + x.url).join('|');
