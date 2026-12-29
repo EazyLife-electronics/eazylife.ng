@@ -5,7 +5,7 @@
 
 export const REMOVE = Symbol('remove-reference');
 
-const IMAGE_NAME_RE = /([^\/?#\s"'()<>]+\.(?:jpe?g|png|webp|gif|avif|svg))(?=[?#"'\s)<>]|$)/gi;
+const IMAGE_NAME_RE = /([^\/?#\s"'()<>]+\.(?:jpe?g|png|webp|gif|avif|svg|glb|spin\.json))(?=[?#"'\s)<>]|$)/gi;
 
 function isPlainObject(v) {
   return v !== null && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype;
