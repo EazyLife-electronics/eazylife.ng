@@ -41,12 +41,12 @@ function variantRowHTML(rowId, v = {}) {
         <textarea id="v${rowId}_images" rows="2" placeholder="One image URL per line. The primary image is included automatically." class="w-full p-2 bg-white rounded-lg border border-gray-200 text-[10px] outline-none">${escapeHtml((Array.isArray(v.images) && v.images.length ? v.images : (v.image ? [v.image] : [])).join('\n'))}</textarea>
         <button type="button" data-media-pick="v${rowId}_images" data-media-multiple="true" data-media-folder="/eazylife/products" class="w-full bg-white border border-teal-200 text-teal-800 px-3 py-2 rounded-lg font-bold text-[10px]">Choose multiple photos from ImageKit</button>
         <div class="grid grid-cols-1 gap-2">
-          <input id="v${rowId}_spinUrl" placeholder="Processed 360° .spin.json URL (auto-filled after processing)" value="${escapeHtml(v.spinUrl || '')}" class="w-full p-2 bg-white rounded-lg border border-gray-200 text-[10px] outline-none">
+          <div class="flex gap-2"><input id="v${rowId}_spinUrl" placeholder="Processed 360° .spin.json URL" value="${escapeHtml(v.spinUrl || '')}" class="flex-1 min-w-0 p-2 bg-white rounded-lg border border-gray-200 text-[10px] outline-none"><button type="button" data-media-pick="v${rowId}_spinUrl" data-media-folder="/eazylife/products" class="px-2 rounded-lg bg-white border text-[10px] font-bold">Choose</button></div>
           <label class="block text-[10px] text-gray-600">360° turntable videos (1–3 videos, one full turn each)
             <input id="v${rowId}_spinFiles" type="file" accept="video/*" multiple class="block w-full mt-1 text-[10px]">
           </label>
           <button id="v${rowId}_processSpin" type="button" class="bg-white border border-teal-200 text-teal-800 px-3 py-2 rounded-lg font-bold text-[10px]">Process and save 360° view</button>
-          <input id="v${rowId}_modelUrl" placeholder="3D .glb model URL (auto-filled after upload)" value="${escapeHtml(v.modelUrl || '')}" class="w-full p-2 bg-white rounded-lg border border-gray-200 text-[10px] outline-none">
+          <div class="flex gap-2"><input id="v${rowId}_modelUrl" placeholder="3D .glb model URL" value="${escapeHtml(v.modelUrl || '')}" class="flex-1 min-w-0 p-2 bg-white rounded-lg border border-gray-200 text-[10px] outline-none"><button type="button" data-media-pick="v${rowId}_modelUrl" data-media-folder="/eazylife/products" class="px-2 rounded-lg bg-white border text-[10px] font-bold">Choose</button></div>
           <label class="block text-[10px] text-gray-600">3D model (.glb, max 25 MB)
             <input id="v${rowId}_modelFile" type="file" accept=".glb,model/gltf-binary" class="block w-full mt-1 text-[10px]">
           </label>
