@@ -627,14 +627,6 @@ fun ShopScreen(padding: PaddingValues) {
         }
     }
 
-    orderMessage?.let { message ->
-        AlertDialog(
-            onDismissRequest = { orderMessage = null },
-            title = { Text("Request submitted") },
-            text = { Text(message) },
-            confirmButton = { TextButton(onClick = { orderMessage = null }) { Text("Done") } }
-        )
-    }
 }
 
 @Composable
