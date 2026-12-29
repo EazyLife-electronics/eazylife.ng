@@ -7,14 +7,48 @@ function makePhotoViewer(stage, url) {
   const img = document.createElement('img');
   img.src = url; img.alt = 'Product photo'; img.draggable = false;
   img.style.cssText = 'width:100%;height:100%;object-fit:contain;touch-action:none;cursor:zoom-in;user-select:none';
-  let scale = 1, x = 0, y = 0, start = null;
+  let scale = 1, x = 0, y = 0, drag = null, pinch = null;
+  const pointers = new Map();
+  const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   const apply = () => { img.style.transform = `translate(${x}px,${y}px) scale(${scale})`; img.style.cursor = scale > 1 ? 'grab' : 'zoom-in'; };
-  img.addEventListener('dblclick', () => { scale = scale > 1 ? 1 : 2; x = y = 0; apply(); });
-  img.addEventListener('pointerdown', e => { start = { x: e.clientX, y: e.clientY, ox: x, oy: y }; img.setPointerCapture(e.pointerId); });
-  img.addEventListener('pointermove', e => { if (!start) return; if (scale === 1 && Math.hypot(e.clientX-start.x,e.clientY-start.y)>10) return; x = start.ox + e.clientX-start.x; y = start.oy + e.clientY-start.y; apply(); });
-  img.addEventListener('pointerup', () => { start = null; });
+  const setScale = value => { scale = Math.max(1, Math.min(3, value)); if (scale === 1) x = y = 0; apply(); };
+  img.addEventListener('dblclick', () => setScale(scale > 1 ? 1 : 2));
+  img.addEventListener('wheel', e => { e.preventDefault(); setScale(scale + (e.deltaY < 0 ? .15 : -.15)); }, { passive: false });
+  img.addEventListener('pointerdown', e => {
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    img.setPointerCapture(e.pointerId);
+    if (pointers.size === 1) drag = { x: e.clientX, y: e.clientY, ox: x, oy: y };
+    if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      pinch = { distance: distance(a, b), scale };
+      drag = null;
+    }
+  });
+  img.addEventListener('pointermove', e => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size >= 2 && pinch) {
+      const [a, b] = [...pointers.values()];
+      setScale(pinch.scale * distance(a, b) / Math.max(1, pinch.distance));
+    } else if (scale > 1 && drag) {
+      x = drag.ox + e.clientX - drag.x;
+      y = drag.oy + e.clientY - drag.y;
+      apply();
+    }
+  });
+  const endPointer = e => {
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) pinch = null;
+    if (!pointers.size) drag = null;
+    else {
+      const p = [...pointers.values()][0];
+      drag = { x: p.x, y: p.y, ox: x, oy: y };
+    }
+  };
+  img.addEventListener('pointerup', endPointer);
+  img.addEventListener('pointercancel', endPointer);
   stage.replaceChildren(img);
-  return { reset() { scale = 1; x = y = 0; apply(); }, zoom() { scale = scale >= 3 ? 1 : scale + .5; if (scale === 1) x = y = 0; apply(); } };
+  return { reset() { setScale(1); }, zoom(delta = .5) { setScale(scale + delta); } };
 }
 async function makeSpinViewer(stage, url) {
   stage.textContent = 'Loading 360° view…';
@@ -61,14 +95,19 @@ export async function mountProductMedia(root, variant) {
   stage.className = 'w-full h-64 rounded-xl overflow-hidden bg-gray-50 dark:bg-[#1c2925] flex items-center justify-center relative';
   const tabs = document.createElement('div'); tabs.className = 'flex gap-2 overflow-x-auto py-2';
   const status = document.createElement('p'); status.className = 'text-[10px] text-gray-400'; status.textContent = items.length > 1 ? 'Select a photo, 360° or 3D view.' : '';
+  const controls = document.createElement('div'); controls.className = 'flex gap-2';
+  const controlButton = (label, action) => { const button = document.createElement('button'); button.type = 'button'; button.className = 'px-3 py-2 rounded-lg border border-gray-200 dark:border-[#2a3835] text-[11px] font-bold dark:text-gray-100'; button.textContent = label; button.addEventListener('click', action); controls.appendChild(button); };
   let photoControls = null;
+  controlButton('Zoom +', () => photoControls?.zoom(.5));
+  controlButton('Zoom −', () => photoControls?.zoom(-.5));
+  controlButton('Reset zoom', () => photoControls?.reset());
   const select = async item => {
     tabs.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.key === item.type + ':' + item.url)));
     try {
-      if (item.type === 'photo') { photoControls = makePhotoViewer(stage, item.url); status.textContent = 'Double-tap/click to zoom. Drag to move. Double-tap again to reset.'; }
-      else if (item.type === 'spin') { await makeSpinViewer(stage, item.url); status.textContent = 'Drag left or right to rotate the product.'; }
-      else if (item.type === 'model') { await makeModelViewer(stage, item.url); status.textContent = 'Drag to rotate. Pinch or scroll to zoom.'; }
-      else { stage.textContent = 'No product image available.'; status.textContent = ''; }
+      if (item.type === 'photo') { photoControls = makePhotoViewer(stage, item.url); controls.classList.remove('hidden'); status.textContent = 'Pinch or use the zoom controls. Drag to pan. Reset zoom to restore the photo.'; }
+      else if (item.type === 'spin') { photoControls = null; controls.classList.add('hidden'); await makeSpinViewer(stage, item.url); status.textContent = 'Drag left or right to rotate the product.'; }
+      else if (item.type === 'model') { photoControls = null; controls.classList.add('hidden'); await makeModelViewer(stage, item.url); status.textContent = 'Drag to rotate. Pinch or scroll to zoom.'; }
+      else { photoControls = null; controls.classList.add('hidden'); stage.textContent = 'No product image available.'; status.textContent = ''; }
     } catch (error) { stage.textContent = error.message || 'This product media could not be loaded.'; }
   };
   items.forEach((item, index) => {
@@ -78,6 +117,6 @@ export async function mountProductMedia(root, variant) {
     button.textContent = item.type === 'photo' ? 'Photo ' + (index + 1) : item.type === 'spin' ? '360° view' : item.type === 'model' ? '3D view' : 'Image';
     button.addEventListener('click', () => select(item)); tabs.appendChild(button);
   });
-  root.append(stage, tabs, status);
+  root.append(stage, tabs, controls, status);
   await select(items[0]);
 }
