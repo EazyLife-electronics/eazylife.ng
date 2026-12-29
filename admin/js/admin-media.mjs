@@ -62,6 +62,13 @@ let mediaAssets = [];
 let selectedMediaIds = new Set();
 let mediaToolbarReady = false;
 
+function mediaKind(asset) {
+  const name = (asset.name || asset.filePath || '').toLowerCase();
+  if (name.endsWith('.glb')) return 'model';
+  if (name.endsWith('.spin.json')) return 'spin';
+  return asset.fileType === 'image' || !asset.fileType ? 'image' : 'other';
+}
+
 function mediaSize(bytes) {
   const n = Number(bytes) || 0;
   return n ? (n < 1048576 ? (n / 1024).toFixed(1) + " KB" : (n / 1048576).toFixed(1) + " MB") : "";
@@ -136,15 +143,23 @@ function createMediaCard(asset) {
   if (!url || asset.type === "folder") return null;
   const card = document.createElement("article");
   card.className = "border border-gray-100 rounded-xl overflow-hidden bg-white";
-  const image = document.createElement("img");
-  image.src = asset.thumbnail || url;
-  image.alt = name;
-  image.loading = "lazy";
-  image.className = "w-full aspect-square object-cover bg-gray-50";
-  image.title = "Open full image";
-  image.style.cursor = "zoom-in";
-  image.addEventListener("click", () => window.open(url, "_blank", "noopener"));
-  card.appendChild(image);
+  if (mediaKind(asset) === "image") {
+    const image = document.createElement("img");
+    image.src = asset.thumbnail || url;
+    image.alt = name;
+    image.loading = "lazy";
+    image.className = "w-full aspect-square object-cover bg-gray-50";
+    image.title = "Open full image";
+    image.style.cursor = "zoom-in";
+    image.addEventListener("click", () => window.open(url, "_blank", "noopener"));
+    card.appendChild(image);
+  } else {
+    const preview = document.createElement("div");
+    preview.className = "w-full aspect-square bg-gray-900 text-white flex flex-col items-center justify-center gap-2";
+    const kind = mediaKind(asset);
+    preview.textContent = kind === "spin" ? "360° DATA" : kind === "model" ? "3D MODEL" : "FILE";
+    card.appendChild(preview);
+  }
   const body = document.createElement("div");
   body.className = "p-2 space-y-2";
   const label = document.createElement("label");
@@ -500,7 +515,7 @@ async function loadMedia() {
         });
         const payload = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(payload.error || "Could not load " + folder.label + " (" + response.status + ").");
-        const batch = normalizeAssets(payload).filter(x => x.type !== "folder" && (x.fileType === "image" || !x.fileType));
+        const batch = normalizeAssets(payload).filter(x => x.type !== "folder" && ['image', 'spin', 'model'].includes(mediaKind(x)));
         found.push(...batch);
         if (batch.length < 100) break;
         skip += batch.length;
@@ -678,7 +693,8 @@ async function loadPickerFolder() {
     });
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(payload.error || `Could not load images (${response.status}).`);
-    pickerAssets = normalizeAssets(payload).filter(item => item.type !== 'folder' && (item.fileType === 'image' || !item.fileType) && (item.url || item.thumbnail));
+    const pickerKind = pickerTarget?.endsWith('_spinUrl') ? 'spin' : pickerTarget?.endsWith('_modelUrl') ? 'model' : 'image';
+    pickerAssets = normalizeAssets(payload).filter(item => item.type !== 'folder' && mediaKind(item) === pickerKind && (item.url || item.thumbnail));
     grid.replaceChildren();
     if (!pickerAssets.length) {
       const empty = document.createElement('p');
@@ -694,15 +710,22 @@ async function loadPickerFolder() {
       card.type = 'button';
       card.className = 'text-left border rounded-xl overflow-hidden bg-white';
       card.setAttribute('aria-label', `Select ${name}`);
-      const img = document.createElement('img');
-      img.src = asset.thumbnail || url;
-      img.alt = name;
-      img.loading = 'lazy';
-      img.className = 'w-full aspect-square object-cover bg-gray-50';
+      let preview;
+      if (mediaKind(asset) === 'image') {
+        preview = document.createElement('img');
+        preview.src = asset.thumbnail || url;
+        preview.alt = name;
+        preview.loading = 'lazy';
+        preview.className = 'w-full aspect-square object-cover bg-gray-50';
+      } else {
+        preview = document.createElement('div');
+        preview.className = 'w-full aspect-square bg-gray-900 text-white flex items-center justify-center text-xs font-black';
+        preview.textContent = mediaKind(asset) === 'spin' ? '360° DATA' : '3D MODEL';
+      }
       const label = document.createElement('span');
       label.className = 'block p-2 text-[10px] font-bold text-gray-700 truncate';
       label.textContent = name;
-      card.append(img, label);
+      card.append(preview, label);
       const refreshSelected = () => {
         const chosen = pickerSelected.has(url);
         card.classList.toggle('border-teal-500', chosen);
