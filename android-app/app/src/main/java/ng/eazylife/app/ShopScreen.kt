@@ -573,10 +573,10 @@ fun ShopScreen(padding: PaddingValues) {
                         if (variant.spinUrl.isNotBlank() || variant.modelUrl.isNotBlank()) {
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 if (variant.spinUrl.isNotBlank()) TextButton(onClick = {
-                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(variant.spinUrl)))
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://eazylife.ng/product-media.html?spin=" + Uri.encode(variant.spinUrl))))
                                 }) { Text("360°") }
                                 if (variant.modelUrl.isNotBlank()) TextButton(onClick = {
-                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(variant.modelUrl)))
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://eazylife.ng/product-media.html?model=" + Uri.encode(variant.modelUrl))))
                                 }) { Text("3D model") }
                             }
                         }
