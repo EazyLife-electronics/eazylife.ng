@@ -140,7 +140,7 @@ function collectVariants() {
       price: parseInt(document.getElementById(`v${rowId}_price`).value, 10) || 0,
       promoPrice: parseInt(document.getElementById(`v${rowId}_promo`).value, 10) || 0,
       image: document.getElementById(`v${rowId}_image`).value.trim(),
-      images: [...new Set([document.getElementById(`v${rowId}_image`).value.trim(), ...document.getElementById(`v${rowId}_images`).value.split(/\\r?\\n/).map(url => url.trim())].filter(Boolean))],
+      images: [...new Set([document.getElementById(`v${rowId}_image`).value.trim(), ...document.getElementById(`v${rowId}_images`).value.split(/\r?\n/).map(url => url.trim())].filter(Boolean))],
       spinUrl: document.getElementById(`v${rowId}_spinUrl`).value.trim(),
       modelUrl: document.getElementById(`v${rowId}_modelUrl`).value.trim(),
       deliveryFee: deliveryFeeRaw === '' ? null : parseInt(deliveryFeeRaw, 10),
