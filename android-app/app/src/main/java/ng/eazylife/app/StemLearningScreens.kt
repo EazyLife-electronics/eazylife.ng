@@ -150,7 +150,12 @@ fun StemHomeScreen(padding: PaddingValues, onShop: () -> Unit) {
             onBack = { section = "home" },
             onOpenPlayground = { section = "playground" }
         )
-        "playground" -> StemProjectPlaygroundScreen(padding, onBack = { section = "home" }, onOpenLegacy = { url -> legacyProjectUrl = url; section = "legacy-project" })
+        "playground" -> StemWebPageScreen(
+            padding = padding,
+            title = "Arduino Project Playground · 54 projects",
+            url = "https://eazylife.ng/stem-projects.html",
+            onBack = { section = "home" }
+        )
         "legacy-project" -> StemWebPageScreen(padding, "Project Playground", legacyProjectUrl, onBack = { section = "playground" })
         "circuit-studio" -> StemWebPageScreen(padding, "Circuit Studio", "https://eazylife.ng/circuit-studio.html", onBack = { section = "home" })
         "tools" -> EngineeringToolsScreen(padding, onBack = { section = "home" }, onOpenTool = { section = it }, listState = toolsListState)
@@ -199,7 +204,7 @@ fun StemHomeScreen(padding: PaddingValues, onShop: () -> Unit) {
                     StemEntryCard("Interactive STEM Lab", "Run three quick experiments and change values to see what happens.", Icons.Default.Science) { section = "lab" }
                 }
                 item {
-                    StemEntryCard("Interactive Project Playground", "Explore all 20 interactive Arduino project simulations, with visual controls and live feedback.", Icons.Default.Memory) { section = "playground" }
+                    StemEntryCard("Interactive Project Playground", "Explore all 54 interactive Arduino project simulations, with visual controls, live feedback and advanced robotics models.", Icons.Default.Memory) { section = "playground" }
                 }
                 item {
                     StemEntryCard("Engineering Tools", "Use electronics calculators and practical resistor tools for component selection and circuit calculations.", Icons.Default.Lightbulb) { section = "tools" }
