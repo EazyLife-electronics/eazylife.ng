@@ -100,7 +100,7 @@ function renderVariantGalleryPreview(rowId) {
     tile.addEventListener('click', () => {
       if (index === 0) return;
       const reordered = [url, ...urls.filter((item, itemIndex) => itemIndex !== index)];
-      field.value = reordered.join('\\n');
+      field.value = reordered.join('\n');
       field.dispatchEvent(new Event('input', { bubbles: true }));
     });
     host.append(tile);
