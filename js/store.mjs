@@ -253,7 +253,7 @@ async function applyOrderInventory(tx, order, direction) {
       throw new Error(`Insufficient stock for ${entry.item.name || product.name || 'product'} (${entry.item.variant || entry.variantId}). Current stock: ${current}, requested: ${entry.quantity}.`);
     }
 
-    variants[index] = { ...variants[index], stockQty: next, inStock: next > 0 };
+    variants[index] = { ...variants[index], stockQty: next };
     changes.push({
       productRef,
       product,
@@ -271,8 +271,7 @@ async function applyOrderInventory(tx, order, direction) {
   // WRITE PHASE — only after every read and stock check succeeded.
   for (const change of changes) {
     tx.update(change.productRef, {
-      variants: change.variants,
-      inStock: change.variants.some(v => Number(v.stockQty || 0) > 0)
+      variants: change.variants
     });
 
     const movementRef = doc(collection(db, 'inventoryMovements'));
