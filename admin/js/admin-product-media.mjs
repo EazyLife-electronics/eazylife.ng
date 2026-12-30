@@ -17,7 +17,7 @@ async function currentAdmin() {
   return user;
 }
 
-async function uploadAsset(file, fileName) {
+async function uploadAsset(file, fileName, folder = '/eazylife/products') {
   const user = await currentAdmin();
   const token = await user.getIdToken();
   const authResponse = await fetch(WORKER + '/auth', { headers: { Authorization: 'Bearer ' + token } });
@@ -30,7 +30,7 @@ async function uploadAsset(file, fileName) {
   const form = new FormData();
   form.append('file', file, fileName);
   form.append('fileName', fileName);
-  form.append('folder', '/eazylife/products');
+  form.append('folder', folder);
   form.append('publicKey', credentials.publicKey);
   form.append('token', credentials.token);
   form.append('expire', String(credentials.expire));
@@ -112,7 +112,7 @@ export function wireVariantMedia(rowId) {
       const blob = await makeSpin(files, report);
       if (blob.size > 20 * 1024 * 1024) throw new Error('The processed spin is larger than 20 MB. Use shorter videos or fewer turns.');
       report('Uploading processed 360° data…');
-      const url = await uploadAsset(blob, safeName($('v' + rowId + '_processor')?.value || 'product') + '-360.spin.json');
+      const url = await uploadAsset(blob, safeName($('v' + rowId + '_processor')?.value || 'product') + '-360.spin.json', '/eazylife/spins');
       $('v' + rowId + '_spinUrl').value = url;
       report('360° view uploaded. Save the product to attach it. Source videos stayed on this device.', 'success');
       spinInput.value = '';
@@ -130,7 +130,7 @@ export function wireVariantMedia(rowId) {
     if (file.size > 25 * 1024 * 1024) return report('The 3D model must be 25 MB or smaller.', 'error');
     setBusy(modelButton, true, 'Uploading 3D model…', 'Upload selected 3D model');
     try {
-      const url = await uploadAsset(file, safeName(file.name.replace(/\.glb$/i, '')) + '.glb');
+      const url = await uploadAsset(file, safeName(file.name.replace(/\.glb$/i, '')) + '.glb', '/eazylife/models');
       $('v' + rowId + '_modelUrl').value = url;
       modelInput.value = '';
       report('3D model uploaded. Save the product to attach it.', 'success');
