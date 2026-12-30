@@ -45,12 +45,12 @@ async function checkMediaService(user) {
     });
 
     if (!response.ok) {
-      throw new Error(response.status === 401 ? 'Admin verification failed' : `Worker returned ${response.status}`);
+      throw new Error(`/auth returned HTTP ${response.status}${response.statusText ? ' ' + response.statusText : ''}`);
     }
 
     const data = await response.json();
     if (!data.token || !data.signature || !data.expire || !data.publicKey) {
-      throw new Error('Worker returned incomplete upload credentials');
+      throw new Error('/auth response is missing upload credentials');
     }
 
     const filesResponse = await fetch(`${MEDIA_WORKER_URL}/files?path=${encodeURIComponent('/eazylife/projects')}`, {
@@ -58,7 +58,7 @@ async function checkMediaService(user) {
       headers: { Authorization: `Bearer ${idToken}` }
     });
     if (!filesResponse.ok) {
-      throw new Error(filesResponse.status === 401 ? 'Admin verification failed while listing media' : `Media listing returned ${filesResponse.status}`);
+      throw new Error(`/files returned HTTP ${filesResponse.status}${filesResponse.statusText ? ' ' + filesResponse.statusText : ''}`);
     }
     await filesResponse.json();
 
