@@ -82,6 +82,7 @@ private val HeroTeal = Color(0xFF007A6B)
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (android.os.Build.VERSION.SDK_INT >= 26) SeasonalIconSync.schedule(this)
         FirebaseClient.initialize(applicationContext)
         setContent { EazyLifeApp() }
     }
