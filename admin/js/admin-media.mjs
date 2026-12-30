@@ -674,7 +674,7 @@ function ensureMediaPicker() {
         <option value="/eazylife/website">Website</option>
         <option value="/eazylife/general">General</option>
       </select>
-      <div id="mediaPickerGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 overflow-y-auto min-h-0 overscroll-contain pb-2" style="flex:1;align-content:start"></div>
+      <div id="mediaPickerGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 overflow-y-auto min-h-0 overscroll-contain pb-2" style="flex:1;align-content:start;grid-auto-rows:max-content;min-height:0"></div>
       <div class="flex gap-2 pt-3 shrink-0 border-t border-gray-100">
         <button type="button" id="mediaPickerCancel" class="flex-1 py-3 rounded-lg bg-gray-100 text-gray-700 text-sm font-bold">Cancel</button>
         <button type="button" id="mediaPickerApply" class="flex-1 py-3 rounded-lg bg-gray-900 text-white text-sm font-bold hidden">Add selected images</button>
@@ -757,6 +757,8 @@ async function loadPickerFolder() {
       const card = document.createElement('button');
       card.type = 'button';
       card.className = 'text-left border rounded-xl overflow-hidden bg-white';
+      // Override admin-wide button sizing so the card expands around its preview.
+      card.style.cssText = 'display:flex!important;flex-direction:column!important;align-items:stretch!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;padding:0!important;white-space:normal!important;overflow:hidden!important;align-self:start;';
       card.setAttribute('aria-label', `Select ${name}`);
       const kind = mediaKind(asset);
       const preview = document.createElement('div');
