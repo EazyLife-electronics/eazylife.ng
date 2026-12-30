@@ -758,17 +758,45 @@ async function loadPickerFolder() {
       card.type = 'button';
       card.className = 'text-left border rounded-xl overflow-hidden bg-white';
       card.setAttribute('aria-label', `Select ${name}`);
-      let preview;
-      if (mediaKind(asset) === 'image') {
-        preview = document.createElement('img');
-        preview.src = asset.thumbnail || url;
-        preview.alt = name;
-        preview.loading = 'lazy';
-        preview.className = 'w-full aspect-square object-cover bg-gray-50';
+      const kind = mediaKind(asset);
+      const preview = document.createElement('div');
+      preview.className = 'relative w-full aspect-square bg-gray-100 overflow-hidden flex items-center justify-center';
+      if (kind === 'image') {
+        const image = document.createElement('img');
+        image.src = asset.thumbnail || asset.thumbnailUrl || url;
+        image.alt = name;
+        image.loading = 'lazy';
+        image.className = 'w-full h-full object-cover';
+        preview.appendChild(image);
+      } else if (kind === 'spin') {
+        const image = document.createElement('img');
+        image.alt = 'First frame preview of ' + name;
+        image.hidden = true;
+        image.className = 'w-full h-full object-contain';
+        const fallback = document.createElement('span');
+        fallback.className = 'p-2 text-xs text-center text-gray-600';
+        fallback.textContent = 'Loading 360° preview…';
+        preview.append(image, fallback);
+        loadSpinPreview(asset, image, fallback);
+        const tag = document.createElement('span');
+        tag.className = 'absolute right-2 bottom-2 rounded-full bg-emerald-800 text-white text-[10px] font-bold px-2 py-1';
+        tag.textContent = '↻ 360°';
+        preview.appendChild(tag);
+      } else if (kind === 'model') {
+        const host = document.createElement('div');
+        host.className = 'w-full h-full min-h-0';
+        const fallback = document.createElement('span');
+        fallback.className = 'absolute inset-0 flex items-center justify-center p-2 text-xs text-center text-gray-600';
+        fallback.textContent = 'Loading 3D preview…';
+        preview.append(host, fallback);
+        loadModelThumbnail(asset, host, fallback);
+        const tag = document.createElement('span');
+        tag.className = 'absolute right-2 bottom-2 rounded-full bg-emerald-800 text-white text-[10px] font-bold px-2 py-1';
+        tag.textContent = '3D';
+        preview.appendChild(tag);
       } else {
-        preview = document.createElement('div');
-        preview.className = 'w-full aspect-square bg-gray-900 text-white flex items-center justify-center text-xs font-black';
-        preview.textContent = mediaKind(asset) === 'spin' ? '360° DATA' : '3D MODEL';
+        preview.className += ' bg-gray-900 text-white';
+        preview.textContent = 'FILE';
       }
       const label = document.createElement('span');
       label.className = 'block p-2 text-[10px] font-bold text-gray-700 truncate';
