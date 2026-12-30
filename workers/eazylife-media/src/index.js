@@ -140,10 +140,14 @@ async function verifyAdmin(request) {
       `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}` +
       `/databases/(default)/documents/adminAccess/${encodeURIComponent(uid)}`;
 
+    const appCheckToken = request.headers.get("X-Firebase-AppCheck") || "";
+    if (!appCheckToken) return false;
+
     const firestoreResponse = await fetch(firestoreUrl, {
       method: "GET",
       headers: {
         "Authorization": `Bearer ${match[1]}`,
+        "X-Firebase-AppCheck": appCheckToken,
         "Content-Type": "application/json"
       },
       cache: "no-store"
