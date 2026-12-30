@@ -23,6 +23,7 @@ import { initSettings, loadSettingsForm } from './admin-settings.mjs';
 import { setQuotationProducts } from './admin-quotations.mjs';
 import { initSchoolStem, resetSchoolStem } from './admin-school-stem.mjs';
 import { initTechnicalTraining, resetTechnicalTraining } from './admin-technical-training.mjs';
+import { initAdminTheme } from './admin-theme.mjs';
 import { isAdminUser, verifyAdminAccess, consumeAdminReturnTo, getAdminApprovalDiagnostic } from './admin-auth.mjs?v=auth-refresh-20261126';
 
 const { auth, db } = initFirebase();
@@ -65,8 +66,9 @@ async function checkMediaService(user) {
     statusEl.className = 'text-[10px] px-2 py-1 rounded-full bg-green-50 text-green-700';
   } catch (error) {
     console.error('EazyLife media service check failed:', error);
-    statusEl.textContent = 'Media service unavailable';
-    statusEl.className = 'text-[10px] px-2 py-1 rounded-full bg-red-50 text-red-700';
+    statusEl.textContent = `Media unavailable: ${error.message || 'Unknown error'}`;
+    statusEl.title = `Media service check failed: ${error.message || error}`;
+    statusEl.className = 'text-[10px] px-2 py-1 rounded-full bg-red-50 text-red-700 max-w-[180px] truncate';
   }
 }
 
@@ -153,6 +155,7 @@ document.getElementById('logoutBtn').addEventListener('click',()=>signOut(auth))
 document.getElementById('pendingSignOutBtn').addEventListener('click',()=>signOut(auth));
 onAuthStateChanged(auth,async user=>{if(user){authMessage('Checking admin approval for your signed-in UID…');const approved=await verifyAdminAccess(user,db);if(!approved){const passwordProvider=(user.providerData||[]).some(p=>p.providerId==='password'),diagnostic=getAdminApprovalDiagnostic(user),detail=passwordProvider&&!user.emailVerified?'Firebase still reports this account email as unverified after refreshing its authentication record.':diagnostic?`Admin approval check failed (${diagnostic}).`:'This account is not approved yet.';const next=diagnostic?.startsWith('auth/email-not-verified')?' Complete email verification for this account, then sign in again. The Firestore approval document does not need changing.':diagnostic?' Check your internet connection and Firebase project/Firestore read access; no account or rules changes are needed unless the error identifies a permissions issue.':' Confirm adminAccess/'+user.uid+' in Firestore has role: admin and status: approved.';authMessage(detail+next,true);resendButton.classList.toggle('hidden',!passwordProvider||user.emailVerified);document.getElementById('pendingSignOutBtn').classList.remove('hidden');return}if(consumeAdminReturnTo(user))return;checkMediaService(user);document.getElementById('loginScreen').classList.add('hidden');document.getElementById('dashboard').classList.remove('hidden');startDashboard();if(projectPublishTimer)clearInterval(projectPublishTimer);projectPublishTimer=setInterval(checkDueProjectPublications,60000)}else{document.getElementById('dashboard').classList.add('hidden');resetSchoolStem();resetTechnicalTraining();document.getElementById('loginScreen').classList.remove('hidden');document.getElementById('pendingSignOutBtn').classList.add('hidden');resendButton.classList.add('hidden');if(unsubProducts)unsubProducts();if(unsubHeroes)unsubHeroes();if(unsubReviews)unsubReviews();if(unsubRequests)unsubRequests();if(unsubOrders)unsubOrders();if(unsubProjects)unsubProjects();if(projectPublishTimer){clearInterval(projectPublishTimer);projectPublishTimer=null}}});
 function startDashboard() {
+  initAdminTheme(db, auth.currentUser);
   if (isAdminUser(auth.currentUser)) {
     initSchoolStem();
     initTechnicalTraining();
