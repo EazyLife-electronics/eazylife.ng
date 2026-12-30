@@ -52,6 +52,10 @@ const VARIANT_MODEL_VIEWER_LIB = 'https://cdn.jsdelivr.net/npm/@google/model-vie
 let variantModelViewerReady = null;
 const variantSpinPreviewCache = new Map();
 
+function parseGalleryUrls(value) {
+  return [...new Set(String(value || '').split(/(?:\r\n|\r|\n|\\n)+/).map(item => item.trim()).filter(Boolean))];
+}
+
 function previewImageUrl(url) {
   const value = String(url || '').trim();
   if (!value) return '';
@@ -62,7 +66,7 @@ function renderVariantGalleryPreview(rowId) {
   const field = $('v' + rowId + '_images');
   const host = $('v' + rowId + '_galleryPreview');
   if (!field || !host) return;
-  const urls = [...new Set((field.value || '').split(/\r?\n/).map(value => value.trim()).filter(Boolean))];
+  const urls = parseGalleryUrls(field.value);
   host.replaceChildren();
   if (!urls.length) {
     host.classList.add('hidden');
@@ -219,7 +223,7 @@ export function wireVariantMedia(rowId) {
     let uploaded = 0;
     const failures = [];
     try {
-      const existing = (galleryField.value || '').split(/\r?\n/).map(value => value.trim()).filter(Boolean);
+      const existing = parseGalleryUrls(galleryField.value);
       for (let i = 0; i < files.length; i++) {
         report('Uploading photo ' + (i + 1) + ' of ' + files.length + ': ' + files[i].name);
         try {
