@@ -761,14 +761,14 @@ async function loadPickerFolder() {
       const kind = mediaKind(asset);
       const preview = document.createElement('div');
       preview.className = 'relative w-full bg-gray-50 overflow-hidden flex items-center justify-center';
-      preview.style.aspectRatio = '1 / 1';
-      preview.style.minHeight = '116px';
+      preview.style.cssText = 'width:100%;height:clamp(170px,42vw,280px);min-height:170px;aspect-ratio:1/1;flex:none;';
       if (kind === 'image') {
         const image = document.createElement('img');
         image.src = asset.thumbnail || asset.thumbnailUrl || url;
         image.alt = name;
         image.loading = 'lazy';
         image.className = 'w-full h-full object-contain p-2';
+        image.style.cssText = 'display:block;width:100%;height:100%;max-width:none;object-fit:contain;';
         preview.appendChild(image);
       } else if (kind === 'spin') {
         const image = document.createElement('img');
