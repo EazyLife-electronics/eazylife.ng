@@ -59,12 +59,41 @@ export function watchProducts(callback) {
   });
 }
 
+function verifySavedProductMedia(saved, expected) {
+  const variants = Array.isArray(expected?.variants) ? expected.variants : [];
+  const savedVariants = Array.isArray(saved?.variants) ? saved.variants : [];
+  for (let i = 0; i < variants.length; i++) {
+    const wanted = variants[i] || {};
+    const actual = savedVariants.find(v => v?.id && v.id === wanted.id) || savedVariants[i] || {};
+    const wantedImages = [...new Set([...(Array.isArray(wanted.images) ? wanted.images : []), wanted.image].filter(Boolean))];
+    const actualImages = [...new Set([...(Array.isArray(actual.images) ? actual.images : []), actual.image].filter(Boolean))];
+    const missingImages = wantedImages.filter(url => !actualImages.includes(url));
+    const missingFields = ['spinUrl', 'modelUrl'].filter(key => wanted[key] && actual[key] !== wanted[key]);
+    if (missingImages.length || missingFields.length) {
+      const details = [
+        missingImages.length ? missingImages.length + ' product photo(s)' : '',
+        ...missingFields.map(key => key === 'spinUrl' ? '360° view' : '3D model')
+      ].filter(Boolean).join(', ');
+      throw new Error('Firestore did not return the saved ' + details + ' for variant ' + (i + 1) + '. The product was not confirmed as saved. Please retry; if it repeats, check Firestore permissions and the document data.');
+    }
+  }
+}
+
 export async function addProduct(product) {
-  return addDoc(collection(db, 'products'), product);
+  const created = await addDoc(collection(db, 'products'), product);
+  const saved = await getDoc(created);
+  if (!saved.exists()) throw new Error('Product was created but could not be read back for verification.');
+  verifySavedProductMedia(saved.data(), product);
+  return created;
 }
 
 export async function updateProduct(id, updates) {
-  return updateDoc(doc(db, 'products', id), updates);
+  const ref = doc(db, 'products', id);
+  await updateDoc(ref, updates);
+  const saved = await getDoc(ref);
+  if (!saved.exists()) throw new Error('Product update completed but the product could not be read back.');
+  verifySavedProductMedia(saved.data(), updates);
+  return saved;
 }
 
 export async function deleteProduct(id) {
