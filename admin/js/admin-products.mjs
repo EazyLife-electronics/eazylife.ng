@@ -147,7 +147,7 @@ function collectVariants() {
       price: parseInt(document.getElementById(`v${rowId}_price`).value, 10) || 0,
       promoPrice: parseInt(document.getElementById(`v${rowId}_promo`).value, 10) || 0,
       ...(() => {
-        const images = [...new Set(document.getElementById(`v${rowId}_images`).value.split(/\r?\n/).map(url => url.trim()).filter(Boolean))];
+        const images = [...new Set(document.getElementById(`v${rowId}_images`).value.split(/(?:\r\n|\r|\n|\\n)+/).map(url => url.trim()).filter(Boolean))];
         return { image: images[0] || '', images };
       })(),
       spinUrl: document.getElementById(`v${rowId}_spinUrl`).value.trim(),
