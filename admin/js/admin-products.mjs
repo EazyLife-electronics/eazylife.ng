@@ -36,18 +36,23 @@ function variantRowHTML(rowId, v = {}) {
         <label class="block text-[10px] font-black uppercase text-teal-800">Product photos</label>
         <p class="text-[10px] text-gray-600">Add photos from your device or select existing ImageKit photos. The first photo is the main product image.</p>
         <textarea id="v${rowId}_images" rows="3" placeholder="One image URL per line. Main photo first." class="w-full p-2 bg-white rounded-lg border border-gray-200 text-[10px] outline-none">${escapeHtml([...new Set([...(v.image ? [v.image] : []), ...(Array.isArray(v.images) ? v.images : [])])].join('\n'))}</textarea>
+        <div id="v${rowId}_galleryPreview" class="flex flex-wrap gap-2 min-h-0" aria-label="Product photo previews"></div>
         <label class="block text-[10px] text-gray-600">Choose photos from this device
           <input id="v${rowId}_galleryFiles" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple class="block w-full mt-1 text-[10px]">
         </label>
         <button id="v${rowId}_uploadGallery" type="button" class="w-full bg-teal-700 text-white px-3 py-2 rounded-lg font-bold text-[10px]">Upload selected photos</button>
         <button type="button" data-media-pick="v${rowId}_images" data-media-multiple="true" data-media-folder="/eazylife/products" class="w-full bg-white border border-teal-200 text-teal-800 px-3 py-2 rounded-lg font-bold text-[10px]">Select existing photos from ImageKit</button>
         <div class="grid grid-cols-1 gap-2">
-          <div class="flex gap-2"><input id="v${rowId}_spinUrl" placeholder="Processed 360° .spin.json URL" value="${escapeHtml(v.spinUrl || '')}" class="flex-1 min-w-0 p-2 bg-white rounded-lg border border-gray-200 text-[10px] outline-none"><button type="button" data-media-pick="v${rowId}_spinUrl" data-media-folder="/eazylife/products" class="px-2 rounded-lg bg-white border text-[10px] font-bold">Choose</button></div>
+          <div class="flex gap-2"><input id="v${rowId}_spinUrl" placeholder="Processed 360° .spin.json URL" value="${escapeHtml(v.spinUrl || '')}" class="flex-1 min-w-0 p-2 bg-white rounded-lg border border-gray-200 text-[10px] outline-none"><button type="button" data-media-pick="v${rowId}_spinUrl" data-media-folder="/eazylife/spins" class="px-2 rounded-lg bg-white border text-[10px] font-bold">Choose</button></div>
+          <div id="v${rowId}_spinPreview" class="hidden rounded-lg border border-teal-100 bg-white p-2" aria-label="360 degree preview">
+            <div class="flex items-center gap-2"><img class="h-20 w-20 rounded-md object-contain bg-gray-50" alt="360 degree first frame"><div class="min-w-0"><strong class="text-[10px] text-teal-800">360° view attached</strong><p class="text-[9px] text-gray-500">Preview of the first frame in the processed turntable.</p></div></div>
+          </div>
           <label class="block text-[10px] text-gray-600">360° turntable videos (1–3 videos, one full turn each)
             <input id="v${rowId}_spinFiles" type="file" accept="video/*" multiple class="block w-full mt-1 text-[10px]">
           </label>
           <button id="v${rowId}_processSpin" type="button" class="bg-white border border-teal-200 text-teal-800 px-3 py-2 rounded-lg font-bold text-[10px]">Process and upload 360° view</button>
-          <div class="flex gap-2"><input id="v${rowId}_modelUrl" placeholder="3D .glb model URL" value="${escapeHtml(v.modelUrl || '')}" class="flex-1 min-w-0 p-2 bg-white rounded-lg border border-gray-200 text-[10px] outline-none"><button type="button" data-media-pick="v${rowId}_modelUrl" data-media-folder="/eazylife/products" class="px-2 rounded-lg bg-white border text-[10px] font-bold">Choose</button></div>
+          <div class="flex gap-2"><input id="v${rowId}_modelUrl" placeholder="3D .glb model URL" value="${escapeHtml(v.modelUrl || '')}" class="flex-1 min-w-0 p-2 bg-white rounded-lg border border-gray-200 text-[10px] outline-none"><button type="button" data-media-pick="v${rowId}_modelUrl" data-media-folder="/eazylife/models" class="px-2 rounded-lg bg-white border text-[10px] font-bold">Choose</button></div>
+          <div id="v${rowId}_modelPreview" class="hidden overflow-hidden rounded-lg border border-gray-200 bg-gray-50" style="height:190px" aria-label="3D model preview"></div>
           <label class="block text-[10px] text-gray-600">3D model (.glb, max 25 MB)
             <input id="v${rowId}_modelFile" type="file" accept=".glb,model/gltf-binary" class="block w-full mt-1 text-[10px]">
           </label>
@@ -142,7 +147,7 @@ function collectVariants() {
       price: parseInt(document.getElementById(`v${rowId}_price`).value, 10) || 0,
       promoPrice: parseInt(document.getElementById(`v${rowId}_promo`).value, 10) || 0,
       ...(() => {
-        const images = [...new Set(document.getElementById(`v${rowId}_images`).value.split(/\r?\n/).map(url => url.trim()).filter(Boolean))];
+        const images = [...new Set(document.getElementById(`v${rowId}_images`).value.split(/(?:\r\n|\r|\n|\\n)+/).map(url => url.trim()).filter(Boolean))];
         return { image: images[0] || '', images };
       })(),
       spinUrl: document.getElementById(`v${rowId}_spinUrl`).value.trim(),
