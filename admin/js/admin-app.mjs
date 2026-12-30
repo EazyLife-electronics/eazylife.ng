@@ -5,6 +5,7 @@
 // and DOM wiring lives in its own file (admin-products.mjs, admin-heroes.mjs,
 // etc.) — this file just wires them together.
 import { initFirebase } from '../../js/firebase.mjs';
+import { getToken } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app-check.js';
 import {
   onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendEmailVerification, GoogleAuthProvider, signInWithPopup, EmailAuthProvider, linkWithCredential, signOut
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
@@ -26,7 +27,7 @@ import { initTechnicalTraining, resetTechnicalTraining } from './admin-technical
 import { initAdminTheme } from './admin-theme.mjs';
 import { isAdminUser, verifyAdminAccess, consumeAdminReturnTo, getAdminApprovalDiagnostic } from './admin-auth.mjs?v=auth-refresh-20261126';
 
-const { auth, db } = initFirebase();
+const { auth, db, appCheck } = initFirebase();
 
 const MEDIA_WORKER_URL = 'https://eazylife-media.damzyeazy.workers.dev';
 
@@ -39,9 +40,15 @@ async function checkMediaService(user) {
 
   try {
     const idToken = await user.getIdToken();
+    if (!appCheck) throw new Error("Firebase App Check did not initialise; media authorization cannot be verified.");
+    const appCheckToken = await getToken(appCheck);
+    const workerHeaders = {
+      Authorization: `Bearer ${idToken}`,
+      "X-Firebase-AppCheck": appCheckToken.token
+    };
     const response = await fetch(`${MEDIA_WORKER_URL}/auth`, {
       method: 'GET',
-      headers: { Authorization: `Bearer ${idToken}` }
+      headers: workerHeaders
     });
 
     if (!response.ok) {
@@ -55,7 +62,7 @@ async function checkMediaService(user) {
 
     const filesResponse = await fetch(`${MEDIA_WORKER_URL}/files?path=${encodeURIComponent('/eazylife/projects')}`, {
       method: 'GET',
-      headers: { Authorization: `Bearer ${idToken}` }
+      headers: workerHeaders
     });
     if (!filesResponse.ok) {
       throw new Error(`/files returned HTTP ${filesResponse.status}${filesResponse.statusText ? ' ' + filesResponse.statusText : ''}`);
