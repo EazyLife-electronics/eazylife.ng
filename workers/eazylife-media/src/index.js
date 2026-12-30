@@ -70,13 +70,14 @@ async function getPublicKeys() {
 }
 
 async function verifyAdmin(request) {
+  const deny = reason => ({ ok: false, reason });
   const authorization = request.headers.get("Authorization") || "";
   const match = authorization.match(/^Bearer (.+)$/i);
 
-  if (!match) return false;
+  if (!match) return deny("missing-bearer-token");
 
   const parts = match[1].split(".");
-  if (parts.length !== 3) return false;
+  if (parts.length !== 3) return deny("malformed-firebase-token");
 
   try {
     const header = decodeJsonPart(parts[0]);
@@ -84,7 +85,7 @@ async function verifyAdmin(request) {
 
     // Validate Firebase token structure.
     if (header.alg !== "RS256" || !header.kid) {
-      return false;
+      return deny("invalid-firebase-token-header");
     }
 
     const now = Math.floor(Date.now() / 1000);
@@ -103,14 +104,14 @@ async function verifyAdmin(request) {
       claims.iat > now + 60 ||
       (claims.auth_time && claims.auth_time > now + 60)
     ) {
-      return false;
+      return deny("firebase-token-claims-rejected");
     }
 
     // Retrieve Google's public keys.
     const keys = await getPublicKeys();
     const jwk = keys.find(key => key.kid === header.kid);
 
-    if (!jwk) return false;
+    if (!jwk) return deny("firebase-signing-key-not-found");
 
     // Verify the Firebase token signature.
     const publicKey = await crypto.subtle.importKey(
@@ -131,7 +132,7 @@ async function verifyAdmin(request) {
       new TextEncoder().encode(`${parts[0]}.${parts[1]}`)
     );
 
-    if (!signatureValid) return false;
+    if (!signatureValid) return deny("firebase-token-signature-invalid");
 
     // Check the user's UID-based admin approval in Firestore.
     const uid = claims.sub;
@@ -141,7 +142,7 @@ async function verifyAdmin(request) {
       `/databases/(default)/documents/adminAccess/${encodeURIComponent(uid)}`;
 
     const appCheckToken = request.headers.get("X-Firebase-AppCheck") || "";
-    if (!appCheckToken) return false;
+    if (!appCheckToken) return deny("missing-app-check-token");
 
     const firestoreResponse = await fetch(firestoreUrl, {
       method: "GET",
@@ -154,11 +155,15 @@ async function verifyAdmin(request) {
     });
 
     if (!firestoreResponse.ok) {
-      console.warn(
-        "Admin approval lookup failed:",
-        firestoreResponse.status
+      const errorBody = await firestoreResponse.json().catch(() => ({}));
+      const firebaseMessage = String(errorBody.error?.message || "")
+        .replace(/[\r\n\t]+/g, " ")
+        .slice(0, 180);
+      console.warn("Admin approval lookup failed:", firestoreResponse.status, firebaseMessage);
+      return deny(
+        `firestore-lookup-http-${firestoreResponse.status}` +
+        (firebaseMessage ? `: ${firebaseMessage}` : "")
       );
-      return false;
     }
 
     const document = await firestoreResponse.json();
@@ -167,11 +172,15 @@ async function verifyAdmin(request) {
     const role = fields.role?.stringValue;
     const status = fields.status?.stringValue;
 
-    return role === "admin" && status === "approved";
+    if (role !== "admin" || status !== "approved") {
+      return deny("admin-record-not-approved");
+    }
+
+    return { ok: true };
 
   } catch (error) {
     console.error("Firebase admin verification error:", error);
-    return false;
+    return deny("verification-error");
   }
 }
 
@@ -475,9 +484,13 @@ export default {
       );
     }
 
-    if (!(await verifyAdmin(request))) {
+    const adminCheck = await verifyAdmin(request);
+    if (!adminCheck.ok) {
       return json(
-        { error: "Unauthorized admin access." },
+        {
+          error: "Unauthorized admin access.",
+          diagnostic: adminCheck.reason
+        },
         401,
         origin
       );
