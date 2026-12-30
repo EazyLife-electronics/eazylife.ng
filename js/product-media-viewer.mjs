@@ -1,55 +1,116 @@
 // Public product-media renderer shared by the web shop.
-const MODEL_VIEWER_URL = 'https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js';
+// Thumbnail strip, blurred backdrop, hand-tracked zoom and 3D controls, matching ÀtẹMart.
 const safeImageUrl = value => typeof value === 'string' && value.trim() && !/^javascript:/i.test(value);
 const safeRemoteUrl = value => typeof value === 'string' && /^https:\/\//i.test(value);
 const unique = values => [...new Set((values || []).filter(Boolean))];
-function makePhotoViewer(stage, url) {
-  const img = document.createElement('img');
-  img.src = url; img.alt = 'Product photo'; img.draggable = false;
-  img.style.cssText = 'width:100%;height:100%;object-fit:contain;touch-action:none;cursor:zoom-in;user-select:none';
-  let scale = 1, x = 0, y = 0, drag = null, pinch = null;
-  const pointers = new Map();
-  const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-  const apply = () => { img.style.transform = `translate(${x}px,${y}px) scale(${scale})`; img.style.cursor = scale > 1 ? 'grab' : 'zoom-in'; };
-  const setScale = value => { scale = Math.max(1, Math.min(3, value)); if (scale === 1) x = y = 0; apply(); };
-  img.addEventListener('dblclick', () => setScale(scale > 1 ? 1 : 2));
-  img.addEventListener('wheel', e => { e.preventDefault(); setScale(scale + (e.deltaY < 0 ? .15 : -.15)); }, { passive: false });
-  img.addEventListener('pointerdown', e => {
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    img.setPointerCapture(e.pointerId);
-    if (pointers.size === 1) drag = { x: e.clientX, y: e.clientY, ox: x, oy: y };
-    if (pointers.size === 2) {
-      const [a, b] = [...pointers.values()];
-      pinch = { distance: distance(a, b), scale };
-      drag = null;
+const HINT = matchMedia('(pointer:coarse)').matches ? 'Hold and move to zoom' : 'Click to zoom';
+
+const CSS = `
+.gal{--tint:#f1f5f3;--on:#0f766e}
+.dark .gal{--tint:#1c2925}
+.gal [hidden]{display:none!important}
+.gal .main{position:relative;height:340px;border-radius:12px;overflow:hidden;isolation:isolate;background:var(--tint);display:grid;place-items:center;touch-action:pan-y;cursor:zoom-in;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+@media(max-width:640px){.gal .main{height:min(86vw,380px)}}
+.gal .main.stage{font-size:14px;cursor:auto;place-items:stretch;grid-template:minmax(0,1fr)/minmax(0,1fr)}
+.gal .main.stage::after{display:none}
+.gal .main .bk{position:absolute;left:-24px;top:-24px;width:calc(100% + 48px);height:calc(100% + 48px);max-width:none;object-fit:cover;filter:blur(22px) saturate(1.15);z-index:0;pointer-events:none}
+.gal .main::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.08);z-index:1;pointer-events:none}
+.gal .main .fg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:2;transform-origin:center;will-change:transform;pointer-events:none;-webkit-user-drag:none}
+.gal .main.zoomed{cursor:zoom-out}
+.gal .zoom-hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:3;padding:4px 10px;border-radius:999px;background:rgba(15,25,17,.72);color:#fff;font-size:12px;white-space:nowrap;pointer-events:none;transition:opacity .3s}
+.gal .main.seen .zoom-hint,.gal .main.zoomed .zoom-hint{opacity:0}
+.gal .thumbs{display:flex;gap:8px;margin-top:8px;overflow-x:auto}
+.gal .thumbs button{width:56px;height:56px;border:2px solid #9994;border-radius:8px;padding:0;background:var(--tint);overflow:hidden;flex:none;display:grid;place-content:center;color:var(--on);font-weight:800;line-height:1.1;font-size:10px}
+.gal .thumbs button[aria-current="true"]{border-color:var(--on)}
+.gal .thumbs img{width:52px;height:52px;object-fit:cover}
+.gal .thumbs b{font-size:25px}
+`;
+
+function createViewer(box) {
+  const fg = box.querySelector(".fg"), bk = box.querySelector(".bk");
+  const ease = matchMedia("(prefers-reduced-motion:reduce)").matches ? 1 : .2;
+  const offs = [];
+  let g = null, zoomed = false, held = false, timer = 0, raf = 0, sx = 0, sy = 0;
+  let cs = 1, ts = 1, cx = .5, cy = .5, tx = .5, ty = .5;
+  const clamp = v => Math.max(0, Math.min(1, v));
+
+  function measure() {                       // size of the photo as it sits in the window, and the zoom level to use
+    const W = box.clientWidth, H = box.clientHeight, nw = fg.naturalWidth || W, nh = fg.naturalHeight || H;
+    const f = Math.min(W / nw, H / nh), w = nw * f, h = nh * f;
+    g = { W, H, w, h, s: Math.min(5, Math.max(2.2, 1.25 * Math.max(W / w, H / h))) };
+  }
+  function paint() {
+    if (!g) return;
+    const rx = Math.max(0, g.w * cs - g.W), ry = Math.max(0, g.h * cs - g.H);
+    fg.style.transform = `translate3d(${(.5 - cx) * rx}px,${(.5 - cy) * ry}px,0) scale(${cs})`;
+  }
+  function tick() {
+    cs += (ts - cs) * ease; cx += (tx - cx) * ease; cy += (ty - cy) * ease;
+    if (Math.abs(ts - cs) < .002 && Math.abs(tx - cx) < .001 && Math.abs(ty - cy) < .001) { cs = ts; cx = tx; cy = ty; raf = 0; }
+    else raf = requestAnimationFrame(tick);
+    paint();
+  }
+  const run = () => { if (!raf) raf = requestAnimationFrame(tick); };
+  function pos(x, y) {                       // 8% dead zone at each edge so the edges are easy to reach
+    const r = box.getBoundingClientRect();
+    tx = clamp(((x - r.left) / r.width - .08) / .84);
+    ty = clamp(((y - r.top) / r.height - .08) / .84);
+  }
+  function zoomIn(x, y) {
+    measure(); zoomed = true; ts = g.s;
+    if (x == null) { tx = ty = .5; } else pos(x, y);
+    box.classList.add("zoomed", "seen"); run();
+  }
+  function zoomOut() { zoomed = false; ts = 1; tx = ty = .5; box.classList.remove("zoomed"); run(); }
+  const on = (ev, fn, o) => { box.addEventListener(ev, fn, o); offs.push(() => box.removeEventListener(ev, fn, o)); };
+
+  // Mouse: click to zoom, move to pan, click again or leave to zoom out
+  on("pointerdown", e => { if (e.pointerType !== "mouse" || e.button !== 0) return; zoomed ? zoomOut() : zoomIn(e.clientX, e.clientY); });
+  on("pointermove", e => { if (e.pointerType === "mouse" && zoomed) { pos(e.clientX, e.clientY); run(); } });
+  on("pointerleave", e => { if (e.pointerType === "mouse" && zoomed) zoomOut(); });
+  // Touch: hold to zoom, slide to pan, lift to zoom out. A quick swipe still scrolls the page.
+  on("touchstart", e => {
+    clearTimeout(timer);
+    if (e.touches.length !== 1) return;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+    timer = setTimeout(() => { held = true; zoomIn(sx, sy); }, 350);
+  }, { passive: true });
+  on("touchmove", e => {
+    const t = e.touches[0];
+    if (!held) { if (Math.hypot(t.clientX - sx, t.clientY - sy) > 8) clearTimeout(timer); return; }
+    if (e.cancelable) e.preventDefault();
+    pos(t.clientX, t.clientY); run();
+  }, { passive: false });
+  const end = () => { clearTimeout(timer); if (held) { held = false; zoomOut(); } };
+  on("touchend", end); on("touchcancel", end);
+  // Keyboard: Enter or Space toggles, arrow keys pan
+  on("keydown", e => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); zoomed ? zoomOut() : zoomIn(); }
+    else if (zoomed && e.key.startsWith("Arrow")) {
+      e.preventDefault();
+      if (e.key === "ArrowLeft") tx = clamp(tx - .12); if (e.key === "ArrowRight") tx = clamp(tx + .12);
+      if (e.key === "ArrowUp") ty = clamp(ty - .12); if (e.key === "ArrowDown") ty = clamp(ty + .12);
+      run();
     }
   });
-  img.addEventListener('pointermove', e => {
-    if (!pointers.has(e.pointerId)) return;
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pointers.size >= 2 && pinch) {
-      const [a, b] = [...pointers.values()];
-      setScale(pinch.scale * distance(a, b) / Math.max(1, pinch.distance));
-    } else if (scale > 1 && drag) {
-      x = drag.ox + e.clientX - drag.x;
-      y = drag.oy + e.clientY - drag.y;
-      apply();
-    }
-  });
-  const endPointer = e => {
-    pointers.delete(e.pointerId);
-    if (pointers.size < 2) pinch = null;
-    if (!pointers.size) drag = null;
-    else {
-      const p = [...pointers.values()][0];
-      drag = { x: p.x, y: p.y, ox: x, oy: y };
-    }
+  on("blur", () => { if (zoomed) zoomOut(); });
+  on("contextmenu", e => e.preventDefault());
+
+  fg.addEventListener("load", () => { measure(); paint(); });
+  if (fg.complete) measure();
+  const ro = new ResizeObserver(() => { measure(); if (zoomed) ts = g.s; paint(); });
+  ro.observe(box);
+  const hintTimer = setTimeout(() => box.classList.add("seen"), 4000);
+
+  return {
+    setImage(src, alt) {
+      zoomOut(); cs = 1; cx = cy = .5; paint();
+      fg.alt = alt || ""; fg.src = src; bk.src = src;
+    },
+    destroy() { offs.forEach(f => f()); cancelAnimationFrame(raf); clearTimeout(timer); clearTimeout(hintTimer); ro.disconnect(); }
   };
-  img.addEventListener('pointerup', endPointer);
-  img.addEventListener('pointercancel', endPointer);
-  stage.replaceChildren(img);
-  return { reset() { setScale(1); }, zoom(delta = .5) { setScale(scale + delta); } };
 }
+
 async function makeSpinViewer(stage, url) {
   stage.textContent = 'Loading 360° view…';
   const response = await fetch(url); if (!response.ok) throw new Error('360° media unavailable');
@@ -70,53 +131,117 @@ async function makeSpinViewer(stage, url) {
   img.addEventListener('pointerup', () => { pointer = null; });
   stage.replaceChildren(img); render();
 }
-async function makeModelViewer(stage, url) {
-  stage.textContent = 'Loading 3D model…';
-  await import(MODEL_VIEWER_URL);
-  const viewer = document.createElement('model-viewer');
-  viewer.setAttribute('camera-controls',''); viewer.setAttribute('disable-pan','');
-  viewer.setAttribute('touch-action','pan-y'); viewer.setAttribute('interaction-prompt','none');
-  viewer.setAttribute('camera-orbit','0deg 70deg 105%');
-  viewer.style.cssText = 'width:100%;height:100%;min-height:250px;background:transparent';
-  viewer.src = url; stage.replaceChildren(viewer);
+// 3D product viewer with limited zoom and pan, so the product always stays in view
+const LIB = "https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js";
+
+async function mountModel(stage, url) {
+  stage.textContent = "Loading 3D view…";
+  try { await import(LIB); } catch (_) { stage.textContent = "Could not load the 3D viewer. Check your connection."; delete stage.dataset.loaded; return; }
+
+  const mv = document.createElement("model-viewer");
+  const attrs = {
+    "camera-controls": "", "disable-pan": "", "touch-action": "pan-y", "interaction-prompt": "none",
+    "camera-orbit": "0deg 70deg 105%", "min-camera-orbit": "auto 0deg 105%", "max-camera-orbit": "auto 95deg 105%",
+    "field-of-view": "30deg", "min-field-of-view": "18deg", "max-field-of-view": "36deg"
+  };
+  Object.entries(attrs).forEach(([k, v]) => mv.setAttribute(k, v));
+  mv.style.cssText = "width:100%;height:100%;min-height:0";
+
+  const bar = document.createElement("div");
+  bar.style.cssText = "display:flex;flex-wrap:wrap;gap:4px;justify-content:center;padding:6px";
+  let pan = [0, 0];
+  const clamp = (n) => Math.max(-0.25, Math.min(0.25, n));   // share of the product size
+
+  function move(dx, dy) {
+    pan = [clamp(pan[0] + dx), clamp(pan[1] + dy)];
+    const c = mv.getBoundingBoxCenter(), s = mv.getDimensions(), o = mv.getCameraOrbit();
+    const size = Math.max(s.x, s.y, s.z);
+    mv.cameraTarget = `${c.x - pan[0] * size * Math.cos(o.theta)}m ${c.y - pan[1] * size}m ${c.z + pan[0] * size * Math.sin(o.theta)}m`;
+  }
+  async function view(theta, phi) {
+    const o = mv.getCameraOrbit();
+    mv.cameraOrbit = `${o.theta}rad ${o.phi}rad 105%`;
+    await mv.updateComplete;
+    mv.cameraOrbit = `${theta}deg ${phi}deg 105%`;
+  }
+  const button = (label, name, action) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = label; b.setAttribute("aria-label", name);
+    b.style.cssText = "min-width:38px;padding:6px 8px;font-size:13px;line-height:1.2;border:1px solid #9996;border-radius:8px;background:#fff;color:#123;font-weight:700;width:auto;margin:0";
+    b.onclick = (e) => { e.stopPropagation(); action(); };
+    bar.append(b);
+  };
+  button("Front", "Front view", () => view(0, 70));
+  button("Side", "Side view", () => view(90, 70));
+  button("Back", "Back view", () => view(180, 70));
+  button("Top", "Top view", () => view(0, 0));
+  button("+", "Zoom in", () => mv.zoom(3));
+  button("−", "Zoom out", () => mv.zoom(-3));
+  button("←", "Move left", () => move(-0.08, 0));
+  button("→", "Move right", () => move(0.08, 0));
+  button("↑", "Move up", () => move(0, 0.08));
+  button("↓", "Move down", () => move(0, -0.08));
+  button("Reset", "Reset view", () => { pan = [0, 0]; mv.cameraTarget = "auto auto auto"; mv.fieldOfView = "30deg"; view(0, 70); });
+
+  const wrap = document.createElement("div");
+  wrap.style.cssText = "width:100%;height:100%;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;font-size:13px;line-height:1.2";
+  wrap.append(mv, bar);
+  mv.addEventListener("error", () => { stage.textContent = "This 3D file could not be opened."; delete stage.dataset.loaded; });
+  mv.src = url;
+  stage.replaceChildren(wrap);
 }
+
+
 export async function mountProductMedia(root, variant) {
   if (!root || !variant) return;
   const images = unique([variant.image, ...(Array.isArray(variant.images) ? variant.images : [])]).filter(safeImageUrl);
   const spinUrl = safeRemoteUrl(variant.spinUrl) ? variant.spinUrl : '';
   const modelUrl = safeRemoteUrl(variant.modelUrl) ? variant.modelUrl : '';
-  const items = [...images.map(url => ({ type:'photo', url })), ...(spinUrl ? [{type:'spin',url:spinUrl}] : []), ...(modelUrl ? [{type:'model',url:modelUrl}] : [])];
-  if (!items.length) items.push({type:'placeholder',url:''});
-  const key = items.map(x => x.type + ':' + x.url).join('|');
+  const key = [...images, spinUrl, modelUrl].join('|');
   if (root.dataset.mediaKey === key) return;
   root.dataset.mediaKey = key;
-  root.replaceChildren();
-  const stage = document.createElement('div');
-  stage.className = 'w-full h-64 rounded-xl overflow-hidden bg-gray-50 dark:bg-[#1c2925] flex items-center justify-center relative';
-  const tabs = document.createElement('div'); tabs.className = 'flex gap-2 overflow-x-auto py-2';
-  const status = document.createElement('p'); status.className = 'text-[10px] text-gray-400'; status.textContent = items.length > 1 ? 'Select a photo, 360° or 3D view.' : '';
-  const controls = document.createElement('div'); controls.className = 'flex gap-2';
-  const controlButton = (label, action) => { const button = document.createElement('button'); button.type = 'button'; button.className = 'px-3 py-2 rounded-lg border border-gray-200 dark:border-[#2a3835] text-[11px] font-bold dark:text-gray-100'; button.textContent = label; button.addEventListener('click', action); controls.appendChild(button); };
-  let photoControls = null;
-  controlButton('Zoom +', () => photoControls?.zoom(.5));
-  controlButton('Zoom −', () => photoControls?.zoom(-.5));
-  controlButton('Reset zoom', () => photoControls?.reset());
-  const select = async item => {
-    tabs.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.key === item.type + ':' + item.url)));
-    try {
-      if (item.type === 'photo') { photoControls = makePhotoViewer(stage, item.url); controls.classList.remove('hidden'); status.textContent = 'Pinch or use the zoom controls. Drag to pan. Reset zoom to restore the photo.'; }
-      else if (item.type === 'spin') { photoControls = null; controls.classList.add('hidden'); await makeSpinViewer(stage, item.url); status.textContent = 'Drag left or right to rotate the product.'; }
-      else if (item.type === 'model') { photoControls = null; controls.classList.add('hidden'); await makeModelViewer(stage, item.url); status.textContent = 'Drag to rotate. Pinch or scroll to zoom.'; }
-      else { photoControls = null; controls.classList.add('hidden'); stage.textContent = 'No product image available.'; status.textContent = ''; }
-    } catch (error) { stage.textContent = error.message || 'This product media could not be loaded.'; }
+  root._zoom?.destroy(); root._zoom = null;
+  if (!document.getElementById('pm-media-css')) {
+    const style = document.createElement('style'); style.id = 'pm-media-css'; style.textContent = CSS; document.head.append(style);
+  }
+  const el = (tag, className) => Object.assign(document.createElement(tag), { className });
+  const gal = el('div', 'gal'), main = el('div', 'main'), thumbs = el('div', 'thumbs');
+  const bk = el('img', 'bk'), fg = el('img', 'fg'), hint = el('span', 'zoom-hint');
+  bk.alt = ''; fg.alt = 'Product photo'; fg.draggable = false; hint.textContent = HINT;
+  const spinStage = el('div', 'main stage'), modelStage = el('div', 'main stage');
+  spinStage.hidden = modelStage.hidden = true;
+  if (images.length) { bk.src = fg.src = images[0]; main.tabIndex = 0; main.append(bk, fg, hint); }
+  else { main.textContent = 'No product image available.'; main.hidden = Boolean(spinUrl || modelUrl); }
+  gal.append(main, spinStage, modelStage);
+
+  const show = (stage, button) => {
+    [main, spinStage, modelStage].forEach(s => { s.hidden = s !== stage; });
+    [...thumbs.children].forEach(b => b.setAttribute('aria-current', String(b === button)));
   };
-  items.forEach((item, index) => {
-    const button = document.createElement('button'); button.type = 'button';
-    button.dataset.key = item.type + ':' + item.url;
-    button.className = 'shrink-0 px-3 py-2 rounded-lg border border-gray-200 dark:border-[#2a3835] text-[11px] font-bold dark:text-gray-100';
-    button.textContent = item.type === 'photo' ? 'Photo ' + (index + 1) : item.type === 'spin' ? '360° view' : item.type === 'model' ? '3D view' : 'Image';
-    button.addEventListener('click', () => select(item)); tabs.appendChild(button);
+  const addThumb = (label, html, action) => {
+    const button = el('button', ''); button.type = 'button';
+    button.setAttribute('aria-label', label); button.setAttribute('aria-current', 'false');
+    button.innerHTML = html; button.onclick = () => action(button); thumbs.append(button);
+    return button;
+  };
+  images.forEach((url, i) => {
+    const button = addThumb(`Photo ${i + 1}`, '<img alt="">', b => { show(main, b); root._zoom?.setImage(url, 'Product photo'); });
+    button.firstChild.src = url;
   });
-  root.append(stage, tabs, controls, status);
-  await select(items[0]);
+  if (spinUrl) addThumb('360 degree view', '<b>↻</b>360°', b => {
+    show(spinStage, b);
+    if (spinStage.dataset.loaded) return;
+    spinStage.dataset.loaded = '1';
+    makeSpinViewer(spinStage, spinUrl).catch(() => { spinStage.textContent = 'The 360° view could not load.'; delete spinStage.dataset.loaded; });
+  });
+  if (modelUrl) addThumb('3D view', '<b>◈</b>3D', b => {
+    show(modelStage, b);
+    if (modelStage.dataset.loaded) return;
+    modelStage.dataset.loaded = '1'; mountModel(modelStage, modelUrl);
+  });
+  if (thumbs.children.length > 1) gal.append(thumbs);
+  root.replaceChildren(gal);
+  if (images.length) root._zoom = createViewer(main);
+  if (images.length) thumbs.children[0].setAttribute('aria-current', 'true');
+  else thumbs.children[0]?.click();
 }
