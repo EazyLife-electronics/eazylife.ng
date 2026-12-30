@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -76,6 +77,9 @@ private data class ShopVariant(
     val promoPrice: Double,
     val label: String,
     val image: String,
+    val images: List<String> = emptyList(),
+    val spinUrl: String = "",
+    val modelUrl: String = "",
     val deliveryFee: Double?,
     val deliveryRoute: String
 ) {
@@ -89,6 +93,7 @@ private data class ShopProduct(
     val brand: String,
     val description: String,
     val image: String,
+    val images: List<String> = emptyList(),
     val variants: List<ShopVariant>
 ) {
     val startingPrice: Double get() = variants.map { it.sellingPrice }.filter { it > 0 }.minOrNull() ?: 0.0
@@ -237,6 +242,9 @@ private fun DocumentSnapshot.toShopProduct(): ShopProduct {
             promoPrice = (map["promoPrice"] as? Number)?.toDouble() ?: 0.0,
             label = label,
             image = map["image"]?.toString().orEmpty(),
+            images = ((map["images"] as? List<*>)?.mapNotNull { it?.toString()?.takeIf(String::isNotBlank) } ?: emptyList()).distinct(),
+            spinUrl = map["spinUrl"]?.toString().orEmpty(),
+            modelUrl = map["modelUrl"]?.toString().orEmpty(),
             deliveryFee = (map["deliveryFee"] as? Number)?.toDouble(),
             deliveryRoute = map["deliveryRoute"]?.toString()?.takeIf { it == "separate" } ?: "general"
         )
@@ -248,6 +256,7 @@ private fun DocumentSnapshot.toShopProduct(): ShopProduct {
         brand = getString("brand").orEmpty(),
         description = getString("description").orEmpty(),
         image = variants.firstOrNull { it.image.isNotBlank() }?.image.orEmpty(),
+        images = (variants.firstOrNull { it.images.isNotEmpty() }?.let { listOf(it.image) + it.images } ?: variants.map { it.image }).filter { it.isNotBlank() }.distinct(),
         variants = variants
     )
 }
@@ -543,7 +552,13 @@ fun ShopScreen(padding: PaddingValues) {
                 modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 28.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                if (product.image.isNotBlank()) {
+                if (product.images.isNotEmpty()) {
+                    androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        items(product.images) { imageUrl ->
+                            AsyncImage(model = imageUrl, contentDescription = product.name, modifier = Modifier.width(260.dp).height(200.dp).clip(RoundedCornerShape(14.dp)))
+                        }
+                    }
+                } else if (product.image.isNotBlank()) {
                     AsyncImage(model = product.image, contentDescription = product.name, modifier = Modifier.fillMaxWidth().height(200.dp))
                 }
                 Text(product.name, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
@@ -556,6 +571,16 @@ fun ShopScreen(padding: PaddingValues) {
                             Text(if (variant.sellingPrice > 0) naira(variant.sellingPrice) else "Contact for price", color = Brand.teal, fontWeight = FontWeight.Bold)
                         }
                         val quantity = cart.firstOrNull { it.product.id == product.id && it.variant.id == variant.id }?.quantity ?: 0
+                        if (variant.spinUrl.isNotBlank() || variant.modelUrl.isNotBlank()) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                if (variant.spinUrl.isNotBlank()) TextButton(onClick = {
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://eazylife.ng/product-media.html?spin=" + Uri.encode(variant.spinUrl))))
+                                }) { Text("360°") }
+                                if (variant.modelUrl.isNotBlank()) TextButton(onClick = {
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://eazylife.ng/product-media.html?model=" + Uri.encode(variant.modelUrl))))
+                                }) { Text("3D model") }
+                            }
+                        }
                         when {
                             variant.sellingPrice <= 0 -> TextButton(onClick = {
                                 val message = "Hello EazyLife, what is the price of ${product.name} (${variant.label})?"

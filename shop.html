@@ -271,7 +271,7 @@
             </div>
             <button onclick="hideProductModal()" class="text-gray-400 p-1 text-3xl">&times;</button>
         </div>
-        <img id="pmImage" alt="Selected product image" class="w-full h-40 object-contain rounded-xl bg-gray-50 dark:bg-[#1c2925] mb-4">
+        <div id="pmMediaViewer" class="w-full mb-4" aria-label="Product media gallery"></div>
         <p id="pmDesc" class="text-sm text-gray-500 dark:text-gray-400 mb-4"></p>
 
         <div class="mb-4">
@@ -567,6 +567,7 @@
 </div>
 
 <script type="module">
+    import { mountProductMedia } from './js/product-media-viewer.mjs';
     import { getProducts, placeOrder, placeRequest, getSettings } from './js/store.mjs';
     import { optimizedImageUrl, responsiveImageAttrs } from './js/image-delivery.mjs';
     import { calcGroupedDeliveryFee, buildDeliveryFeeSummary, resolveDeliveryFee, variantUnitPrice, productPriceRange, productOriginalPriceRange, hasPromo, variantDiscountPercent, productHasPromo, buildPriceSavingsSummary, variantLabel, resolveBulkSavings, calcBulkSavingsForLine, buildBulkSavingsSummary } from './js/pricing.mjs';
@@ -1145,9 +1146,10 @@
 
     function updateProductModalPrice() {
         const v = getSelectedVariant();
-        const img = document.getElementById('pmImage');
-        const selectedImage = (v && v.image) || (pmProduct.variants[0] && pmProduct.variants[0].image) || 'assets/brand/placeholder.svg';
-        img.src = optimizedImageUrl(selectedImage, 1000);
+        if (v) mountProductMedia(document.getElementById('pmMediaViewer'), {
+            ...v,
+            image: v.image || (pmProduct.variants[0] && pmProduct.variants[0].image) || ''
+        });
 
         const base = variantUnitPrice(v);
         const selectedUpgrades = getSelectedUpgrades();

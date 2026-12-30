@@ -4,6 +4,7 @@
 
 import { addProduct, updateProduct, deleteProduct } from '../../js/store.mjs';
 import { escapeHtml, updateImagePreview } from './admin-shared.mjs';
+import { wireVariantMedia } from './admin-product-media.mjs';
 
 let allProducts = [];
 const selectedProductIds = new Set();
@@ -29,12 +30,31 @@ function variantRowHTML(rowId, v = {}) {
         <input id="v${rowId}_price" type="number" placeholder="Price (₦)" value="${v.price || ''}" class="p-2 bg-gray-50 rounded-lg border border-gray-200 text-xs outline-none">
         <input id="v${rowId}_promo" type="number" placeholder="Promo price" value="${v.promoPrice || ''}" class="p-2 bg-gray-50 rounded-lg border border-gray-200 text-xs outline-none">
       </div>
-      <div class="flex gap-2 mb-2">
-        <input id="v${rowId}_image" placeholder="Image URL" value="${escapeHtml(v.image || '')}" class="flex-1 min-w-0 p-2 bg-gray-50 rounded-lg border border-gray-200 text-xs outline-none">
-        <button type="button" onclick="openImagePicker('products','v${rowId}_image')" class="bg-gray-100 text-gray-700 px-3 rounded-lg font-bold text-[10px] whitespace-nowrap">Browse</button>
-        <button type="button" data-media-pick="v${rowId}_image" data-media-multiple="false" class="bg-teal-50 text-teal-700 px-3 rounded-lg font-bold text-[10px] whitespace-nowrap">ImageKit</button>
-      </div>
+      <input id="v${rowId}_image" type="hidden" value="${escapeHtml(v.image || '')}">
       <img id="v${rowId}_preview" class="${v.image ? '' : 'hidden'} mb-2 h-12 rounded-lg object-cover border border-gray-200" src="${v.image ? escapeHtml(v.image.startsWith('http') ? v.image : '../' + v.image) : ''}">
+      <div class="mb-3 rounded-lg border border-teal-100 bg-teal-50/50 p-2 space-y-2">
+        <label class="block text-[10px] font-black uppercase text-teal-800">Product photos</label>
+        <p class="text-[10px] text-gray-600">Add photos from your device or select existing ImageKit photos. The first photo is the main product image.</p>
+        <textarea id="v${rowId}_images" rows="3" placeholder="One image URL per line. Main photo first." class="w-full p-2 bg-white rounded-lg border border-gray-200 text-[10px] outline-none">${escapeHtml([...new Set([...(v.image ? [v.image] : []), ...(Array.isArray(v.images) ? v.images : [])])].join('\n'))}</textarea>
+        <label class="block text-[10px] text-gray-600">Choose photos from this device
+          <input id="v${rowId}_galleryFiles" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple class="block w-full mt-1 text-[10px]">
+        </label>
+        <button id="v${rowId}_uploadGallery" type="button" class="w-full bg-teal-700 text-white px-3 py-2 rounded-lg font-bold text-[10px]">Upload selected photos</button>
+        <button type="button" data-media-pick="v${rowId}_images" data-media-multiple="true" data-media-folder="/eazylife/products" class="w-full bg-white border border-teal-200 text-teal-800 px-3 py-2 rounded-lg font-bold text-[10px]">Select existing photos from ImageKit</button>
+        <div class="grid grid-cols-1 gap-2">
+          <div class="flex gap-2"><input id="v${rowId}_spinUrl" placeholder="Processed 360° .spin.json URL" value="${escapeHtml(v.spinUrl || '')}" class="flex-1 min-w-0 p-2 bg-white rounded-lg border border-gray-200 text-[10px] outline-none"><button type="button" data-media-pick="v${rowId}_spinUrl" data-media-folder="/eazylife/products" class="px-2 rounded-lg bg-white border text-[10px] font-bold">Choose</button></div>
+          <label class="block text-[10px] text-gray-600">360° turntable videos (1–3 videos, one full turn each)
+            <input id="v${rowId}_spinFiles" type="file" accept="video/*" multiple class="block w-full mt-1 text-[10px]">
+          </label>
+          <button id="v${rowId}_processSpin" type="button" class="bg-white border border-teal-200 text-teal-800 px-3 py-2 rounded-lg font-bold text-[10px]">Process and upload 360° view</button>
+          <div class="flex gap-2"><input id="v${rowId}_modelUrl" placeholder="3D .glb model URL" value="${escapeHtml(v.modelUrl || '')}" class="flex-1 min-w-0 p-2 bg-white rounded-lg border border-gray-200 text-[10px] outline-none"><button type="button" data-media-pick="v${rowId}_modelUrl" data-media-folder="/eazylife/products" class="px-2 rounded-lg bg-white border text-[10px] font-bold">Choose</button></div>
+          <label class="block text-[10px] text-gray-600">3D model (.glb, max 25 MB)
+            <input id="v${rowId}_modelFile" type="file" accept=".glb,model/gltf-binary" class="block w-full mt-1 text-[10px]">
+          </label>
+          <button id="v${rowId}_uploadModel" type="button" class="w-full bg-gray-900 text-white px-3 py-2 rounded-lg font-bold text-[10px]">Upload selected 3D model</button>
+        </div>
+        <p id="v${rowId}_mediaStatus" class="text-[10px] text-gray-600" aria-live="polite">Media uploads will show their progress and result here.</p>
+      </div>
       <div class="mb-2">
         <input id="v${rowId}_deliveryFee" type="number" placeholder="Delivery fee for this variant (₦) — blank = use general" value="${v.deliveryFee != null ? v.deliveryFee : ''}" class="w-full p-2 bg-gray-50 rounded-lg border border-gray-200 text-xs outline-none">
         <label class="flex items-center gap-2 text-[10px] font-bold text-gray-500 mt-1.5 px-1">
@@ -84,6 +104,7 @@ function addVariantRow(data) {
   if (!data?.id) data = { ...data, id: 'v' + Date.now() + '_' + rowId + '_' + Math.random().toString(36).slice(2, 7) };
   document.getElementById('variantRows').insertAdjacentHTML('beforeend', variantRowHTML(rowId, data));
   document.getElementById(`v${rowId}_image`).addEventListener('input', () => updateImagePreview(`v${rowId}_image`, `v${rowId}_preview`));
+  wireVariantMedia(rowId);
   document.querySelector(`.remove-variant-btn[data-row-id="${rowId}"]`).addEventListener('click', () => {
     document.querySelector(`.variant-row[data-row-id="${rowId}"]`).remove();
   });
@@ -120,7 +141,12 @@ function collectVariants() {
       rom: document.getElementById(`v${rowId}_rom`).value.trim(),
       price: parseInt(document.getElementById(`v${rowId}_price`).value, 10) || 0,
       promoPrice: parseInt(document.getElementById(`v${rowId}_promo`).value, 10) || 0,
-      image: document.getElementById(`v${rowId}_image`).value.trim(),
+      ...(() => {
+        const images = [...new Set(document.getElementById(`v${rowId}_images`).value.split(/\r?\n/).map(url => url.trim()).filter(Boolean))];
+        return { image: images[0] || '', images };
+      })(),
+      spinUrl: document.getElementById(`v${rowId}_spinUrl`).value.trim(),
+      modelUrl: document.getElementById(`v${rowId}_modelUrl`).value.trim(),
       deliveryFee: deliveryFeeRaw === '' ? null : parseInt(deliveryFeeRaw, 10),
       deliveryRoute: document.getElementById(`v${rowId}_deliveryGeneral`).checked ? 'general' : 'separate',
       bulkSavingsEnabled: bulkEnabled,
@@ -495,6 +521,8 @@ async function handleImportFile(e) {
       };
       try {
         if (group.id) {
+          const old = allProducts.find(p => p.id === group.id)?.variants || [];
+          productData.variants = productData.variants.map(v => ({ ...old.find(o => o.id === v.id), ...v }));
           await updateProduct(group.id, productData);
           updated++;
         } else {

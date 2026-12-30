@@ -216,8 +216,8 @@ async function receivePurchase() {
       if (index < 0) throw new Error('Variant no longer exists.');
       const current = Number(variants[index].stockQty || 0);
       const next = current + qty;
-      variants[index] = { ...variants[index], stockQty: next, inStock: true, costPrice: unitCost };
-      tx.update(productRef, { variants, inStock: true });
+      variants[index] = { ...variants[index], stockQty: next, costPrice: unitCost };
+      tx.update(productRef, { variants });
       tx.set(purchaseRef, { supplier, supplierId: supplierRecord.id, reference, productId, variantId, productName: product.name || variantInfo?.productName || '', variantLabel: label(variants[index], index), sku: variants[index].sku || variantInfo?.sku || '', quantity: qty, unitCost, totalCost: qty * unitCost, notes, status: 'received', createdAt: serverTimestamp() });
       tx.set(movementRef, { productId, variantId, sku: variants[index].sku || variantInfo?.sku || '', productName: product.name || variantInfo?.productName || '', variantLabel: label(variants[index], index), type: 'purchase_received', quantity: qty, previousQty: current, newQty: next, reason: 'Purchase received', reference: reference || supplier, purchaseId: purchaseRef.id, supplier, supplierId: supplierRecord.id, unitCost, totalCost: qty * unitCost, createdAt: serverTimestamp() });
     });

@@ -53,6 +53,8 @@ function normalizeAssets(payload) {
 
 const MEDIA_FOLDERS = [
   { value: "/eazylife/products", label: "Products" },
+  { value: "/eazylife/spins", label: "Processed 360° views" },
+  { value: "/eazylife/models", label: "3D models" },
   { value: "/eazylife/projects", label: "Projects" },
   { value: "/eazylife/reviews", label: "Reviews" },
   { value: "/eazylife/website", label: "Website" },
@@ -61,6 +63,72 @@ const MEDIA_FOLDERS = [
 let mediaAssets = [];
 let selectedMediaIds = new Set();
 let mediaToolbarReady = false;
+
+function mediaKind(asset) {
+  const names = [asset?.name, asset?.filePath, asset?.url, asset?.thumbnail, asset?.thumbnailUrl]
+    .filter(Boolean).map(value => String(value).toLowerCase().split(/[?#]/)[0]);
+  const mime = String(asset?.mime || asset?.mimeType || asset?.fileType || '').toLowerCase();
+  if (names.some(name => name.endsWith('.glb') || name.endsWith('.gltf')) || mime.includes('model/gltf-binary') || mime.includes('model/gltf+json')) return 'model';
+  if (names.some(name => name.endsWith('.spin.json')) || (names.some(name => name.endsWith('.json')) && /spin|360/i.test(names.join(' '))) || (mime.includes('json') && /spin|360/i.test(names.join(' ')))) return 'spin';
+  if (mime === 'image' || mime.startsWith('image/') || !mime) return 'image';
+  return 'other';
+}
+const spinPreviewCache = new Map();
+const modelThumbnailCache = new Map();
+const MODEL_VIEWER_THUMBNAIL_LIB = 'https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js';
+let modelViewerThumbnailReady = null;
+async function loadSpinPreview(asset, image, fallback) {
+  const url = asset?.url || asset?.thumbnail || '';
+  if (!url) { fallback.textContent = '360° preview unavailable'; return; }
+  if (spinPreviewCache.has(url)) {
+    const cached = spinPreviewCache.get(url);
+    if (cached) { image.src = cached; image.hidden = false; fallback.hidden = true; }
+    else fallback.textContent = '360° data found · preview unavailable';
+    return;
+  }
+  try {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error('Could not read processed 360° data');
+    const payload = await response.json();
+    const firstFrame = payload?.rows?.[0]?.[0];
+    if (typeof firstFrame !== 'string' || !firstFrame.startsWith('data:image/')) throw new Error('No preview frame found');
+    spinPreviewCache.set(url, firstFrame); image.src = firstFrame; image.hidden = false; fallback.hidden = true;
+  } catch (error) {
+    spinPreviewCache.set(url, null); fallback.textContent = '360° data found · preview unavailable';
+    console.warn('Could not render 360° media preview:', error);
+  }
+}
+async function loadModelThumbnail(asset, host, fallback) {
+  const url = asset?.url || '';
+  if (!url) { fallback.textContent = '3D model'; return; }
+  const cached = modelThumbnailCache.get(url);
+  if (cached) {
+    const image = document.createElement('img'); image.src = cached; image.alt = '3D model thumbnail';
+    image.style.cssText = 'width:100%;height:100%;object-fit:contain'; host.replaceChildren(image); fallback.hidden = true; return;
+  }
+  try {
+    modelViewerThumbnailReady ||= import(MODEL_VIEWER_THUMBNAIL_LIB).then(() => customElements.whenDefined('model-viewer'));
+    await modelViewerThumbnailReady;
+    const viewer = document.createElement('model-viewer');
+    viewer.setAttribute('src', url); viewer.setAttribute('alt', '3D product model');
+    viewer.setAttribute('camera-orbit', '25deg 70deg 105%'); viewer.setAttribute('field-of-view', '30deg');
+    viewer.setAttribute('environment-image', 'neutral'); viewer.setAttribute('shadow-intensity', '0.55');
+    viewer.setAttribute('interaction-prompt', 'none'); viewer.setAttribute('disable-zoom', ''); viewer.setAttribute('disable-pan', '');
+    viewer.style.cssText = 'width:100%;height:100%;background:transparent;pointer-events:none';
+    viewer.addEventListener('load', async () => {
+      try {
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const blob = await viewer.toBlob({ mimeType: 'image/webp', qualityArgument: 0.82, idealAspect: true });
+        if (!blob) throw new Error('No thumbnail generated');
+        const src = URL.createObjectURL(blob); modelThumbnailCache.set(url, src);
+        const image = document.createElement('img'); image.src = src; image.alt = '3D product model';
+        image.style.cssText = 'width:100%;height:100%;object-fit:contain'; host.replaceChildren(image); fallback.hidden = true;
+      } catch (_) { fallback.textContent = '3D model · preview unavailable'; }
+    }, { once: true });
+    viewer.addEventListener('error', () => { fallback.textContent = '3D model · preview unavailable'; }, { once: true });
+    host.replaceChildren(viewer);
+  } catch (error) { fallback.textContent = '3D model · preview unavailable'; console.warn('Could not render 3D media preview:', error); }
+}
 
 function mediaSize(bytes) {
   const n = Number(bytes) || 0;
@@ -82,11 +150,11 @@ function ensureMediaManagementUI() {
     '<div class="flex flex-wrap items-center gap-2">' +
       '<select id="mediaSortSelect" class="flex-1 min-w-[145px] p-2.5 rounded-lg border border-gray-200 bg-white text-xs">' +
         '<option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="name-asc">Name A–Z</option><option value="name-desc">Name Z–A</option><option value="size-desc">Largest first</option><option value="size-asc">Smallest first</option>' +
-      '</select><select id="mediaUsageFilter" class="flex-1 min-w-[120px] p-2.5 rounded-lg border border-gray-200 bg-white text-xs"><option value="all">All images</option><option value="unused">Unused only</option><option value="used">In use only</option></select><button id="mediaSelectAllBtn" type="button" class="px-3 py-2.5 rounded-lg border border-gray-200 text-xs font-bold">Select all</button><span id="mediaSelectionCount" class="text-xs text-gray-500">0 selected</span>' +
+      '</select><select id="mediaUsageFilter" class="flex-1 min-w-[120px] p-2.5 rounded-lg border border-gray-200 bg-white text-xs"><option value="all">All media</option><option value="unused">Unused only</option><option value="used">In use only</option></select><button id="mediaSelectAllBtn" type="button" class="px-3 py-2.5 rounded-lg border border-gray-200 text-xs font-bold">Select all</button><span id="mediaSelectionCount" class="text-xs text-gray-500">0 selected</span>' +
     '</div>' +
     '<div class="rounded-xl border border-gray-100 bg-gray-50 p-3 space-y-2">' +
       '<p class="text-[11px] font-bold text-gray-600">Bulk action</p>' +
-      '<button id="mediaDeleteSelectedBtn" type="button" class="w-full rounded-lg bg-red-50 text-red-700 py-2.5 text-xs font-bold">Delete selected images</button>' +
+      '<button id="mediaDeleteSelectedBtn" type="button" class="w-full rounded-lg bg-red-50 text-red-700 py-2.5 text-xs font-bold">Delete selected media files</button>' +
       '<p class="text-[10px] text-gray-500">Deleting is permanent. Images that are in use are skipped here; delete one on its own card to see where it is used and, if you choose, remove it from that content.</p>' +
       '<div class="grid grid-cols-2 gap-2"><button id="mediaRecheckBtn" type="button" class="rounded-lg bg-white border border-gray-200 py-2.5 text-xs font-bold text-gray-700">Re-check usage</button><button id="mediaBrokenBtn" type="button" class="rounded-lg bg-white border border-gray-200 py-2.5 text-xs font-bold text-gray-700">Find broken images</button></div>' +
       '<div id="mediaUsageReport" class="space-y-2"></div>' +
@@ -132,70 +200,63 @@ function getVisibleMedia() {
 
 function createMediaCard(asset) {
   const url = asset.url || asset.thumbnail || "";
-  const name = asset.name || asset.filePath?.split("/").pop() || "Image";
+  const name = asset.name || asset.filePath?.split("/").pop() || "Media file";
   if (!url || asset.type === "folder") return null;
   const card = document.createElement("article");
   card.className = "border border-gray-100 rounded-xl overflow-hidden bg-white";
-  const image = document.createElement("img");
-  image.src = asset.thumbnail || url;
-  image.alt = name;
-  image.loading = "lazy";
-  image.className = "w-full aspect-square object-cover bg-gray-50";
-  image.title = "Open full image";
-  image.style.cursor = "zoom-in";
-  image.addEventListener("click", () => window.open(url, "_blank", "noopener"));
-  card.appendChild(image);
-  const body = document.createElement("div");
-  body.className = "p-2 space-y-2";
-  const label = document.createElement("label");
-  label.className = "flex items-center gap-2 text-[10px] font-bold text-gray-600";
-  const check = document.createElement("input");
-  check.type = "checkbox";
-  check.checked = selectedMediaIds.has(asset.fileId);
-  check.disabled = !asset.fileId;
-  check.addEventListener("change", () => {
-    if (check.checked) selectedMediaIds.add(asset.fileId);
-    else selectedMediaIds.delete(asset.fileId);
-    updateMediaSelectionCount();
-  });
-  label.append(check, document.createTextNode("Select"));
-  body.appendChild(label);
-  const title = document.createElement("p");
-  title.className = "text-[11px] font-bold text-gray-700 break-words";
-  title.textContent = name;
-  body.appendChild(title);
+  const kind = mediaKind(asset);
+  const preview = document.createElement("div");
+  preview.className = "relative w-full aspect-square bg-gray-100 overflow-hidden flex items-center justify-center";
+  if (kind === "image") {
+    const image = document.createElement("img"); image.src = asset.thumbnail || asset.thumbnailUrl || url;
+    image.alt = name; image.loading = "lazy"; image.className = "w-full h-full object-cover";
+    image.title = "Open full image"; image.style.cursor = "zoom-in";
+    image.addEventListener("click", () => window.open(url, "_blank", "noopener")); preview.appendChild(image);
+  } else if (kind === "spin") {
+    const image = document.createElement("img"); image.alt = "First frame preview of " + name;
+    image.hidden = true; image.loading = "lazy"; image.className = "w-full h-full object-contain";
+    const fallback = document.createElement("span"); fallback.className = "p-2 text-xs text-center text-gray-600";
+    fallback.textContent = "Loading 360° preview…"; preview.append(image, fallback);
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(entries => { if (entries.some(entry => entry.isIntersecting)) { observer.disconnect(); loadSpinPreview(asset, image, fallback); } }, { rootMargin: "160px" });
+      observer.observe(card);
+    } else loadSpinPreview(asset, image, fallback);
+    const tag = document.createElement("span"); tag.className = "absolute right-2 bottom-2 rounded-full bg-emerald-800 text-white text-[10px] font-bold px-2 py-1";
+    tag.textContent = "↻ 360°"; preview.appendChild(tag);
+  } else if (kind === "model") {
+    const host = document.createElement("div"); host.className = "w-full h-full min-h-0";
+    const fallback = document.createElement("span"); fallback.className = "absolute inset-0 flex items-center justify-center p-2 text-xs text-center text-gray-600";
+    fallback.textContent = "Loading 3D preview…"; preview.append(host, fallback);
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(entries => { if (entries.some(entry => entry.isIntersecting)) { observer.disconnect(); loadModelThumbnail(asset, host, fallback); } }, { rootMargin: "160px" });
+      observer.observe(card);
+    } else loadModelThumbnail(asset, host, fallback);
+    const tag = document.createElement("span"); tag.className = "absolute right-2 bottom-2 rounded-full bg-emerald-800 text-white text-[10px] font-bold px-2 py-1";
+    tag.textContent = "3D"; preview.appendChild(tag);
+  } else { preview.className += " bg-gray-900 text-white"; preview.textContent = "FILE"; }
+  card.appendChild(preview);
+  const body = document.createElement("div"); body.className = "p-2 space-y-2";
+  const label = document.createElement("label"); label.className = "flex items-center gap-2 text-[10px] font-bold text-gray-600";
+  const check = document.createElement("input"); check.type = "checkbox"; check.checked = selectedMediaIds.has(asset.fileId); check.disabled = !asset.fileId;
+  check.addEventListener("change", () => { if (check.checked) selectedMediaIds.add(asset.fileId); else selectedMediaIds.delete(asset.fileId); updateMediaSelectionCount(); });
+  label.append(check, document.createTextNode("Select")); body.appendChild(label);
+  const title = document.createElement("p"); title.className = "text-[11px] font-bold text-gray-700 break-words"; title.textContent = name; body.appendChild(title);
   const folder = MEDIA_FOLDERS.find(x => asset.filePath?.startsWith(x.value + "/"));
-  const meta = document.createElement("p");
-  meta.className = "text-[10px] text-gray-400";
-  meta.textContent = [folder?.label || asset.filePath || "", mediaSize(asset.size)].filter(Boolean).join(" · ");
-  body.appendChild(meta);
+  const meta = document.createElement("p"); meta.className = "text-[10px] text-gray-400";
+  meta.textContent = [folder?.label || asset.filePath || "", mediaSize(asset.size)].filter(Boolean).join(" · "); body.appendChild(meta);
   appendUsageInfo(body, asset);
-  const copy = document.createElement("button");
-  copy.type = "button";
-  copy.textContent = "Copy URL";
+  const copy = document.createElement("button"); copy.type = "button"; copy.textContent = "Copy URL";
   copy.className = "w-full border border-gray-200 rounded-lg py-2 text-[10px] font-bold text-gray-600";
-  copy.addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(url); copy.textContent = "Copied!"; }
-    catch { copy.textContent = "Copy unavailable"; }
-  });
+  copy.addEventListener("click", async () => { try { await navigator.clipboard.writeText(url); copy.textContent = "Copied!"; } catch { copy.textContent = "Copy unavailable"; } });
   body.appendChild(copy);
-  const actions = document.createElement("div");
-  actions.className = "grid grid-cols-2 gap-2";
-  const rename = document.createElement("button");
-  rename.type = "button";
-  rename.textContent = "Rename";
-  rename.className = "rounded-lg bg-gray-100 py-2 text-[10px] font-bold text-gray-700";
-  rename.disabled = !asset.filePath;
+  const actions = document.createElement("div"); actions.className = "grid grid-cols-2 gap-2";
+  const rename = document.createElement("button"); rename.type = "button"; rename.textContent = "Rename";
+  rename.className = "rounded-lg bg-gray-100 py-2 text-[10px] font-bold text-gray-700"; rename.disabled = !asset.filePath;
   rename.addEventListener("click", () => renameMediaAsset(asset));
-  const remove = document.createElement("button");
-  remove.type = "button";
-  remove.textContent = "Delete";
-  remove.className = "rounded-lg bg-red-50 py-2 text-[10px] font-bold text-red-700";
-  remove.disabled = !asset.fileId;
+  const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "Delete";
+  remove.className = "rounded-lg bg-red-50 py-2 text-[10px] font-bold text-red-700"; remove.disabled = !asset.fileId;
   remove.addEventListener("click", () => deleteMediaAsset(asset));
-  actions.append(rename, remove);
-  body.appendChild(actions);
-  card.appendChild(body);
+  actions.append(rename, remove); body.appendChild(actions); card.appendChild(body);
   return card;
 }
 
@@ -212,7 +273,7 @@ function renderMediaGrid() {
   if (!cards.length) {
     const empty = document.createElement("p");
     empty.className = "col-span-full text-center text-sm text-gray-500 py-8";
-    empty.textContent = mediaAssets.length ? "No images match your search or folder filter." : "No images found in the selected folders.";
+    empty.textContent = mediaAssets.length ? "No media files match your search or folder filter." : "No media files found in the selected folders.";
     grid.appendChild(empty);
   }
   if ($("mediaSelectAllBtn")) $("mediaSelectAllBtn").textContent = visible.length && visible.every(x => selectedMediaIds.has(x.fileId)) ? "Clear selection" : "Select all";
@@ -500,7 +561,7 @@ async function loadMedia() {
         });
         const payload = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(payload.error || "Could not load " + folder.label + " (" + response.status + ").");
-        const batch = normalizeAssets(payload).filter(x => x.type !== "folder" && (x.fileType === "image" || !x.fileType));
+        const batch = normalizeAssets(payload).filter(x => x.type !== "folder" && ['image', 'spin', 'model'].includes(mediaKind(x)));
         found.push(...batch);
         if (batch.length < 100) break;
         skip += batch.length;
@@ -512,7 +573,7 @@ async function loadMedia() {
     const valid = new Set(mediaAssets.map(x => x.fileId).filter(Boolean));
     selectedMediaIds = new Set([...selectedMediaIds].filter(id => valid.has(id)));
     renderMediaGrid();
-    setStatus("mediaLibraryStatus", mediaAssets.length + " image(s) loaded from " + (folders.length === 1 ? folders[0].label : "all media folders") + "." + usageSummary(), "success");
+    setStatus("mediaLibraryStatus", mediaAssets.length + " media file(s) loaded from " + (folders.length === 1 ? folders[0].label : "all media folders") + "." + usageSummary(), "success");
   } catch (error) {
     console.error("Media library loading failed:", error);
     setStatus("mediaLibraryStatus", error.message || "Could not load the media library.", "error");
@@ -607,6 +668,8 @@ function ensureMediaPicker() {
       <select id="mediaPickerFolder" class="w-full p-3 mb-3 rounded-lg border border-gray-200 bg-gray-50 text-sm">
         <option value="/eazylife/projects">Projects</option>
         <option value="/eazylife/products">Products</option>
+        <option value="/eazylife/spins">Processed 360° views</option>
+        <option value="/eazylife/models">3D models</option>
         <option value="/eazylife/reviews">Reviews</option>
         <option value="/eazylife/website">Website</option>
         <option value="/eazylife/general">General</option>
@@ -678,7 +741,8 @@ async function loadPickerFolder() {
     });
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(payload.error || `Could not load images (${response.status}).`);
-    pickerAssets = normalizeAssets(payload).filter(item => item.type !== 'folder' && (item.fileType === 'image' || !item.fileType) && (item.url || item.thumbnail));
+    const pickerKind = pickerTarget?.endsWith('_spinUrl') ? 'spin' : pickerTarget?.endsWith('_modelUrl') ? 'model' : 'image';
+    pickerAssets = normalizeAssets(payload).filter(item => item.type !== 'folder' && mediaKind(item) === pickerKind && (item.url || item.thumbnail));
     grid.replaceChildren();
     if (!pickerAssets.length) {
       const empty = document.createElement('p');
@@ -694,15 +758,50 @@ async function loadPickerFolder() {
       card.type = 'button';
       card.className = 'text-left border rounded-xl overflow-hidden bg-white';
       card.setAttribute('aria-label', `Select ${name}`);
-      const img = document.createElement('img');
-      img.src = asset.thumbnail || url;
-      img.alt = name;
-      img.loading = 'lazy';
-      img.className = 'w-full aspect-square object-cover bg-gray-50';
+      const kind = mediaKind(asset);
+      const preview = document.createElement('div');
+      preview.className = 'relative w-full aspect-square bg-gray-100 overflow-hidden flex items-center justify-center';
+      if (kind === 'image') {
+        const image = document.createElement('img');
+        image.src = asset.thumbnail || asset.thumbnailUrl || url;
+        image.alt = name;
+        image.loading = 'lazy';
+        image.className = 'w-full h-full object-cover';
+        preview.appendChild(image);
+      } else if (kind === 'spin') {
+        const image = document.createElement('img');
+        image.alt = 'First frame preview of ' + name;
+        image.hidden = true;
+        image.className = 'w-full h-full object-contain';
+        const fallback = document.createElement('span');
+        fallback.className = 'p-2 text-xs text-center text-gray-600';
+        fallback.textContent = 'Loading 360° preview…';
+        preview.append(image, fallback);
+        loadSpinPreview(asset, image, fallback);
+        const tag = document.createElement('span');
+        tag.className = 'absolute right-2 bottom-2 rounded-full bg-emerald-800 text-white text-[10px] font-bold px-2 py-1';
+        tag.textContent = '↻ 360°';
+        preview.appendChild(tag);
+      } else if (kind === 'model') {
+        const host = document.createElement('div');
+        host.className = 'w-full h-full min-h-0';
+        const fallback = document.createElement('span');
+        fallback.className = 'absolute inset-0 flex items-center justify-center p-2 text-xs text-center text-gray-600';
+        fallback.textContent = 'Loading 3D preview…';
+        preview.append(host, fallback);
+        loadModelThumbnail(asset, host, fallback);
+        const tag = document.createElement('span');
+        tag.className = 'absolute right-2 bottom-2 rounded-full bg-emerald-800 text-white text-[10px] font-bold px-2 py-1';
+        tag.textContent = '3D';
+        preview.appendChild(tag);
+      } else {
+        preview.className += ' bg-gray-900 text-white';
+        preview.textContent = 'FILE';
+      }
       const label = document.createElement('span');
       label.className = 'block p-2 text-[10px] font-bold text-gray-700 truncate';
       label.textContent = name;
-      card.append(img, label);
+      card.append(preview, label);
       const refreshSelected = () => {
         const chosen = pickerSelected.has(url);
         card.classList.toggle('border-teal-500', chosen);
@@ -745,7 +844,7 @@ function openMediaPicker(targetId, multiple = false, folderOverride = '') {
   $('mediaPickerApply').classList.toggle('hidden', !multiple);
   $('mediaPickerApply').disabled = true;
   $('mediaPickerApply').textContent = 'Add selected images';
-  $('mediaPickerFolder').value = folderOverride || (targetId.startsWith('v') ? '/eazylife/products' : targetId.startsWith('rv') ? '/eazylife/reviews' : '/eazylife/projects');
+  $('mediaPickerFolder').value = folderOverride || (targetId.endsWith('_spinUrl') ? '/eazylife/spins' : targetId.endsWith('_modelUrl') ? '/eazylife/models' : targetId.startsWith('v') ? '/eazylife/products' : targetId.startsWith('rv') ? '/eazylife/reviews' : '/eazylife/projects');
   modal.classList.remove('hidden');
   loadPickerFolder();
 }
