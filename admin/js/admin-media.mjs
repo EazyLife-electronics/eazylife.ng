@@ -68,8 +68,8 @@ function mediaKind(asset) {
   const names = [asset?.name, asset?.filePath, asset?.url, asset?.thumbnail, asset?.thumbnailUrl]
     .filter(Boolean).map(value => String(value).toLowerCase().split(/[?#]/)[0]);
   const mime = String(asset?.mime || asset?.mimeType || asset?.fileType || '').toLowerCase();
-  if (names.some(name => /\\.(glb|gltf)$/.test(name)) || mime.includes('model/gltf-binary') || mime.includes('model/gltf+json')) return 'model';
-  if (names.some(name => /\\.spin\\.json$/.test(name)) || (names.some(name => name.endsWith('.json')) && /spin|360/i.test(names.join(' '))) || (mime.includes('json') && /spin|360/i.test(names.join(' ')))) return 'spin';
+  if (names.some(name => name.endsWith('.glb') || name.endsWith('.gltf')) || mime.includes('model/gltf-binary') || mime.includes('model/gltf+json')) return 'model';
+  if (names.some(name => name.endsWith('.spin.json')) || (names.some(name => name.endsWith('.json')) && /spin|360/i.test(names.join(' '))) || (mime.includes('json') && /spin|360/i.test(names.join(' ')))) return 'spin';
   if (mime === 'image' || mime.startsWith('image/') || !mime) return 'image';
   return 'other';
 }
@@ -816,7 +816,7 @@ function openMediaPicker(targetId, multiple = false, folderOverride = '') {
   $('mediaPickerApply').classList.toggle('hidden', !multiple);
   $('mediaPickerApply').disabled = true;
   $('mediaPickerApply').textContent = 'Add selected images';
-  $('mediaPickerFolder').value = folderOverride || (targetId.startsWith('v') ? '/eazylife/products' : targetId.startsWith('rv') ? '/eazylife/reviews' : '/eazylife/projects');
+  $('mediaPickerFolder').value = folderOverride || (targetId.endsWith('_spinUrl') ? '/eazylife/spins' : targetId.endsWith('_modelUrl') ? '/eazylife/models' : targetId.startsWith('v') ? '/eazylife/products' : targetId.startsWith('rv') ? '/eazylife/reviews' : '/eazylife/projects');
   modal.classList.remove('hidden');
   loadPickerFolder();
 }
