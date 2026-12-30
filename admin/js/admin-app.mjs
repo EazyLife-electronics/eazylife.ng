@@ -35,31 +35,20 @@ async function checkMediaService(user) {
   const statusEl = document.getElementById('mediaServiceStatus');
   if (!statusEl) return;
 
-  statusEl.textContent = 'Checking media service…';
+  statusEl.textContent = 'Checking media library…';
   statusEl.className = 'text-[10px] px-2 py-1 rounded-full bg-gray-100 text-gray-500';
 
   try {
     const idToken = await user.getIdToken();
-    if (!appCheck) throw new Error("Firebase App Check did not initialise; media authorization cannot be verified.");
+    if (!appCheck) throw new Error("Firebase App Check did not initialise.");
     const appCheckToken = await getToken(appCheck);
     const workerHeaders = {
       Authorization: `Bearer ${idToken}`,
       "X-Firebase-AppCheck": appCheckToken.token
     };
-    const response = await fetch(`${MEDIA_WORKER_URL}/auth`, {
-      method: 'GET',
-      headers: workerHeaders
-    });
 
-    if (!response.ok) {
-      throw new Error(`/auth returned HTTP ${response.status}${response.statusText ? ' ' + response.statusText : ''}`);
-    }
-
-    const data = await response.json();
-    if (!data.token || !data.signature || !data.expire || !data.publicKey) {
-      throw new Error('/auth response is missing upload credentials');
-    }
-
+    // Check browsing independently: a failure to obtain upload credentials
+    // must not incorrectly report a working media library as unavailable.
     const filesResponse = await fetch(`${MEDIA_WORKER_URL}/files?path=${encodeURIComponent('/eazylife/projects')}`, {
       method: 'GET',
       headers: workerHeaders
@@ -69,13 +58,33 @@ async function checkMediaService(user) {
     }
     await filesResponse.json();
 
-    statusEl.textContent = 'Media service connected · library access OK';
+    const authResponse = await fetch(`${MEDIA_WORKER_URL}/auth`, {
+      method: 'GET',
+      headers: workerHeaders
+    });
+    if (!authResponse.ok) {
+      statusEl.textContent = `Library connected · upload auth unavailable (HTTP ${authResponse.status})`;
+      statusEl.title = 'Media browsing works. The separate upload-credential endpoint returned HTTP ' + authResponse.status + '.';
+      statusEl.className = 'text-[10px] px-2 py-1 rounded-full bg-amber-50 text-amber-700 max-w-[220px] truncate';
+      return;
+    }
+
+    const data = await authResponse.json();
+    if (!data.token || !data.signature || !data.expire || !data.publicKey) {
+      statusEl.textContent = 'Library connected · upload credentials incomplete';
+      statusEl.title = 'Media browsing works, but the upload authorization response is incomplete.';
+      statusEl.className = 'text-[10px] px-2 py-1 rounded-full bg-amber-50 text-amber-700 max-w-[220px] truncate';
+      return;
+    }
+
+    statusEl.textContent = 'Media service connected · library and uploads OK';
     statusEl.className = 'text-[10px] px-2 py-1 rounded-full bg-green-50 text-green-700';
+    statusEl.title = 'Media library and upload authorization checks passed.';
   } catch (error) {
     console.error('EazyLife media service check failed:', error);
-    statusEl.textContent = `Media unavailable: ${error.message || 'Unknown error'}`;
-    statusEl.title = `Media service check failed: ${error.message || error}`;
-    statusEl.className = 'text-[10px] px-2 py-1 rounded-full bg-red-50 text-red-700 max-w-[180px] truncate';
+    statusEl.textContent = `Media library unavailable: ${error.message || 'Unknown error'}`;
+    statusEl.title = `Media library check failed: ${error.message || error}`;
+    statusEl.className = 'text-[10px] px-2 py-1 rounded-full bg-red-50 text-red-700 max-w-[220px] truncate';
   }
 }
 
