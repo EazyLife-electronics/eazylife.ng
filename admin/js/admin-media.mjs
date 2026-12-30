@@ -3,6 +3,7 @@
 // to ImageKit using short-lived credentials issued by the Cloudflare Worker.
 // The ImageKit private key never enters this file or the browser.
 import { initFirebase } from '../../js/firebase.mjs';
+import { getToken } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app-check.js';
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { loadUsage, unlinkImageFromContent, findBrokenReferences } from './admin-media-usage.mjs';
 
@@ -10,7 +11,7 @@ const WORKER_URL = 'https://eazylife-media.damzyeazy.workers.dev';
 const UPLOAD_URL = 'https://upload.imagekit.io/api/v1/files/upload';
 const MAX_IMAGE_BYTES = 25 * 1024 * 1024;
 
-const { auth } = initFirebase();
+const { auth, appCheck } = initFirebase();
 let currentUser = null;
 let loadedOnce = false;
 
@@ -29,11 +30,19 @@ async function getIdToken() {
   return currentUser.getIdToken();
 }
 
+async function getWorkerHeaders(includeJson = false) {
+  if (!appCheck) throw new Error("Firebase App Check did not initialise; media authorization cannot be verified.");
+  const [idToken, appCheckToken] = await Promise.all([getIdToken(), getToken(appCheck)]);
+  return {
+    Authorization: `Bearer ${idToken}`,
+    "X-Firebase-AppCheck": appCheckToken.token,
+    ...(includeJson ? { "Content-Type": "application/json" } : {})
+  };
+}
+
 async function getUploadAuth() {
-  const idToken = await getIdToken();
-  const response = await fetch(`${WORKER_URL}/auth`, {
-    headers: { Authorization: `Bearer ${idToken}` }
-  });
+  const headers = await getWorkerHeaders();
+  const response = await fetch(`${WORKER_URL}/auth`, { headers });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data.error || `Could not get upload authorization (${response.status}).`);
   if (!data.token || !data.signature || !data.expire || !data.publicKey) {
@@ -417,10 +426,10 @@ async function runBrokenCheck() {
 }
 
 async function requestMediaAction(action, payload) {
-  const token = await getIdToken();
+  const headers = await getWorkerHeaders(true);
   const response = await fetch(WORKER_URL + "/manage", {
     method: "POST",
-    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    headers,
     body: JSON.stringify({ action, ...payload })
   });
   const result = await response.json().catch(() => ({}));
@@ -549,7 +558,7 @@ async function loadMedia() {
   $("mediaGrid").replaceChildren();
   setStatus("mediaLibraryStatus", "Loading media library…");
   try {
-    const token = await getIdToken();
+    const headers = await getWorkerHeaders();
     const selectedFolder = $("mediaBrowseFolder")?.value || "all";
     const folders = selectedFolder === "all" ? MEDIA_FOLDERS : MEDIA_FOLDERS.filter(x => x.value === selectedFolder);
     const results = await Promise.all(folders.map(async folder => {
@@ -557,7 +566,7 @@ async function loadMedia() {
       let skip = 0;
       while (true) {
         const response = await fetch(WORKER_URL + "/files?path=" + encodeURIComponent(folder.value) + "&limit=100&skip=" + skip, {
-          headers: { Authorization: "Bearer " + token }
+          headers
         });
         const payload = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(payload.error || "Could not load " + folder.label + " (" + response.status + ").");
@@ -735,10 +744,8 @@ async function loadPickerFolder() {
   loading.textContent = 'Loading images…';
   grid.appendChild(loading);
   try {
-    const idToken = await getIdToken();
-    const response = await fetch(`${WORKER_URL}/files?path=${encodeURIComponent(folder)}`, {
-      headers: { Authorization: `Bearer ${idToken}` }
-    });
+    const headers = await getWorkerHeaders();
+    const response = await fetch(`${WORKER_URL}/files?path=${encodeURIComponent(folder)}`, { headers });
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(payload.error || `Could not load images (${response.status}).`);
     const pickerKind = pickerTarget?.endsWith('_spinUrl') ? 'spin' : pickerTarget?.endsWith('_modelUrl') ? 'model' : 'image';
