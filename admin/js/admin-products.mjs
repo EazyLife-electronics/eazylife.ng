@@ -141,8 +141,10 @@ function collectVariants() {
       rom: document.getElementById(`v${rowId}_rom`).value.trim(),
       price: parseInt(document.getElementById(`v${rowId}_price`).value, 10) || 0,
       promoPrice: parseInt(document.getElementById(`v${rowId}_promo`).value, 10) || 0,
-      image: document.getElementById(`v${rowId}_images`).value.split(/\r?\n/).map(url => url.trim()).find(Boolean) || document.getElementById(`v${rowId}_image`).value.trim() || '',
-      images: [...new Set([...document.getElementById(`v${rowId}_images`).value.split(/\r?\n/).map(url => url.trim()), document.getElementById(`v${rowId}_image`).value.trim()].filter(Boolean))],
+      ...(() => {
+        const images = [...new Set(document.getElementById(`v${rowId}_images`).value.split(/\r?\n/).map(url => url.trim()).filter(Boolean))];
+        return { image: images[0] || '', images };
+      })(),
       spinUrl: document.getElementById(`v${rowId}_spinUrl`).value.trim(),
       modelUrl: document.getElementById(`v${rowId}_modelUrl`).value.trim(),
       deliveryFee: deliveryFeeRaw === '' ? null : parseInt(deliveryFeeRaw, 10),
@@ -519,6 +521,8 @@ async function handleImportFile(e) {
       };
       try {
         if (group.id) {
+          const old = allProducts.find(p => p.id === group.id)?.variants || [];
+          productData.variants = productData.variants.map(v => ({ ...old.find(o => o.id === v.id), ...v }));
           await updateProduct(group.id, productData);
           updated++;
         } else {

@@ -1,5 +1,6 @@
 // admin/js/inventory.mjs
 // Inventory foundation: variant-level SKUs, quantities, cost prices, movements and dashboard.
+import { addProduct, updateProduct } from '../../js/store.mjs';
 import { initFirebase } from '../../js/firebase.mjs';
 import {
   collection, doc, getDoc, getDocs, onSnapshot, query, orderBy,
@@ -272,7 +273,7 @@ async function saveProductFromBridge(event) {
   if (!variantRows.length) return alert('Add at least one variant — that\'s what customers actually buy.');
 
   const variants = variantRows.map((row, index) => {
-    const id = row.dataset.originalVariantId || ('v' + Date.now() + '_' + index + '_' + Math.random().toString(36).slice(2, 7));
+    const id = row.dataset.originalVariantId || row.dataset.variantId || ('v' + Date.now() + '_' + index + '_' + Math.random().toString(36).slice(2, 7));
     const old = existingVariants.find(v => v.id === id);
     const value = key => document.getElementById(`v${row.dataset.rowId}_${key}`)?.value?.trim() || '';
     const number = key => parseInt(document.getElementById(`v${row.dataset.rowId}_${key}`)?.value, 10) || 0;
@@ -283,12 +284,16 @@ async function saveProductFromBridge(event) {
     const deliveryFeeRaw = document.getElementById(`v${row.dataset.rowId}_deliveryFee`)?.value?.trim() || '';
     const bulkEnabled = document.getElementById(`v${row.dataset.rowId}_bulkEnabled`)?.checked || false;
     const bulkModeOwn = document.querySelector(`input[name="v${row.dataset.rowId}_bulkMode"][value="own"]`)?.checked || false;
-    const image = value('image');
+    // The gallery box is the source of truth; its first line is the main photo.
+    const images = [...new Set(value('images').split(/\r?\n/).map(url => url.trim()).filter(Boolean))];
     const stockQty = old ? Math.max(0, Number(old.stockQty || 0)) : openingStock;
     return {
+      ...old,
       id,
       color: value('color'), processor: value('processor'), ram: value('ram'), rom: value('rom'),
-      price: number('price'), promoPrice: number('promo'), image,
+      price: number('price'), promoPrice: number('promo'),
+      image: images[0] || '', images,
+      spinUrl: value('spinUrl'), modelUrl: value('modelUrl'),
       deliveryFee: deliveryFeeRaw === '' ? null : parseInt(deliveryFeeRaw, 10),
       deliveryRoute: document.getElementById(`v${row.dataset.rowId}_deliveryGeneral`)?.checked ? 'general' : 'separate',
       bulkSavingsEnabled: bulkEnabled,
@@ -315,16 +320,9 @@ async function saveProductFromBridge(event) {
   };
 
   try {
-    const ref = editId ? doc(db, 'products', editId) : doc(collection(db, 'products'));
-    if (editId) {
-      await runTransaction(db, async tx => {
-        const snap = await tx.get(ref);
-        if (!snap.exists()) throw new Error('Product no longer exists.');
-        tx.update(ref, product);
-      });
-    } else {
-      await runTransaction(db, async tx => tx.set(ref, product));
-    }
+    // These read the product back and fail loudly if any media did not save.
+    if (editId) await updateProduct(editId, product);
+    else await addProduct(product);
     form.reset();
     document.getElementById('editId').value = '';
     document.getElementById('formTitle').textContent = 'Add Product';
