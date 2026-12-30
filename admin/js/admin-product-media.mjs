@@ -70,8 +70,12 @@ function renderVariantGalleryPreview(rowId) {
   }
   host.classList.remove('hidden');
   urls.forEach((url, index) => {
-    const tile = document.createElement('div');
-    tile.className = 'relative h-20 w-20 overflow-hidden rounded-lg border border-gray-200 bg-white';
+    const tile = document.createElement('button');
+    tile.type = 'button';
+    tile.className = 'relative h-20 w-20 overflow-hidden rounded-lg border-2 bg-white text-left transition focus:outline-none focus:ring-2 focus:ring-teal-500 ' + (index === 0 ? 'border-teal-600 ring-1 ring-teal-200' : 'border-gray-200 hover:border-teal-400');
+    tile.title = index === 0 ? 'Main photo. Click another photo to make it the main photo.' : 'Click to make this the main photo and move it to the first position.';
+    tile.setAttribute('aria-label', index === 0 ? 'Main product photo, position 1' : 'Make product photo ' + (index + 1) + ' the main photo');
+    tile.setAttribute('aria-pressed', index === 0 ? 'true' : 'false');
     const image = document.createElement('img');
     image.src = previewImageUrl(url);
     image.alt = 'Product photo ' + (index + 1);
@@ -85,12 +89,16 @@ function renderVariantGalleryPreview(rowId) {
       tile.append(fallback);
     }, { once: true });
     tile.append(image);
-    if (index === 0) {
-      const badge = document.createElement('span');
-      badge.className = 'absolute bottom-0 left-0 right-0 bg-teal-800/90 px-1 py-0.5 text-center text-[8px] font-bold text-white';
-      badge.textContent = 'MAIN PHOTO';
-      tile.append(badge);
-    }
+    const badge = document.createElement('span');
+    badge.className = 'absolute bottom-0 left-0 right-0 px-1 py-1 text-center text-[8px] font-bold text-white ' + (index === 0 ? 'bg-teal-800/95' : 'bg-black/65');
+    badge.textContent = index === 0 ? '★ MAIN PHOTO' : 'MAKE MAIN';
+    tile.append(badge);
+    tile.addEventListener('click', () => {
+      if (index === 0) return;
+      const reordered = [url, ...urls.filter((item, itemIndex) => itemIndex !== index)];
+      field.value = reordered.join('\\n');
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    });
     host.append(tile);
   });
 }
