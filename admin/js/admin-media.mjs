@@ -150,11 +150,11 @@ function ensureMediaManagementUI() {
     '<div class="flex flex-wrap items-center gap-2">' +
       '<select id="mediaSortSelect" class="flex-1 min-w-[145px] p-2.5 rounded-lg border border-gray-200 bg-white text-xs">' +
         '<option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="name-asc">Name A–Z</option><option value="name-desc">Name Z–A</option><option value="size-desc">Largest first</option><option value="size-asc">Smallest first</option>' +
-      '</select><select id="mediaUsageFilter" class="flex-1 min-w-[120px] p-2.5 rounded-lg border border-gray-200 bg-white text-xs"><option value="all">All images</option><option value="unused">Unused only</option><option value="used">In use only</option></select><button id="mediaSelectAllBtn" type="button" class="px-3 py-2.5 rounded-lg border border-gray-200 text-xs font-bold">Select all</button><span id="mediaSelectionCount" class="text-xs text-gray-500">0 selected</span>' +
+      '</select><select id="mediaUsageFilter" class="flex-1 min-w-[120px] p-2.5 rounded-lg border border-gray-200 bg-white text-xs"><option value="all">All media</option><option value="unused">Unused only</option><option value="used">In use only</option></select><button id="mediaSelectAllBtn" type="button" class="px-3 py-2.5 rounded-lg border border-gray-200 text-xs font-bold">Select all</button><span id="mediaSelectionCount" class="text-xs text-gray-500">0 selected</span>' +
     '</div>' +
     '<div class="rounded-xl border border-gray-100 bg-gray-50 p-3 space-y-2">' +
       '<p class="text-[11px] font-bold text-gray-600">Bulk action</p>' +
-      '<button id="mediaDeleteSelectedBtn" type="button" class="w-full rounded-lg bg-red-50 text-red-700 py-2.5 text-xs font-bold">Delete selected images</button>' +
+      '<button id="mediaDeleteSelectedBtn" type="button" class="w-full rounded-lg bg-red-50 text-red-700 py-2.5 text-xs font-bold">Delete selected media files</button>' +
       '<p class="text-[10px] text-gray-500">Deleting is permanent. Images that are in use are skipped here; delete one on its own card to see where it is used and, if you choose, remove it from that content.</p>' +
       '<div class="grid grid-cols-2 gap-2"><button id="mediaRecheckBtn" type="button" class="rounded-lg bg-white border border-gray-200 py-2.5 text-xs font-bold text-gray-700">Re-check usage</button><button id="mediaBrokenBtn" type="button" class="rounded-lg bg-white border border-gray-200 py-2.5 text-xs font-bold text-gray-700">Find broken images</button></div>' +
       '<div id="mediaUsageReport" class="space-y-2"></div>' +
@@ -273,7 +273,7 @@ function renderMediaGrid() {
   if (!cards.length) {
     const empty = document.createElement("p");
     empty.className = "col-span-full text-center text-sm text-gray-500 py-8";
-    empty.textContent = mediaAssets.length ? "No images match your search or folder filter." : "No images found in the selected folders.";
+    empty.textContent = mediaAssets.length ? "No media files match your search or folder filter." : "No media files found in the selected folders.";
     grid.appendChild(empty);
   }
   if ($("mediaSelectAllBtn")) $("mediaSelectAllBtn").textContent = visible.length && visible.every(x => selectedMediaIds.has(x.fileId)) ? "Clear selection" : "Select all";
@@ -573,7 +573,7 @@ async function loadMedia() {
     const valid = new Set(mediaAssets.map(x => x.fileId).filter(Boolean));
     selectedMediaIds = new Set([...selectedMediaIds].filter(id => valid.has(id)));
     renderMediaGrid();
-    setStatus("mediaLibraryStatus", mediaAssets.length + " image(s) loaded from " + (folders.length === 1 ? folders[0].label : "all media folders") + "." + usageSummary(), "success");
+    setStatus("mediaLibraryStatus", mediaAssets.length + " media file(s) loaded from " + (folders.length === 1 ? folders[0].label : "all media folders") + "." + usageSummary(), "success");
   } catch (error) {
     console.error("Media library loading failed:", error);
     setStatus("mediaLibraryStatus", error.message || "Could not load the media library.", "error");
