@@ -78,8 +78,8 @@ async function voidPurchase(purchaseId, button) {
       }
 
       const next = current - qty;
-      variants[index] = { ...variants[index], stockQty: next, inStock: next > 0 };
-      tx.update(productRef, { variants, inStock: variants.some(v => Number(v.stockQty || 0) > 0) });
+      variants[index] = { ...variants[index], stockQty: next };
+      tx.update(productRef, { variants });
 
       tx.update(purchaseRef, {
         status: 'voided',

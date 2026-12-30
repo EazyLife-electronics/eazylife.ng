@@ -65,8 +65,8 @@ async function changeStock(productId, variantId, delta, type, reason, reference 
     const next = current + delta;
     if (next < 0) throw new Error(`Insufficient stock. Current stock is ${current}.`);
 
-    variants[index] = { ...variants[index], stockQty: next, inStock: next > 0 };
-    tx.update(productRef, { variants, inStock: variants.some(v => Number(v.stockQty || 0) > 0) });
+    variants[index] = { ...variants[index], stockQty: next };
+    tx.update(productRef, { variants });
     tx.set(movementRef, {
       productId,
       variantId,
@@ -100,10 +100,9 @@ async function saveVariantSettings(row, sku, reorderLevel, costPrice) {
       sku: sku.trim() || makeSku(product, variants[index], index),
       reorderLevel: Math.max(0, parseInt(reorderLevel, 10) || 0),
       costPrice: Math.max(0, Number(costPrice) || 0),
-      stockQty: currentStock,
-      inStock: currentStock > 0
+      stockQty: currentStock
     };
-    tx.update(productRef, { variants, inStock: variants.some(v => Number(v.stockQty || 0) > 0) });
+    tx.update(productRef, { variants });
   });
 }
 
@@ -304,7 +303,8 @@ async function saveProductFromBridge(event) {
       costPrice: invCost || Number(old?.costPrice || 0),
       reorderLevel: invReorder,
       stockQty,
-      inStock: stockQty > 0
+      // Availability follows the admin's tick box, not the stock count.
+      inStock: document.getElementById(`v${row.dataset.rowId}_instock`)?.checked !== false
     };
   });
 
