@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EazyLife Admin – Seasonal theme</title>
+<style>
+body{font:15px system-ui,sans-serif;max-width:640px;margin:0 auto;padding:16px;background:#f5fbf9;color:#19332f}
+.card{background:#fff;border:1px solid #dbe9e5;border-radius:12px;padding:12px;margin:10px 0}
+label{display:block;margin:8px 0 4px}
+select,input[type=date]{width:100%;box-sizing:border-box;padding:9px;font:inherit}
+button{width:100%;padding:12px;border:0;border-radius:10px;background:#007A6B;color:#fff;font:700 15px system-ui}
+</style>
+</head>
+<body>
+<p><a href="./index.html">← Back to admin</a></p>
+<h2>Seasonal theme</h2>
+<p id="status" role="status">Checking your admin access…</p>
+<form id="form" hidden>
+  <div class="card">
+    <label>Schedule<select id="mode"><option value="auto">Automatic calendar</option><option value="manual">Manual event</option><option value="off">Off</option></select></label>
+    <label>Manual event<select id="manualId"><option value="">Choose an event</option></select></label>
+    <label>Keep manual event until<input type="date" id="manualUntil"></label>
+    <label>Islamic date adjustment<select id="hijri"><option>-2</option><option>-1</option><option>0</option><option>1</option><option>2</option></select></label>
+    <label><input type="checkbox" id="banner"> Show greeting banner on website</label>
+  </div>
+  <h3>Events (dates are optional overrides)</h3>
+  <div id="events"></div>
+  <button>Save and publish</button>
+</form>
+<script type="module">
+import { initFirebase } from "../js/firebase.mjs";
+import { verifyAdminAccess } from "./js/admin-auth.mjs";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { EVENTS, normalize } from "../js/theme-engine.js";
+
+const { db, auth } = initFirebase();
+const ref = doc(db, "siteSettings", "theme");
+const $ = id => document.getElementById(id);
+let settings, uid;
+
+function render() {
+  for (const e of EVENTS) {
+    $("manualId").add(new Option(e.name, e.id));
+    const box = document.createElement("details");
+    box.className = "card";
+    box.dataset.id = e.id;
+    box.innerHTML = '<summary></summary><label><input type="checkbox" class="on"> Allow this event</label><label>Start<input type="date" class="from"></label><label>End<input type="date" class="to"></label>';
+    box.querySelector("summary").textContent = e.name;
+    box.querySelector(".on").checked = settings.enabled[e.id] ?? e.defaultOn !== false;
+    box.querySelector(".from").value = settings.ranges[e.id]?.from || "";
+    box.querySelector(".to").value = settings.ranges[e.id]?.to || "";
+    $("events").append(box);
+  }
+  $("mode").value = settings.mode;
+  $("manualId").value = settings.manualId;
+  $("manualUntil").value = settings.manualUntil;
+  $("hijri").value = String(settings.hijriOffset);
+  $("banner").checked = settings.banner;
+  $("form").hidden = false;
+  $("status").textContent = "";
+}
+
+$("form").onsubmit = async ev => {
+  ev.preventDefault();
+  const next = { ...settings, mode: $("mode").value, manualId: $("manualId").value, manualUntil: $("manualUntil").value, hijriOffset: Number($("hijri").value), banner: $("banner").checked, enabled: {}, ranges: {} };
+  for (const box of $("events").children) {
+    const id = box.dataset.id, from = box.querySelector(".from").value, to = box.querySelector(".to").value;
+    next.enabled[id] = box.querySelector(".on").checked;
+    if (from || to) {
+      if (!from || !to || from > to) return void ($("status").textContent = "Check the dates for " + box.querySelector("summary").textContent);
+      next.ranges[id] = { from, to };
+    }
+  }
+  if (next.mode === "manual" && !next.manualId) return void ($("status").textContent = "Choose a manual event.");
+  $("status").textContent = "Saving…";
+  try {
+    settings = normalize(next);
+    await setDoc(ref, { ...settings, updatedAt: serverTimestamp(), updatedByUid: uid });
+    $("status").textContent = "Published.";
+  } catch (e) { $("status").textContent = "Could not save: " + e.message; }
+  scrollTo(0, 0);
+};
+
+const stop = onAuthStateChanged(auth, async user => {
+  if (!user || !(await verifyAdminAccess(user, db))) {
+    $("status").textContent = "Sign in on the main admin page first, then come back.";
+    return;
+  }
+  stop();
+  uid = user.uid;
+  try {
+    const snap = await getDoc(ref);
+    settings = normalize(snap.exists() ? snap.data() : null);
+    render();
+  } catch (e) { $("status").textContent = "Could not load: " + e.message; }
+});
+</script>
+</body>
+</html>
