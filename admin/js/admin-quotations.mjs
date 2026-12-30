@@ -20,7 +20,8 @@ let pendingShareFile = null;
 let preparedJpgShare = null;
 let viewingQuotation = null;
 
-const nav = document.querySelector('.tab-btn')?.parentElement;
+const ordersBtn = document.querySelector('#dashboard [data-tab="orders"]');
+const nav = ordersBtn?.parentElement;
 const dashboard = document.getElementById('dashboard');
 if (nav && dashboard && !document.getElementById('quotationTabBtn')) {
   const btn = document.createElement('button');
@@ -28,8 +29,8 @@ if (nav && dashboard && !document.getElementById('quotationTabBtn')) {
   btn.dataset.tab = 'quotations';
   btn.className = 'tab-btn px-5 py-2 rounded-full text-xs font-bold bg-gray-100';
   btn.textContent = 'Quotations';
-  const ordersBtn = document.querySelector('[data-tab="orders"]');
-  nav.insertBefore(btn, ordersBtn);
+  if (ordersBtn && ordersBtn.parentElement === nav) nav.insertBefore(btn, ordersBtn);
+  else nav.appendChild(btn);
   const panel = document.createElement('section');
   panel.id = 'panel-quotations';
   panel.className = 'tab-panel hidden';
