@@ -569,7 +569,7 @@ async function loadMedia() {
           headers
         });
         const payload = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(payload.error || "Could not load " + folder.label + " (" + response.status + ").");
+        if (!response.ok) throw new Error([payload.error || "Could not load " + folder.label + " (" + response.status + ").", payload.diagnostic].filter(Boolean).join(" · "));
         const batch = normalizeAssets(payload).filter(x => x.type !== "folder" && ['image', 'spin', 'model'].includes(mediaKind(x)));
         found.push(...batch);
         if (batch.length < 100) break;
