@@ -48,6 +48,130 @@ function setBusy(button, busy, busyText, idleText) {
   button.textContent = busy ? busyText : idleText;
 }
 
+const VARIANT_MODEL_VIEWER_LIB = 'https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js';
+let variantModelViewerReady = null;
+const variantSpinPreviewCache = new Map();
+
+function previewImageUrl(url) {
+  const value = String(url || '').trim();
+  if (!value) return '';
+  return /^https?:\/\//i.test(value) || value.startsWith('data:') || value.startsWith('blob:') ? value : '../' + value.replace(/^\/+/, '');
+}
+
+function renderVariantGalleryPreview(rowId) {
+  const field = $('v' + rowId + '_images');
+  const host = $('v' + rowId + '_galleryPreview');
+  if (!field || !host) return;
+  const urls = [...new Set((field.value || '').split(/\r?\n/).map(value => value.trim()).filter(Boolean))];
+  host.replaceChildren();
+  if (!urls.length) {
+    host.classList.add('hidden');
+    return;
+  }
+  host.classList.remove('hidden');
+  urls.forEach((url, index) => {
+    const tile = document.createElement('div');
+    tile.className = 'relative h-20 w-20 overflow-hidden rounded-lg border border-gray-200 bg-white';
+    const image = document.createElement('img');
+    image.src = previewImageUrl(url);
+    image.alt = 'Product photo ' + (index + 1);
+    image.loading = 'lazy';
+    image.className = 'h-full w-full object-cover';
+    image.addEventListener('error', () => {
+      image.remove();
+      const fallback = document.createElement('span');
+      fallback.className = 'flex h-full w-full items-center justify-center p-1 text-center text-[9px] text-gray-500';
+      fallback.textContent = 'Photo unavailable';
+      tile.append(fallback);
+    }, { once: true });
+    tile.append(image);
+    if (index === 0) {
+      const badge = document.createElement('span');
+      badge.className = 'absolute bottom-0 left-0 right-0 bg-teal-800/90 px-1 py-0.5 text-center text-[8px] font-bold text-white';
+      badge.textContent = 'MAIN PHOTO';
+      tile.append(badge);
+    }
+    host.append(tile);
+  });
+}
+
+async function renderVariantSpinPreview(rowId) {
+  const field = $('v' + rowId + '_spinUrl');
+  const host = $('v' + rowId + '_spinPreview');
+  if (!field || !host) return;
+  const url = field.value.trim();
+  if (!url) { host.classList.add('hidden'); return; }
+  host.classList.remove('hidden');
+  const image = host.querySelector('img');
+  const title = host.querySelector('strong');
+  if (title) title.textContent = 'Loading 360° preview…';
+  try {
+    let frame = variantSpinPreviewCache.get(url);
+    if (frame === undefined) {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error('Could not load the processed 360° file.');
+      const payload = await response.json();
+      frame = payload?.rows?.[0]?.[0];
+      if (typeof frame !== 'string' || !frame.startsWith('data:image/')) throw new Error('No preview frame was found in this 360° file.');
+      variantSpinPreviewCache.set(url, frame);
+    }
+    if (field.value.trim() !== url) return;
+    image.src = frame;
+    image.hidden = false;
+    if (title) title.textContent = '360° view attached';
+  } catch (error) {
+    if (field.value.trim() !== url) return;
+    image.removeAttribute('src');
+    image.hidden = true;
+    if (title) title.textContent = '360° preview unavailable';
+    const note = host.querySelector('p');
+    if (note) note.textContent = error.message || 'The processed 360° file could not be previewed.';
+  }
+}
+
+async function renderVariantModelPreview(rowId) {
+  const field = $('v' + rowId + '_modelUrl');
+  const host = $('v' + rowId + '_modelPreview');
+  if (!field || !host) return;
+  const url = field.value.trim();
+  host.replaceChildren();
+  if (!url) { host.classList.add('hidden'); return; }
+  host.classList.remove('hidden');
+  const status = document.createElement('div');
+  status.className = 'flex h-full items-center justify-center text-[10px] text-gray-500';
+  status.textContent = 'Loading interactive 3D preview…';
+  host.append(status);
+  try {
+    variantModelViewerReady ||= import(VARIANT_MODEL_VIEWER_LIB).then(() => customElements.whenDefined('model-viewer'));
+    await variantModelViewerReady;
+    if (field.value.trim() !== url) return;
+    const viewer = document.createElement('model-viewer');
+    viewer.setAttribute('src', url);
+    viewer.setAttribute('alt', 'Product 3D model');
+    viewer.setAttribute('camera-controls', '');
+    viewer.setAttribute('auto-rotate', '');
+    viewer.setAttribute('rotation-per-second', '18deg');
+    viewer.setAttribute('camera-orbit', '25deg 70deg 105%');
+    viewer.setAttribute('field-of-view', '30deg');
+    viewer.setAttribute('shadow-intensity', '0.8');
+    viewer.style.cssText = 'width:100%;height:100%;background:transparent;';
+    viewer.addEventListener('error', () => {
+      host.replaceChildren();
+      const fallback = document.createElement('div');
+      fallback.className = 'flex h-full items-center justify-center text-[10px] text-red-600';
+      fallback.textContent = '3D model could not be loaded. Check the .glb link and access permissions.';
+      host.append(fallback);
+    }, { once: true });
+    host.replaceChildren(viewer);
+  } catch (_) {
+    host.replaceChildren();
+    const fallback = document.createElement('div');
+    fallback.className = 'flex h-full items-center justify-center text-[10px] text-gray-500';
+    fallback.textContent = '3D preview library could not be loaded.';
+    host.append(fallback);
+  }
+}
+
 export function wireVariantMedia(rowId) {
   const spinInput = $('v' + rowId + '_spinFiles');
   const spinButton = $('v' + rowId + '_processSpin');
@@ -58,7 +182,18 @@ export function wireVariantMedia(rowId) {
   const galleryField = $('v' + rowId + '_images');
   const primaryField = $('v' + rowId + '_image');
   const status = $('v' + rowId + '_mediaStatus');
+  const spinField = $('v' + rowId + '_spinUrl');
+  const modelField = $('v' + rowId + '_modelUrl');
   if (!spinInput || !spinButton || !modelInput || !modelButton || !galleryInput || !galleryButton || !status) return;
+
+  renderVariantGalleryPreview(rowId);
+  renderVariantSpinPreview(rowId);
+  renderVariantModelPreview(rowId);
+  galleryField?.addEventListener('input', () => renderVariantGalleryPreview(rowId));
+  spinField?.addEventListener('input', () => renderVariantSpinPreview(rowId));
+  spinField?.addEventListener('change', () => renderVariantSpinPreview(rowId));
+  modelField?.addEventListener('input', () => renderVariantModelPreview(rowId));
+  modelField?.addEventListener('change', () => renderVariantModelPreview(rowId));
 
   const report = (message, kind = 'muted') => {
     status.textContent = message;
@@ -114,6 +249,7 @@ export function wireVariantMedia(rowId) {
       report('Uploading processed 360° data…');
       const url = await uploadAsset(blob, safeName($('v' + rowId + '_processor')?.value || 'product') + '-360.spin.json', '/eazylife/spins');
       $('v' + rowId + '_spinUrl').value = url;
+      $('v' + rowId + '_spinUrl').dispatchEvent(new Event('input', { bubbles: true }));
       report('360° view uploaded. Save the product to attach it. Source videos stayed on this device.', 'success');
       spinInput.value = '';
     } catch (error) {
@@ -132,6 +268,7 @@ export function wireVariantMedia(rowId) {
     try {
       const url = await uploadAsset(file, safeName(file.name.replace(/\.glb$/i, '')) + '.glb', '/eazylife/models');
       $('v' + rowId + '_modelUrl').value = url;
+      $('v' + rowId + '_modelUrl').dispatchEvent(new Event('input', { bubbles: true }));
       modelInput.value = '';
       report('3D model uploaded. Save the product to attach it.', 'success');
     } catch (error) {
