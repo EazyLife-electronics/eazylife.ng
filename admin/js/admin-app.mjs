@@ -53,10 +53,11 @@ async function checkMediaService(user) {
       method: 'GET',
       headers: workerHeaders
     });
+    const filesData = await filesResponse.json().catch(() => ({}));
     if (!filesResponse.ok) {
-      throw new Error(`/files returned HTTP ${filesResponse.status}${filesResponse.statusText ? ' ' + filesResponse.statusText : ''}`);
+      const detail = [`/files returned HTTP ${filesResponse.status}`, filesData.diagnostic].filter(Boolean).join(" · ");
+      throw new Error(detail);
     }
-    await filesResponse.json();
 
     const authResponse = await fetch(`${MEDIA_WORKER_URL}/auth`, {
       method: 'GET',
