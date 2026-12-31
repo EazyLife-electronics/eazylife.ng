@@ -600,8 +600,7 @@ function ensureUiCss() {
   const s = document.createElement("style"); s.id = "fest-ui"; s.textContent = UI_CSS; document.head.appendChild(s);
 }
 
-// The EazyLife brand (green, orange, logo, backgrounds, text) is never replaced by a festival.
-// A festival only supplies colours for its own decorations: greeting banner, header trim, hero stripe and emblem.
+// EazyLife keeps its logo and engineering identity; each event supplies a page-wide atmosphere and palette.
 function eventCss(e) {
   const L = derive(e.colors, "light"), D = derive(e.colors, "dark");
   const v = (p, dark = false) => [
@@ -636,7 +635,7 @@ function eventCss(e) {
     ${light} body{
       background-color:${L.bg};
       background-image:radial-gradient(ellipse at var(--season-pointer,50% 12%),${mix(L.tint,L.bg,0.18)} 0%,transparent 48%),linear-gradient(180deg,${L.bg} 0%,${mix(L.bg,L.tint,0.22)} 52%,${L.bg} 100%);
-      background-attachment:fixed
+      background-attachment:scroll
     }
     ${dark} body{
       background-color:${D.bg};
