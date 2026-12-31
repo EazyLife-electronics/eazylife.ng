@@ -70,23 +70,23 @@ async function loadOrderPayments(orderId) {
 
 async function loadReceivables() {
   const snap = await getDocs(query(collection(db, 'orders'), orderBy('createdAt', 'desc')));
-  const orders = [];
+  const matchingOrders = snap.docs
+    .map(docSnap => ({ id: docSnap.id, ...docSnap.data() }))
+    .filter(order => !isExcluded(order));
 
-  for (const docSnap of snap.docs) {
-    const order = { id: docSnap.id, ...docSnap.data() };
-    if (isExcluded(order)) continue;
-
+  // Keep every matching order's full payment history, but load independent
+  // subcollections concurrently rather than waiting for each order in turn.
+  const ordersWithPayments = await Promise.all(matchingOrders.map(async order => {
     const payments = await loadOrderPayments(order.id);
     const paymentTotal = payments.reduce((sum, p) => sum + Number(p.amount || 0), 0);
     const legacyPaid = Number(order.paidAmount || 0);
     const paid = payments.length ? paymentTotal : legacyPaid;
     const total = Number(order.total || 0);
     const balance = Math.max(0, total - paid);
-    if (balance <= 0) continue;
+    return { ...order, total, paid, balance, dueNow: isDueNow(order, balance), payments };
+  }));
 
-    orders.push({ ...order, total, paid, balance, dueNow: isDueNow(order, balance), payments });
-  }
-  return orders;
+  return ordersWithPayments.filter(order => order.balance > 0);
 }
 
 function customerKey(order) {
