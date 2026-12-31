@@ -5,8 +5,8 @@
  *
  *  1. Appearance      Auto / Light / Dark switch, remembered on the device.
  *  2. Festive themes  A built-in calendar (Christian, Muslim, national, global, sports) picks a theme by date.
- *                     Each theme re-colours the site in BOTH light and dark mode, hangs decorations under the header,
- *                     shows a greeting ribbon and (optionally) runs gentle animations.
+ *                     Each theme changes the atmosphere across the full page in BOTH light and dark mode,
+ *                     places its greeting inside the hero and optionally runs interactive effects.
  *  3. Admin control   The admin chooses Automatic / Manual / Off, turns events on or off, edits greetings and dates.
  *                     Settings live in Firestore (siteSettings/theme) and are read once per visit.
  *
@@ -16,7 +16,7 @@
  */
 
 const NS = "eazylife", WAT = "Africa/Lagos";
-const KEY = { mode: NS + "-mode", fest: NS + "-fest-on", fx: NS + "-fx-on", cache: NS + "-theme-settings", css: NS + "-fest-css", banner: NS + "-fest-x" };
+const KEY = { mode: "eazylife-theme", legacyMode: NS + "-mode", fest: NS + "-fest-on", fx: NS + "-fx-on", cache: NS + "-theme-settings", css: NS + "-fest-css", banner: NS + "-fest-x" };
 const HAS_DOM = typeof document !== "undefined";
 const ls = {
   get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } },
@@ -127,13 +127,13 @@ export const EVENTS = [
   { id: "christmas", name: "Christmas", group: "christian", priority: 60, when: { type: "range", from: "12-01", to: "12-26" },
     colors: { primary: "#b3202a", accent: "#1f7a3a", gold: "#f2c94c", deep: "#6f0f17" }, trim: "lights", fx: "snow", emblem: "tree", confetti: ["#ffffff", "#f2c94c", "#e63946"],
     lights: ["#e63946", "#f2c94c", "#2a9d4a", "#3b82f6"],
-    greeting: "Merry Christmas from ÀTẸMART HUB! 🎄", sub: "Stock up early for the festive rush. We deliver across Ibadan." },
+    greeting: "Season’s greetings from EazyLife! 🎄", sub: "Thank you for building, learning and creating with us." },
   { id: "newyear", name: "New Year", group: "christian", priority: 70, when: { type: "range", from: "12-27", to: "01-03" },
     colors: { primary: "#243b8a", accent: "#a16207", gold: "#ffd166", deep: "#0b1230" }, trim: "bunting", flags: ["#ffd166", "#ffffff", "#7c9cff", "#ffd166"], fx: "fireworks", emblem: "burst", confetti: ["#ffd166", "#ffffff", "#7c9cff"],
     greeting: "Happy New Year! 🎆", sub: "Thank you for trading with us. Here's to a bigger, better year." },
   { id: "easter", name: "Easter", group: "christian", priority: 70, when: { type: "anchor", anchor: "easter", from: -2, to: 1 },
     colors: { primary: "#6b3fa0", accent: "#b45309", gold: "#f4d35e", deep: "#3b1f66" }, trim: "bunting", flags: ["#cdb4f6", "#ffffff", "#f4d35e", "#a7e3c1"], fx: "petals", emblem: "cross", confetti: ["#cdb4f6", "#f4d35e", "#ffffff"],
-    greeting: "Blessed Easter from ÀTẸMART HUB ✝️", sub: "Wishing you and your family a joyful celebration." },
+    greeting: "Blessed Easter from EazyLife ✝️", sub: "Wishing you and your family a joyful celebration." },
   { id: "ramadan", name: "Ramadan", group: "muslim", priority: 60, when: { type: "hijri", month: 9, from: 1, to: 30 },
     colors: { primary: "#2a2f7a", accent: "#0f766e", gold: "#f5c242", deep: "#101544" }, trim: "lanterns", fx: "stars", emblem: "crescent",
     greeting: "Ramadan Kareem! 🌙", sub: "Wishing you a blessed month. Stock up for iftar and suhoor." },
@@ -175,7 +175,7 @@ export const EVENTS = [
     greeting: "Happy Father's Day! 👔", sub: "Thank you to all the dads." },
   { id: "blackfriday", name: "Black Friday", group: "global", priority: 65, when: { type: "anchor", anchor: "blackfriday", from: -7, to: 3 },
     colors: { primary: "#111827", accent: "#dc2626", gold: "#fbbf24", deep: "#000000" }, trim: "bunting", flags: ["#111827", "#fbbf24", "#dc2626", "#ffffff"], fx: "stars", emblem: "tag", confetti: ["#fbbf24", "#ffffff"],
-    greeting: "Black Friday at ÀTẸMART HUB 🏷️", sub: "Ask us about our best bulk prices." },
+    greeting: "EazyLife Black Friday 🏷️", sub: "Explore our electronics, engineering and learning offers." },
   { id: "halloween", name: "Halloween", group: "global", priority: 40, defaultOn: false, when: { type: "range", from: "10-30", to: "10-31" },
     colors: { primary: "#5b21b6", accent: "#c2410c", gold: "#fb923c", deep: "#1e0b3a" }, trim: "bunting", flags: ["#fb923c", "#5b21b6", "#111827"], fx: "stars", emblem: "star",
     greeting: "Happy Halloween 🎃", sub: "" },
@@ -505,17 +505,36 @@ function startFx(kind, e, intensity) {
 /* ------------------------------------------------------------------ the page: appearance, styles, banner */
 
 const state = { surface: "shop", settings: normalize(null), activeId: null, preview: null, fx: null, ctl: null, mq: null };
+
+// The seasonal atmosphere responds to the visitor instead of sitting in a fixed banner.
+// One animation frame batches pointer updates so touch and mouse movement stay inexpensive.
+let seasonPointerFrame = 0, seasonPointer = null;
+if (HAS_DOM) {
+  const trackSeasonPointer = ev => {
+    seasonPointer = { x: clamp(ev.clientX / Math.max(1, innerWidth)) * 100, y: clamp(ev.clientY / Math.max(1, innerHeight)) * 100 };
+    if (seasonPointerFrame) return;
+    seasonPointerFrame = requestAnimationFrame(() => {
+      seasonPointerFrame = 0;
+      if (state.activeId && seasonPointer) {
+        document.documentElement.style.setProperty("--season-pointer", `${seasonPointer.x.toFixed(1)}% ${seasonPointer.y.toFixed(1)}%`);
+      }
+    });
+  };
+  window.addEventListener("pointermove", trackSeasonPointer, { passive: true });
+  window.addEventListener("pointerdown", trackSeasonPointer, { passive: true });
+}
+
 const reduced = () => HAS_DOM && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const saveData = () => !!(navigator.connection && navigator.connection.saveData);
 const festOn = () => ls.get(KEY.fest) !== "0";
 const fxOn = () => ls.get(KEY.fx) !== "0" && !reduced() && !saveData();
 
-export const getMode = () => { const m = ls.get(KEY.mode); return m === "light" || m === "dark" ? m : "auto"; };
-export const effectiveMode = () => { const m = getMode(); return m === "auto" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : m; };
-export function setMode(m) { if (m === "auto") ls.del(KEY.mode); else ls.set(KEY.mode, m); paintMode(); renderSwitch(); }
+export const getMode = () => { const m = ls.get(KEY.mode) || ls.get(KEY.legacyMode); return m === "light" || m === "dark" ? m : "auto"; };
+export const effectiveMode = () => { const q = HAS_DOM ? new URLSearchParams(location.search).get("mode") : null; if (q === "light" || q === "dark") return q; const m = getMode(); return m === "auto" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : m; };
+export function setMode(m) { if (m === "auto") { ls.del(KEY.mode); ls.del(KEY.legacyMode); } else { ls.set(KEY.mode, m); ls.del(KEY.legacyMode); } paintMode(); renderSwitch(); }
 function paintMode() {
   const el = document.documentElement, m = effectiveMode();
-  el.dataset.mode = m; el.style.colorScheme = m;
+  el.dataset.mode = m; el.dataset.theme = m; el.style.colorScheme = m;
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) { const cs = getComputedStyle(el); meta.setAttribute("content", (cs.getPropertyValue("--g2") || cs.getPropertyValue("--g") || "#1b6b21").trim() || "#1b6b21"); }
 }
@@ -565,6 +584,15 @@ const UI_CSS = `
 .mx-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px;margin:0}
 .mx-row input{width:20px;height:20px;margin:0;accent-color:var(--g,#1b6b21)}
 .mx-note{margin:6px 0 0;font-size:13px;color:var(--mut,#5b6a5f)}
+.fest-greeting{display:inline-flex;align-items:center;gap:8px;max-width:100%;margin:0 0 16px;padding:8px 13px;border:1px solid color-mix(in srgb,var(--fest-main) 28%,var(--border));border-radius:999px;background:color-mix(in srgb,var(--season-card) 82%,var(--season-glow));color:var(--text);font:600 12px/1.4 Figtree,system-ui,sans-serif;box-shadow:0 5px 18px color-mix(in srgb,var(--fest-main) 9%,transparent)}
+.fest-greeting strong{color:var(--teal-dark)}
+.fest-greeting span{font-weight:500;color:var(--text-light)}
+.season-decor-off body{background-image:none!important}
+.season-decor-off .hero:before{display:none!important}
+.season-decor-off .fest-greeting{box-shadow:none}
+.fx-still .hero h1 span{animation:none!important}
+@media(max-width:560px){.fest-greeting{border-radius:14px;align-items:flex-start;flex-direction:column;gap:2px}}
+
 @media (prefers-reduced-motion:reduce){.fx-emb svg{animation:none!important}.fx-trim,.fx-trim i.b{animation:none}.fx-trim i.b{opacity:0}}
 `;
 function ensureUiCss() {
@@ -572,25 +600,74 @@ function ensureUiCss() {
   const s = document.createElement("style"); s.id = "fest-ui"; s.textContent = UI_CSS; document.head.appendChild(s);
 }
 
-// The EazyLife brand (green, orange, logo, backgrounds, text) is never replaced by a festival.
-// A festival only supplies colours for its own decorations: greeting banner, header trim, hero stripe and emblem.
+// EazyLife keeps its logo and engineering identity; each event supplies a page-wide atmosphere and palette.
 function eventCss(e) {
   const L = derive(e.colors, "light"), D = derive(e.colors, "dark");
-  const v = p => `--fest-bg:${p.g2};--fest-gold:${p.y};--fest-main:${p.g};--fest-accent:${p.o}`;
-  return `:root[data-fest="${e.id}"][data-mode="light"]{${v(L)}}:root[data-fest="${e.id}"][data-mode="dark"]{${v(D)}}`;
+  const v = (p, dark = false) => [
+    `--teal:${p.g}`, `--teal-dark:${dark ? p.g : p.g2}`, `--teal-light:${p.tint}`,
+    `--lime:${p.o}`, `--lime-dark:${dark ? p.y : p.o}`, `--lime-light:${p.tint}`,
+    `--grad:linear-gradient(135deg,${p.g},${p.o})`,
+    `--grad-hover:linear-gradient(135deg,${p.g},${dark ? p.y : p.g2})`,
+    `--dark:${p.ink}`, `--dark2:${dark ? p.card : p.g2}`, `--text:${p.ink}`,
+    `--text-light:${p.mut}`, `--orange:${p.y}`, `--border:${p.line}`,
+    `--dm-bg:${p.bg}`, `--dm-surface:${p.card}`, `--dm-surface-2:${p.tint}`,
+    `--dm-text:${p.ink}`, `--dm-text-light:${p.mut}`, `--dm-border:${p.line}`,
+    `--hero-sub:${p.sub}`, `--fest-bg:${p.g2}`, `--fest-gold:${p.y}`,
+    `--fest-main:${p.g}`, `--fest-accent:${p.o}`,
+    `--season-glow:${p.tint}`, `--season-wash:${mix(p.bg, p.tint, dark ? 0.55 : 0.32)}`
+  ].join(";");
+  const light = `:root[data-fest="${e.id}"][data-mode="light"]`;
+  const dark = `:root[data-fest="${e.id}"][data-mode="dark"]`;
+  const surfaces = [".hero-badge",".hero-slide",".product-card",".service-card",".review-card",".contact-item",".social-card",".project-gallery-card",".project-gallery-empty",".review-form-disclosure",".review-form-wrap"];
+  const sections = ["#shop-preview","#services","#projects","#about","#reviews","#contact","main > section"];
+  const cardRules = surfaces.map(selector => `
+    ${light} ${selector},${dark} ${selector}{
+      background:var(--season-card,var(--dm-surface));border-color:var(--border);
+      box-shadow:0 8px 26px color-mix(in srgb,var(--fest-main) 8%,transparent);
+      transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease
+    }
+    ${light} ${selector}:hover,${dark} ${selector}:hover{
+      transform:translateY(-3px);box-shadow:0 14px 32px color-mix(in srgb,var(--fest-main) 16%,transparent)
+    }`).join("");
+  return `
+    ${light}{${v(L)};--season-card:${L.card};--season-pointer:50% 12%}
+    ${dark}{${v(D, true)};--season-card:${D.card};--season-pointer:50% 12%}
+    ${light} body{
+      background-color:${L.bg};
+      background-image:radial-gradient(ellipse at var(--season-pointer,50% 12%),${mix(L.tint,L.bg,0.18)} 0%,transparent 48%),linear-gradient(180deg,${L.bg} 0%,${mix(L.bg,L.tint,0.22)} 52%,${L.bg} 100%);
+      background-attachment:scroll
+    }
+    ${dark} body{
+      background-color:${D.bg};
+      background-image:radial-gradient(ellipse at var(--season-pointer,50% 12%),${mix(D.tint,D.bg,0.3)} 0%,transparent 52%),linear-gradient(180deg,${D.bg} 0%,${mix(D.bg,D.tint,0.18)} 54%,${D.bg} 100%);
+      background-attachment:fixed
+    }
+    ${light} .nav,${dark} .nav{background:color-mix(in srgb,var(--season-card) 88%,transparent);border-bottom-color:var(--border);backdrop-filter:blur(16px)}
+    ${light} .hero,${dark} .hero{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(125deg,var(--season-wash),var(--dm-bg) 72%)}
+    ${light} .hero:before,${dark} .hero:before{
+      content:"";position:absolute;z-index:-1;inset:-35% -12% auto 32%;height:150%;border-radius:50%;
+      background:radial-gradient(circle,${e.colors.gold}2b 0%,${e.colors.primary}14 34%,transparent 68%);
+      transform:rotate(-12deg);pointer-events:none
+    }
+    ${sections.map(s => `${light} ${s},${dark} ${s}`).join(",")}{background-color:transparent}
+    ${light} #shop-preview,${dark} #shop-preview{background:linear-gradient(180deg,var(--season-wash),transparent 88%)}
+    ${cardRules}
+    ${light} .section-label,${dark} .section-label,
+    ${light} .product-card .cat,${dark} .product-card .cat{color:var(--teal-dark)}
+    ${light} .btn-primary,${dark} .btn-primary{background:var(--grad);box-shadow:0 8px 24px color-mix(in srgb,var(--fest-main) 26%,transparent)}
+    ${light} .hero-badge,${dark} .hero-badge{border-color:color-mix(in srgb,var(--fest-main) 24%,var(--border))}
+    ${light} .service-icon,${dark} .service-icon{background:var(--season-wash);color:var(--teal)}
+    ${light} .trust-section,${dark} .trust-section{background:linear-gradient(125deg,var(--dark2),var(--fest-bg));}
+    ${light} .footer,${dark} .footer{background:linear-gradient(135deg,var(--dark2),var(--fest-bg))}
+    @media(prefers-reduced-motion:no-preference){
+      ${light} .hero h1 span,${dark} .hero h1 span{background-size:180% 180%;animation:season-gradient-drift 12s ease-in-out infinite alternate}
+      @keyframes season-gradient-drift{from{background-position:0% 50%}to{background-position:100% 50%}}
+    }
+    @media(prefers-reduced-motion:reduce){
+      ${light} *,${dark} *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+    }
+  `;
 }
-// Hanging decorations swing when touched; the emblem spins. Both stay still if the device asks for less motion.
-let trimHit = 0;
-function swingTrim(ev) {
-  const tr = document.querySelector(".fx-trim");
-  if (!tr || reduced() || !tr.animate || Date.now() - trimHit < 700) return;
-  const r = tr.getBoundingClientRect();
-  if (ev.clientY < r.top - 8 || ev.clientY > r.bottom + 8) return;
-  trimHit = Date.now();
-  const d = ev.clientX < innerWidth / 2 ? 1 : -1;
-  tr.animate([0, 12, -9, 6, -3, 0].map((x, i) => ({ transform: `translate(${x * d}px, ${[0, 5, 1, 3, 1, 0][i]}px)` })), { duration: 900, easing: "ease-out" });
-}
-if (HAS_DOM) ["pointerdown", "pointermove"].forEach(n => window.addEventListener(n, swingTrim, { passive: true }));
 function spinOnTap(em) {
   em.style.cursor = "pointer";
   em.addEventListener("click", ev => {
@@ -603,8 +680,8 @@ export function clearTheme() {
   if (!HAS_DOM) return;
   const el = document.documentElement;
   if (state.fx) { state.fx.stop(); state.fx = null; }
-  delete el.dataset.fest; el.classList.remove("fx-still");
-  for (const sel of ["#fest-vars", "#fest-banner", ".fx-trim", ".fx-emb", "#fx-canvas"]) document.querySelectorAll(sel).forEach(n => n.remove());
+  delete el.dataset.fest; el.classList.remove("fx-still","season-decor-off"); el.style.removeProperty("--season-pointer");
+  for (const sel of ["#fest-vars", "#fest-banner", ".fest-greeting", ".fx-trim", ".fx-emb", "#fx-canvas"]) document.querySelectorAll(sel).forEach(n => n.remove());
   state.activeId = null; paintMode();
 }
 
@@ -630,31 +707,17 @@ function apply(id, { force = false } = {}) {
   if (brand && e.emblem && e.emblem !== "none") { const em = document.createElement("span"); em.className = "fx-emb"; em.dataset.emb = e.emblem; em.innerHTML = emblemSvg(e.emblem, gold); spinOnTap(em); brand.appendChild(em); }
   if (!full) return;
   if (!settings.effects || !fxOn() && !state.preview || reduced()) root.classList.add("fx-still");
-  if (settings.decor && e.trim && e.trim !== "none") {
-    const L = trimLayers(e, gold);
-    if (L) {
-      // Admin and staff decorations belong at the top edge of the page,
-      // not beneath whichever ".top" element happens to match first.
-      const anchoredTop = state.surface === "admin" || state.surface === "staff";
-      const host = anchoredTop ? null : (document.querySelector("header .bar") || document.querySelector(".top") || document.querySelector("header"));
-      const tr = document.createElement("div");
-      tr.className = "fx-trim" + (anchoredTop || !host ? " fixed" : "");
-      tr.setAttribute("aria-hidden", "true"); tr.style.height = L.h + "px";
-      const a = document.createElement("i"); a.style.backgroundImage = L.a; a.style.backgroundSize = `${L.w}px ${L.h}px`; tr.appendChild(a);
-      if (L.b) { const b = document.createElement("i"); b.className = "b"; b.style.backgroundImage = L.b; b.style.backgroundSize = `${L.w}px ${L.h}px`; tr.appendChild(b); }
-      (host || document.body).appendChild(tr);
+  // Decorative atmosphere is optional; the seasonal palette remains active either way.
+  if (!settings.decor) root.classList.add("season-decor-off");
+  // Keep the greeting within the hero content instead of inserting a page-wide ribbon.
+  if (settings.banner && e.greeting && state.surface === "shop") {
+    const host = document.querySelector(".hero .container") || document.querySelector(".hero");
+    if (host) {
+      const note = document.createElement("div"); note.className = "fest-greeting"; note.setAttribute("role", "note");
+      const title = document.createElement("strong"); title.textContent = e.greeting; note.appendChild(title);
+      if (e.sub) { const sub = document.createElement("span"); sub.textContent = e.sub; note.appendChild(sub); }
+      host.prepend(note);
     }
-  }
-  const dayKey = KEY.banner + ":" + id + ":" + new Date().toLocaleDateString("en-CA", { timeZone: WAT });
-  if (settings.banner && e.greeting && (state.preview || ls.get(dayKey) !== "1")) {
-    const b = document.createElement("div"); b.id = "fest-banner"; b.setAttribute("role", "note");
-    const t = document.createElement("strong"); t.textContent = e.greeting; b.appendChild(t);
-    if (e.sub) { const s = document.createElement("span"); s.textContent = e.sub; b.appendChild(s); }
-    const x = document.createElement("button"); x.type = "button"; x.setAttribute("aria-label", "Close greeting"); x.textContent = "×";
-    x.onclick = () => { if (!state.preview) ls.set(dayKey, "1"); b.remove(); }; b.appendChild(x);
-    const pageHeader = document.querySelector(".w > .top");
-    if (pageHeader && (state.surface === "admin" || state.surface === "staff")) pageHeader.parentNode.insertBefore(b, pageHeader);
-    else document.body.prepend(b);
   }
   if (settings.effects && fxOn() && e.fx && e.fx !== "none") state.fx = startFx(e.fx, e, settings.intensity);
 }
@@ -700,7 +763,7 @@ export function initTheme(opts = {}) {
   if (!state.mq) { state.mq = matchMedia("(prefers-color-scheme: dark)"); state.mq.addEventListener && state.mq.addEventListener("change", () => { if (getMode() === "auto") { paintMode(); renderSwitch(); } }); }
   const q = new URLSearchParams(location.search);
   if (q.get("fest") && byId[q.get("fest")]) state.preview = q.get("fest");        // ?fest=christmas&mode=dark  (a look only, nothing is saved)
-  if (q.get("mode") === "dark" || q.get("mode") === "light") { document.documentElement.dataset.mode = q.get("mode"); document.documentElement.style.colorScheme = q.get("mode"); }
+  if (q.get("mode") === "dark" || q.get("mode") === "light") { document.documentElement.dataset.mode = q.get("mode"); document.documentElement.dataset.theme = q.get("mode"); document.documentElement.style.colorScheme = q.get("mode"); }
   let cached = null; try { cached = JSON.parse(ls.get(KEY.cache) || "null"); } catch (_) {}
   refresh(cached);
   if (typeof opts.getSettings === "function") {
