@@ -584,6 +584,15 @@ const UI_CSS = `
 .mx-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px;margin:0}
 .mx-row input{width:20px;height:20px;margin:0;accent-color:var(--g,#1b6b21)}
 .mx-note{margin:6px 0 0;font-size:13px;color:var(--mut,#5b6a5f)}
+.fest-greeting{display:inline-flex;align-items:center;gap:8px;max-width:100%;margin:0 0 16px;padding:8px 13px;border:1px solid color-mix(in srgb,var(--fest-main) 28%,var(--border));border-radius:999px;background:color-mix(in srgb,var(--season-card) 82%,var(--season-glow));color:var(--text);font:600 12px/1.4 Figtree,system-ui,sans-serif;box-shadow:0 5px 18px color-mix(in srgb,var(--fest-main) 9%,transparent)}
+.fest-greeting strong{color:var(--teal-dark)}
+.fest-greeting span{font-weight:500;color:var(--text-light)}
+.season-decor-off body{background-image:none!important}
+.season-decor-off .hero:before{display:none!important}
+.season-decor-off .fest-greeting{box-shadow:none}
+.fx-still .hero h1 span{animation:none!important}
+@media(max-width:560px){.fest-greeting{border-radius:14px;align-items:flex-start;flex-direction:column;gap:2px}}
+
 @media (prefers-reduced-motion:reduce){.fx-emb svg{animation:none!important}.fx-trim,.fx-trim i.b{animation:none}.fx-trim i.b{opacity:0}}
 `;
 function ensureUiCss() {
@@ -672,7 +681,7 @@ export function clearTheme() {
   if (!HAS_DOM) return;
   const el = document.documentElement;
   if (state.fx) { state.fx.stop(); state.fx = null; }
-  delete el.dataset.fest; el.classList.remove("fx-still"); el.style.removeProperty("--season-pointer");
+  delete el.dataset.fest; el.classList.remove("fx-still","season-decor-off"); el.style.removeProperty("--season-pointer");
   for (const sel of ["#fest-vars", "#fest-banner", ".fx-trim", ".fx-emb", "#fx-canvas"]) document.querySelectorAll(sel).forEach(n => n.remove());
   state.activeId = null; paintMode();
 }
@@ -699,19 +708,17 @@ function apply(id, { force = false } = {}) {
   if (brand && e.emblem && e.emblem !== "none") { const em = document.createElement("span"); em.className = "fx-emb"; em.dataset.emb = e.emblem; em.innerHTML = emblemSvg(e.emblem, gold); spinOnTap(em); brand.appendChild(em); }
   if (!full) return;
   if (!settings.effects || !fxOn() && !state.preview || reduced()) root.classList.add("fx-still");
-  // Seasonal styling now lives across the page; no hanging header trim is injected.
-  if (!settings.decor) root.classList.add("fx-still");
-
-  const dayKey = KEY.banner + ":" + id + ":" + new Date().toLocaleDateString("en-CA", { timeZone: WAT });
-  if (settings.banner && e.greeting && (state.preview || ls.get(dayKey) !== "1")) {
-    const b = document.createElement("div"); b.id = "fest-banner"; b.setAttribute("role", "note");
-    const t = document.createElement("strong"); t.textContent = e.greeting; b.appendChild(t);
-    if (e.sub) { const s = document.createElement("span"); s.textContent = e.sub; b.appendChild(s); }
-    const x = document.createElement("button"); x.type = "button"; x.setAttribute("aria-label", "Close greeting"); x.textContent = "×";
-    x.onclick = () => { if (!state.preview) ls.set(dayKey, "1"); b.remove(); }; b.appendChild(x);
-    const pageHeader = document.querySelector(".w > .top");
-    if (pageHeader && (state.surface === "admin" || state.surface === "staff")) pageHeader.parentNode.insertBefore(b, pageHeader);
-    else document.body.prepend(b);
+  // Decorative atmosphere is optional; the seasonal palette remains active either way.
+  if (!settings.decor) root.classList.add("season-decor-off");
+  // Keep the greeting within the hero content instead of inserting a page-wide ribbon.
+  if (settings.banner && e.greeting && state.surface === "shop") {
+    const host = document.querySelector(".hero .container") || document.querySelector(".hero");
+    if (host) {
+      const note = document.createElement("div"); note.className = "fest-greeting"; note.setAttribute("role", "note");
+      const title = document.createElement("strong"); title.textContent = e.greeting; note.appendChild(title);
+      if (e.sub) { const sub = document.createElement("span"); sub.textContent = e.sub; note.appendChild(sub); }
+      host.prepend(note);
+    }
   }
   if (settings.effects && fxOn() && e.fx && e.fx !== "none") state.fx = startFx(e.fx, e, settings.intensity);
 }
