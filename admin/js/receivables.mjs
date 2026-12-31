@@ -165,20 +165,18 @@ function paymentLine(payment) {
 
 async function loadCustomerStatement(customer, range = {}) {
   const snap = await getDocs(query(collection(db, 'orders'), orderBy('createdAt', 'asc')));
-  const orders = [];
+  const matchingOrders = snap.docs
+    .map(docSnap => ({ id: docSnap.id, ...docSnap.data() }))
+    .filter(order => !isExcluded(order) && customerKey(order) === customer.key);
 
-  for (const docSnap of snap.docs) {
-    const order = { id: docSnap.id, ...docSnap.data() };
-    if (isExcluded(order) || customerKey(order) !== customer.key) continue;
-
+  const orders = await Promise.all(matchingOrders.map(async order => {
     const payments = await loadOrderPayments(order.id);
     const paymentTotal = payments.reduce((sum, p) => sum + Number(p.amount || 0), 0);
     const legacyPaid = Number(order.paidAmount || 0);
     const paid = payments.length ? paymentTotal : legacyPaid;
     const total = Number(order.total || 0);
-
-    orders.push({ ...order, total, paid, balance: Math.max(0, total - paid), payments });
-  }
+    return { ...order, total, paid, balance: Math.max(0, total - paid), payments };
+  }));
 
   const allEntries = [];
   for (const order of orders) {
