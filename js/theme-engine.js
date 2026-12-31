@@ -579,19 +579,34 @@ function eventCss(e) {
   // Seasonal colours become the live site palette while the EazyLife logo and
   // business identity remain unchanged. Both appearance modes get their own
   // readable surfaces, text and accent colours.
-  const v = p => [
-    `--teal:${p.g}`, `--teal-dark:${p.g2}`, `--teal-light:${p.tint}`,
-    `--lime:${p.o}`, `--lime-dark:${p.o}`, `--lime-light:${p.tint}`,
+  const v = (p, dark = false) => [
+    `--teal:${p.g}`, `--teal-dark:${dark ? p.g : p.g2}`, `--teal-light:${p.tint}`,
+    `--lime:${p.o}`, `--lime-dark:${dark ? p.y : p.o}`, `--lime-light:${p.tint}`,
     `--grad:linear-gradient(135deg,${p.g},${p.o})`,
-    `--grad-hover:linear-gradient(135deg,${p.g2},${p.o})`,
-    `--dark:${p.ink}`, `--dark2:${p.g2}`, `--text:${p.ink}`,
+    `--grad-hover:linear-gradient(135deg,${p.g},${dark ? p.y : p.g2})`,
+    `--dark:${p.ink}`, `--dark2:${dark ? p.card : p.g2}`, `--text:${p.ink}`,
     `--text-light:${p.mut}`, `--orange:${p.y}`, `--border:${p.line}`,
     `--dm-bg:${p.bg}`, `--dm-surface:${p.card}`, `--dm-surface-2:${p.tint}`,
     `--dm-text:${p.ink}`, `--dm-text-light:${p.mut}`, `--dm-border:${p.line}`,
     `--hero-sub:${p.sub}`, `--fest-bg:${p.g2}`, `--fest-gold:${p.y}`,
     `--fest-main:${p.g}`, `--fest-accent:${p.o}`
   ].join(";");
-  return `:root[data-fest="${e.id}"][data-mode="light"]{${v(L)}}:root[data-fest="${e.id}"][data-mode="dark"]{${v(D)}}`;
+  const light = `:root[data-fest="${e.id}"][data-mode="light"]`;
+  const dark = `:root[data-fest="${e.id}"][data-mode="dark"]`;
+  const surfaces = ".hero-badge,.hero-slide,.product-card,.service-card,.review-card,.contact-item,.social-card,.project-gallery-card,.project-gallery-empty,.review-form-disclosure,.review-form-wrap";
+  return `
+    ${light}{${v(L)}}
+    ${dark}{${v(D, true)}}
+    ${light} body{background:${L.bg}}
+    ${light} .nav{background:${L.card};border-bottom-color:${L.line}}
+    ${light} .hero{background:linear-gradient(180deg,${L.tint} 0%,${L.bg} 100%)}
+    ${light} #shop-preview{background:${L.bg}}
+    ${light} ${surfaces}{background:${L.card};border-color:${L.line}}
+    ${dark} .hero{background:linear-gradient(180deg,${D.tint} 0%,${D.bg} 100%)}
+    ${dark} #shop-preview{background:${D.bg}}
+    ${dark} .nav{background:${D.card};border-bottom-color:${D.line}}
+    ${dark} ${surfaces}{background:${D.card};border-color:${D.line}}
+  `;
 }
 // Hanging decorations swing when touched; the emblem spins. Both stay still if the device asks for less motion.
 let trimHit = 0;
