@@ -511,7 +511,7 @@ const festOn = () => ls.get(KEY.fest) !== "0";
 const fxOn = () => ls.get(KEY.fx) !== "0" && !reduced() && !saveData();
 
 export const getMode = () => { const m = ls.get(KEY.mode) || ls.get(KEY.legacyMode); return m === "light" || m === "dark" ? m : "auto"; };
-export const effectiveMode = () => { const m = getMode(); return m === "auto" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : m; };
+export const effectiveMode = () => { const q = HAS_DOM ? new URLSearchParams(location.search).get("mode") : null; if (q === "light" || q === "dark") return q; const m = getMode(); return m === "auto" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : m; };
 export function setMode(m) { if (m === "auto") { ls.del(KEY.mode); ls.del(KEY.legacyMode); } else { ls.set(KEY.mode, m); ls.del(KEY.legacyMode); } paintMode(); renderSwitch(); }
 function paintMode() {
   const el = document.documentElement, m = effectiveMode();
