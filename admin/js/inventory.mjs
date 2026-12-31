@@ -3,7 +3,7 @@
 import { addProduct, updateProduct } from '../../js/store.mjs';
 import { initFirebase } from '../../js/firebase.mjs';
 import {
-  collection, doc, getDoc, getDocs, onSnapshot, query, orderBy,
+  collection, doc, getDoc, getDocs, onSnapshot, query, orderBy, limit,
   runTransaction, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
@@ -192,9 +192,9 @@ async function loadMovements() {
   const el = document.getElementById('movementRows');
   if (!el) return;
   try {
-    const q = query(collection(db, 'inventoryMovements'), orderBy('createdAt', 'desc'));
+    const q = query(collection(db, 'inventoryMovements'), orderBy('createdAt', 'desc'), limit(25));
     const snap = await getDocs(q);
-    const items = snap.docs.slice(0, 25).map(d => ({ id: d.id, ...d.data() }));
+    const items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     el.innerHTML = items.map(m => `<div class="flex items-center gap-3 border-b border-gray-50 py-2"><span class="text-[10px] font-black px-2 py-1 rounded-full ${m.quantity > 0 ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}">${m.quantity > 0 ? '+' : ''}${m.quantity}</span><div class="flex-grow min-w-0"><p class="text-xs font-bold truncate">${m.productName || 'Product'} · ${m.sku || 'No SKU'}</p><p class="text-[10px] text-gray-400 truncate">${m.reason || m.type || 'Adjustment'}${m.reference ? ' · ' + m.reference : ''}</p></div><span class="text-[10px] text-gray-400">${m.newQty ?? '—'} now</span></div>`).join('') || '<p class="text-xs text-gray-400 py-4">No movements yet.</p>';
   } catch (e) { el.innerHTML = `<p class="text-xs text-red-500 py-4">Could not load movements: ${e.message}</p>`; }
 }
