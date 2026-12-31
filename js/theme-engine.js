@@ -505,6 +505,25 @@ function startFx(kind, e, intensity) {
 /* ------------------------------------------------------------------ the page: appearance, styles, banner */
 
 const state = { surface: "shop", settings: normalize(null), activeId: null, preview: null, fx: null, ctl: null, mq: null };
+
+// The seasonal atmosphere responds to the visitor instead of sitting in a fixed banner.
+// One animation frame batches pointer updates so touch and mouse movement stay inexpensive.
+let seasonPointerFrame = 0, seasonPointer = null;
+if (HAS_DOM) {
+  const trackSeasonPointer = ev => {
+    seasonPointer = { x: clamp(ev.clientX / Math.max(1, innerWidth)) * 100, y: clamp(ev.clientY / Math.max(1, innerHeight)) * 100 };
+    if (seasonPointerFrame) return;
+    seasonPointerFrame = requestAnimationFrame(() => {
+      seasonPointerFrame = 0;
+      if (state.activeId && seasonPointer) {
+        document.documentElement.style.setProperty("--season-pointer", `${seasonPointer.x.toFixed(1)}% ${seasonPointer.y.toFixed(1)}%`);
+      }
+    });
+  };
+  window.addEventListener("pointermove", trackSeasonPointer, { passive: true });
+  window.addEventListener("pointerdown", trackSeasonPointer, { passive: true });
+}
+
 const reduced = () => HAS_DOM && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const saveData = () => !!(navigator.connection && navigator.connection.saveData);
 const festOn = () => ls.get(KEY.fest) !== "0";
@@ -641,18 +660,6 @@ function eventCss(e) {
     }
   `;
 }
-// Hanging decorations swing when touched; the emblem spins. Both stay still if the device asks for less motion.
-let trimHit = 0;
-function swingTrim(ev) {
-  const tr = document.querySelector(".fx-trim");
-  if (!tr || reduced() || !tr.animate || Date.now() - trimHit < 700) return;
-  const r = tr.getBoundingClientRect();
-  if (ev.clientY < r.top - 8 || ev.clientY > r.bottom + 8) return;
-  trimHit = Date.now();
-  const d = ev.clientX < innerWidth / 2 ? 1 : -1;
-  tr.animate([0, 12, -9, 6, -3, 0].map((x, i) => ({ transform: `translate(${x * d}px, ${[0, 5, 1, 3, 1, 0][i]}px)` })), { duration: 900, easing: "ease-out" });
-}
-if (HAS_DOM) ["pointerdown", "pointermove"].forEach(n => window.addEventListener(n, swingTrim, { passive: true }));
 function spinOnTap(em) {
   em.style.cursor = "pointer";
   em.addEventListener("click", ev => {
@@ -665,7 +672,7 @@ export function clearTheme() {
   if (!HAS_DOM) return;
   const el = document.documentElement;
   if (state.fx) { state.fx.stop(); state.fx = null; }
-  delete el.dataset.fest; el.classList.remove("fx-still");
+  delete el.dataset.fest; el.classList.remove("fx-still"); el.style.removeProperty("--season-pointer");
   for (const sel of ["#fest-vars", "#fest-banner", ".fx-trim", ".fx-emb", "#fx-canvas"]) document.querySelectorAll(sel).forEach(n => n.remove());
   state.activeId = null; paintMode();
 }
