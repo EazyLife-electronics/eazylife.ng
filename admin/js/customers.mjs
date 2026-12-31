@@ -47,9 +47,12 @@ async function loadCustomers() {
   $('status').textContent = 'Loading customer accounts...';
   const snap = await getDocs(query(collection(db, 'orders'), orderBy('createdAt', 'desc')));
   const map = new Map();
+  const orderRows = snap.docs.map(docSnap => ({ id:docSnap.id, ...docSnap.data() }));
+  const activeOrders = orderRows.filter(raw => !excluded(raw));
+  const paymentEntries = await Promise.all(activeOrders.map(async raw => [raw.id, await loadPayments(raw.id)]));
+  const paymentMap = new Map(paymentEntries);
 
-  for (const docSnap of snap.docs) {
-    const raw = { id:docSnap.id, ...docSnap.data() };
+  for (const raw of orderRows) {
     const key = customerKey(raw);
     let customer = map.get(key);
     if (!customer) {
@@ -60,7 +63,7 @@ async function loadCustomers() {
     customer.phone = customer.phone || raw.phone || '';
     customer.address = customer.address || raw.address || raw.deliveryAddress || '';
 
-    const payments = await loadPayments(raw.id);
+    const payments = paymentMap.get(raw.id) || [];
     const paymentTotal = payments.reduce((sum,p) => sum + Number(p.amount || 0), 0);
     const legacyPaid = Number(raw.paidAmount || 0);
     const paid = payments.length ? paymentTotal : legacyPaid;
