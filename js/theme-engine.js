@@ -593,7 +593,7 @@ function eventCss(e) {
   ].join(";");
   const light = `:root[data-fest="${e.id}"][data-mode="light"]`;
   const dark = `:root[data-fest="${e.id}"][data-mode="dark"]`;
-  const surfaces = ".hero-badge,.hero-slide,.product-card,.service-card,.review-card,.contact-item,.social-card,.project-gallery-card,.project-gallery-empty,.review-form-disclosure,.review-form-wrap";
+  const surfaces = [".hero-badge",".hero-slide",".product-card",".service-card",".review-card",".contact-item",".social-card",".project-gallery-card",".project-gallery-empty",".review-form-disclosure",".review-form-wrap"];
   return `
     ${light}{${v(L)}}
     ${dark}{${v(D, true)}}
@@ -601,11 +601,11 @@ function eventCss(e) {
     ${light} .nav{background:${L.card};border-bottom-color:${L.line}}
     ${light} .hero{background:linear-gradient(180deg,${L.tint} 0%,${L.bg} 100%)}
     ${light} #shop-preview{background:${L.bg}}
-    ${light} ${surfaces}{background:${L.card};border-color:${L.line}}
+    ${surfaces.map(selector => `${light} ${selector}`).join(",")}{background:${L.card};border-color:${L.line}}
     ${dark} .hero{background:linear-gradient(180deg,${D.tint} 0%,${D.bg} 100%)}
     ${dark} #shop-preview{background:${D.bg}}
     ${dark} .nav{background:${D.card};border-bottom-color:${D.line}}
-    ${dark} ${surfaces}{background:${D.card};border-color:${D.line}}
+    ${surfaces.map(selector => `${dark} ${selector}`).join(",")}{background:${D.card};border-color:${D.line}}
   `;
 }
 // Hanging decorations swing when touched; the emblem spins. Both stay still if the device asks for less motion.
