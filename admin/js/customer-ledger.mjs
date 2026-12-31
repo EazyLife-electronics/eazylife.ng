@@ -20,15 +20,13 @@ function customerKey(order) {
 
 async function loadCustomerLedger(customer) {
   const snap = await getDocs(query(collection(db, 'orders'), orderBy('createdAt', 'desc')));
-  const orders = [];
-  let total = 0;
-  let paid = 0;
-  let outstanding = 0;
+  const matchingOrders = snap.docs
+    .map(docSnap => ({ id: docSnap.id, ...docSnap.data() }))
+    .filter(order => customerKey(order) === customer.key);
 
-  for (const docSnap of snap.docs) {
-    const order = { id: docSnap.id, ...docSnap.data() };
-    if (customerKey(order) !== customer.key) continue;
-
+  // Payment history is still loaded for every matching order so the ledger's
+  // expandable history remains complete, but independent reads run together.
+  const orders = await Promise.all(matchingOrders.map(async order => {
     const paymentSnap = await getDocs(query(collection(db, 'orders', order.id, 'payments'), orderBy('createdAt', 'asc')));
     const payments = paymentSnap.docs.map(d => ({ id: d.id, ...d.data() }));
     const paymentTotal = payments.reduce((sum, p) => sum + Math.max(0, Number(p.amount || 0)), 0);
@@ -37,11 +35,12 @@ async function loadCustomerLedger(customer) {
     const orderTotal = Math.max(0, Number(order.total || 0));
     const balance = CLOSED.has(String(order.status || '').toLowerCase()) ? 0 : Math.max(0, orderTotal - orderPaid);
 
-    total += orderTotal;
-    paid += orderPaid;
-    outstanding += balance;
-    orders.push({ ...order, total: orderTotal, paid: orderPaid, balance, payments });
-  }
+    return { ...order, total: orderTotal, paid: orderPaid, balance, payments };
+  }));
+
+  const total = orders.reduce((sum, order) => sum + order.total, 0);
+  const paid = orders.reduce((sum, order) => sum + order.paid, 0);
+  const outstanding = orders.reduce((sum, order) => sum + order.balance, 0);
 
   orders.sort((a, b) => {
     const aTime = a.createdAt?.toMillis ? a.createdAt.toMillis() : new Date(a.createdAt || 0).getTime();
