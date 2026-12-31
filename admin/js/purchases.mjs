@@ -170,7 +170,7 @@ function installPanel() {
   document.getElementById('purchaseHistorySearch').addEventListener('input', renderPurchaseHistory);
   document.getElementById('purchaseHistoryRefresh').onclick = loadPurchases;
   document.getElementById('supplierSearch').addEventListener('input', renderSuppliers);
-  loadPurchases();
+  // showPurchasesTab() performs the initial history load after installing this panel.
 }
 
 async function receivePurchase() {

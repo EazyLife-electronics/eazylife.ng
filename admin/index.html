@@ -42,7 +42,7 @@
 <div id="dashboard" class="hidden">
     <header class="bg-white border-b sticky top-0 z-40 p-4 shadow-sm flex justify-between items-center">
         <div class="flex items-center gap-3"><img data-theme-logo data-theme-logo-light="../assets/brand/horizontal-light.svg" data-theme-logo-dark="../assets/brand/horizontal-dark.svg" src="../assets/brand/horizontal-light.svg" alt="EazyLife" style="height:30px;width:auto"><h1 class="font-syne font-extrabold text-lg"><span class="text-[#00B09B]">Admin</span></h1><span id="mediaServiceStatus" class="text-[10px] px-2 py-1 rounded-full bg-gray-100 text-gray-500">Media service not checked</span></div>
-        <a href="./theme.html" class="text-xs font-bold text-teal-600">Theme</a>
+        <button type="button" data-tab="theme" class="tab-btn text-xs font-bold text-teal-600">Theme</button>
         <button id="logoutBtn" class="text-gray-400 text-xs font-bold hover:text-gray-700"><i class="fas fa-sign-out-alt"></i> Log out</button>
     </header>
     <div class="max-w-4xl mx-auto p-4">
@@ -68,6 +68,7 @@
             <button data-tab="reviews" class="tab-btn px-5 py-2 rounded-full text-xs font-bold bg-gray-100">Reviews<span id="reviewsNotificationBadge" class="hidden ml-1.5 min-w-4 h-4 px-1 rounded-full bg-red-600 text-white text-[9px] inline-flex items-center justify-center align-middle">0</span></button>
             <button data-tab="school-stem" class="tab-btn px-5 py-2 rounded-full text-xs font-bold bg-gray-100">School STEM<span id="schoolStemNotificationBadge" class="hidden ml-1.5 min-w-4 h-4 px-1 rounded-full bg-teal-600 text-white text-[9px] inline-flex items-center justify-center align-middle">0</span></button>
             <button data-tab="technical-training" class="tab-btn px-5 py-2 rounded-full text-xs font-bold bg-gray-100">Technical Training</button>
+            <button data-tab="theme" class="tab-btn px-5 py-2 rounded-full text-xs font-bold bg-gray-100">Theme</button>
             <button data-tab="settings" class="tab-btn px-5 py-2 rounded-full text-xs font-bold bg-gray-100">Settings</button>
         </div>
         <div id="panel-products" class="tab-panel">
@@ -221,6 +222,37 @@
         <div id="panel-delivery" class="tab-panel hidden"><div id="deliveryContent"></div></div>
         <div id="panel-school-stem" class="tab-panel hidden"><div id="schoolStemContent"></div></div>
         <div id="panel-technical-training" class="tab-panel hidden"><div id="technicalTrainingContent"></div></div>
+        <div id="panel-theme" class="tab-panel hidden">
+          <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm">
+            <div class="flex flex-wrap items-start justify-between gap-2 mb-4">
+              <div><h2 class="font-black text-lg">Seasonal theme</h2><p class="text-xs text-gray-500 mt-1">Manage festive themes and greetings for the website.</p></div>
+              <span id="themeStatus" class="text-xs text-gray-500" role="status">Loading theme settings…</span>
+            </div>
+            <form id="themeForm" class="space-y-4" hidden>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="text-xs font-bold text-gray-600">Schedule
+                  <select id="themeMode" class="mt-1 w-full p-3 rounded-xl bg-gray-50 border border-gray-200"><option value="auto">Automatic calendar</option><option value="manual">Manual event</option><option value="off">Off</option></select>
+                </label>
+                <label class="text-xs font-bold text-gray-600">Manual event
+                  <select id="themeManualId" class="mt-1 w-full p-3 rounded-xl bg-gray-50 border border-gray-200"><option value="">Choose an event</option></select>
+                </label>
+                <label class="text-xs font-bold text-gray-600">Keep manual event until
+                  <input id="themeManualUntil" type="date" class="mt-1 w-full p-3 rounded-xl bg-gray-50 border border-gray-200">
+                </label>
+                <label class="text-xs font-bold text-gray-600">Islamic date adjustment
+                  <select id="themeHijri" class="mt-1 w-full p-3 rounded-xl bg-gray-50 border border-gray-200"><option>-2</option><option>-1</option><option>0</option><option>1</option><option>2</option></select>
+                </label>
+              </div>
+              <div class="flex flex-wrap gap-x-5 gap-y-3 text-xs text-gray-700">
+                <label class="flex items-center gap-2"><input id="themeBanner" type="checkbox"> Show greeting banner</label>
+                <label class="flex items-center gap-2"><input id="themeDecor" type="checkbox"> Show decorations</label>
+                <label class="flex items-center gap-2"><input id="themeEffects" type="checkbox"> Enable animations</label>
+              </div>
+              <div><h3 class="font-bold text-sm mb-2">Events</h3><p class="text-xs text-gray-500 mb-3">Choose which events can appear. Date ranges are optional overrides.</p><div id="themeEvents" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div></div>
+              <button type="submit" class="bg-gray-900 text-white px-5 py-3 rounded-xl font-bold text-sm">Save and publish theme</button>
+            </form>
+          </div>
+        </div>
         <div id="panel-settings" class="tab-panel hidden"><div id="settingsContent"></div></div>
     </div>
 </div>

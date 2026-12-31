@@ -33,9 +33,10 @@ export function initFirebase() {
 
   // App Check attaches a signed attestation token to every Firestore request.
   // Enforcement is already enabled in the Firebase console for this project.
+  let appCheck = null;
   if (RECAPTCHA_V3_SITE_KEY) {
     try {
-      initializeAppCheck(app, {
+      appCheck = initializeAppCheck(app, {
         provider: new ReCaptchaEnterpriseProvider(RECAPTCHA_V3_SITE_KEY),
         isTokenAutoRefreshEnabled: true
       });
@@ -44,7 +45,7 @@ export function initFirebase() {
     }
   }
 
-  cached = { app, db, auth };
+  cached = { app, db, auth, appCheck };
 
   // Admin-only modules are loaded after Firebase is initialized so they can
   // safely use the same Firestore instance without affecting the public shop.

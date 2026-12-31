@@ -5,6 +5,7 @@
 // and DOM wiring lives in its own file (admin-products.mjs, admin-heroes.mjs,
 // etc.) — this file just wires them together.
 import { initFirebase } from '../../js/firebase.mjs';
+import { getToken } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app-check.js';
 import {
   onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendEmailVerification, GoogleAuthProvider, signInWithPopup, EmailAuthProvider, linkWithCredential, signOut
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
@@ -23,9 +24,10 @@ import { initSettings, loadSettingsForm } from './admin-settings.mjs';
 import { setQuotationProducts } from './admin-quotations.mjs';
 import { initSchoolStem, resetSchoolStem } from './admin-school-stem.mjs';
 import { initTechnicalTraining, resetTechnicalTraining } from './admin-technical-training.mjs';
+import { initAdminTheme } from './admin-theme.mjs';
 import { isAdminUser, verifyAdminAccess, consumeAdminReturnTo, getAdminApprovalDiagnostic } from './admin-auth.mjs?v=auth-refresh-20261126';
 
-const { auth, db } = initFirebase();
+const { auth, db, appCheck } = initFirebase();
 
 const MEDIA_WORKER_URL = 'https://eazylife-media.damzyeazy.workers.dev';
 
@@ -33,44 +35,66 @@ async function checkMediaService(user) {
   const statusEl = document.getElementById('mediaServiceStatus');
   if (!statusEl) return;
 
-  statusEl.textContent = 'Checking media service…';
+  statusEl.textContent = 'Checking media library…';
   statusEl.className = 'text-[10px] px-2 py-1 rounded-full bg-gray-100 text-gray-500';
 
   try {
     const idToken = await user.getIdToken();
-    const response = await fetch(`${MEDIA_WORKER_URL}/auth`, {
-      method: 'GET',
-      headers: { Authorization: `Bearer ${idToken}` }
-    });
+    if (!appCheck) throw new Error("Firebase App Check did not initialise.");
+    const appCheckToken = await getToken(appCheck);
+    const workerHeaders = {
+      Authorization: `Bearer ${idToken}`,
+      "X-Firebase-AppCheck": appCheckToken.token
+    };
 
-    if (!response.ok) {
-      throw new Error(response.status === 401 ? 'Admin verification failed' : `Worker returned ${response.status}`);
-    }
-
-    const data = await response.json();
-    if (!data.token || !data.signature || !data.expire || !data.publicKey) {
-      throw new Error('Worker returned incomplete upload credentials');
-    }
-
+    // Check browsing independently: a failure to obtain upload credentials
+    // must not incorrectly report a working media library as unavailable.
     const filesResponse = await fetch(`${MEDIA_WORKER_URL}/files?path=${encodeURIComponent('/eazylife/projects')}`, {
       method: 'GET',
-      headers: { Authorization: `Bearer ${idToken}` }
+      headers: workerHeaders
     });
+    const filesData = await filesResponse.json().catch(() => ({}));
     if (!filesResponse.ok) {
-      throw new Error(filesResponse.status === 401 ? 'Admin verification failed while listing media' : `Media listing returned ${filesResponse.status}`);
+      const detail = [`/files returned HTTP ${filesResponse.status}`, filesData.diagnostic].filter(Boolean).join(" · ");
+      throw new Error(detail);
     }
-    await filesResponse.json();
 
-    statusEl.textContent = 'Media service connected · library access OK';
+    const authResponse = await fetch(`${MEDIA_WORKER_URL}/auth`, {
+      method: 'GET',
+      headers: workerHeaders
+    });
+    if (!authResponse.ok) {
+      statusEl.textContent = `Library connected · upload auth unavailable (HTTP ${authResponse.status})`;
+      statusEl.title = 'Media browsing works. The separate upload-credential endpoint returned HTTP ' + authResponse.status + '.';
+      statusEl.className = 'text-[10px] px-2 py-1 rounded-full bg-amber-50 text-amber-700 max-w-[220px] truncate';
+      return;
+    }
+
+    const data = await authResponse.json();
+    if (!data.token || !data.signature || !data.expire || !data.publicKey) {
+      statusEl.textContent = 'Library connected · upload credentials incomplete';
+      statusEl.title = 'Media browsing works, but the upload authorization response is incomplete.';
+      statusEl.className = 'text-[10px] px-2 py-1 rounded-full bg-amber-50 text-amber-700 max-w-[220px] truncate';
+      return;
+    }
+
+    statusEl.textContent = 'Media service connected · library and uploads OK';
     statusEl.className = 'text-[10px] px-2 py-1 rounded-full bg-green-50 text-green-700';
+    statusEl.title = 'Media library and upload authorization checks passed.';
   } catch (error) {
     console.error('EazyLife media service check failed:', error);
-    statusEl.textContent = 'Media service unavailable';
-    statusEl.className = 'text-[10px] px-2 py-1 rounded-full bg-red-50 text-red-700';
+    statusEl.textContent = `Media library unavailable: ${error.message || 'Unknown error'}`;
+    statusEl.title = `Media library check failed: ${error.message || error}`;
+    statusEl.className = 'text-[10px] px-2 py-1 rounded-full bg-red-50 text-red-700 max-w-[220px] truncate';
   }
 }
 
 initTabs();
+// Private workspaces load their Firestore data only when their tab is opened.
+// Register after initTabs so the panel is made visible before its module renders.
+document.querySelector('[data-tab="technical-training"]')?.addEventListener('click', () => {
+  if (isAdminUser(auth.currentUser)) initTechnicalTraining();
+});
 initImagePicker();
 initProducts();
 initHeroes();
@@ -153,13 +177,9 @@ document.getElementById('logoutBtn').addEventListener('click',()=>signOut(auth))
 document.getElementById('pendingSignOutBtn').addEventListener('click',()=>signOut(auth));
 onAuthStateChanged(auth,async user=>{if(user){authMessage('Checking admin approval for your signed-in UID…');const approved=await verifyAdminAccess(user,db);if(!approved){const passwordProvider=(user.providerData||[]).some(p=>p.providerId==='password'),diagnostic=getAdminApprovalDiagnostic(user),detail=passwordProvider&&!user.emailVerified?'Firebase still reports this account email as unverified after refreshing its authentication record.':diagnostic?`Admin approval check failed (${diagnostic}).`:'This account is not approved yet.';const next=diagnostic?.startsWith('auth/email-not-verified')?' Complete email verification for this account, then sign in again. The Firestore approval document does not need changing.':diagnostic?' Check your internet connection and Firebase project/Firestore read access; no account or rules changes are needed unless the error identifies a permissions issue.':' Confirm adminAccess/'+user.uid+' in Firestore has role: admin and status: approved.';authMessage(detail+next,true);resendButton.classList.toggle('hidden',!passwordProvider||user.emailVerified);document.getElementById('pendingSignOutBtn').classList.remove('hidden');return}if(consumeAdminReturnTo(user))return;checkMediaService(user);document.getElementById('loginScreen').classList.add('hidden');document.getElementById('dashboard').classList.remove('hidden');startDashboard();if(projectPublishTimer)clearInterval(projectPublishTimer);projectPublishTimer=setInterval(checkDueProjectPublications,60000)}else{document.getElementById('dashboard').classList.add('hidden');resetSchoolStem();resetTechnicalTraining();document.getElementById('loginScreen').classList.remove('hidden');document.getElementById('pendingSignOutBtn').classList.add('hidden');resendButton.classList.add('hidden');if(unsubProducts)unsubProducts();if(unsubHeroes)unsubHeroes();if(unsubReviews)unsubReviews();if(unsubRequests)unsubRequests();if(unsubOrders)unsubOrders();if(unsubProjects)unsubProjects();if(projectPublishTimer){clearInterval(projectPublishTimer);projectPublishTimer=null}}});
 function startDashboard() {
-  if (isAdminUser(auth.currentUser)) {
-    initSchoolStem();
-    initTechnicalTraining();
-  } else {
-    resetSchoolStem();
-    resetTechnicalTraining();
-  }
+  initAdminTheme(db, auth.currentUser);
+  // Keep the School STEM appointment summary live on the dashboard.
+  initSchoolStem();
   unsubProducts = watchProducts((products) => {
     renderProducts(products);
     setQuotationProducts(products);
