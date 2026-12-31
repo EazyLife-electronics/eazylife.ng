@@ -14,7 +14,7 @@ initTheme({
       return snapshot.exists() ? snapshot.data() : null;
     } catch (error) {
       console.warn("[EazyLife theme] Could not load published settings; using the saved calendar settings.", error);
-      // Returning null allows the engine to use its built-in calendar defaults.
+      // Returning undefined preserves the cached settings during a network failure.
       return undefined;
     }
   }
