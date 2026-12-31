@@ -5,8 +5,8 @@
  *
  *  1. Appearance      Auto / Light / Dark switch, remembered on the device.
  *  2. Festive themes  A built-in calendar (Christian, Muslim, national, global, sports) picks a theme by date.
- *                     Each theme re-colours the site in BOTH light and dark mode, hangs decorations under the header,
- *                     shows a greeting ribbon and (optionally) runs gentle animations.
+ *                     Each theme changes the atmosphere across the full page in BOTH light and dark mode,
+ *                     places its greeting inside the hero and optionally runs interactive effects.
  *  3. Admin control   The admin chooses Automatic / Manual / Off, turns events on or off, edits greetings and dates.
  *                     Settings live in Firestore (siteSettings/theme) and are read once per visit.
  *
@@ -682,7 +682,7 @@ export function clearTheme() {
   const el = document.documentElement;
   if (state.fx) { state.fx.stop(); state.fx = null; }
   delete el.dataset.fest; el.classList.remove("fx-still","season-decor-off"); el.style.removeProperty("--season-pointer");
-  for (const sel of ["#fest-vars", "#fest-banner", ".fx-trim", ".fx-emb", "#fx-canvas"]) document.querySelectorAll(sel).forEach(n => n.remove());
+  for (const sel of ["#fest-vars", "#fest-banner", ".fest-greeting", ".fx-trim", ".fx-emb", "#fx-canvas"]) document.querySelectorAll(sel).forEach(n => n.remove());
   state.activeId = null; paintMode();
 }
 
